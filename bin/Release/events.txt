@@ -1,0 +1,15 @@
+2026-11-17 23:58:31.6651|INFO|OpenMRSLite.Helpers.DbMigrator|No existing database with patients in D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release; starting a new artcare_v1.db3
+2026-11-17 23:58:31.6811|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-17 23:58:39.0901|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-17 23:59:42.9802|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:01:48.8737|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:04:03.0110|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:05:25.9314|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:09:22.4177|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:13:18.7899|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:22:07.8119|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:23:10.0099|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:23:56.5456|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 00:26:03.2403|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 09:24:18.6494|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3
+2026-11-18 09:28:37.3424|INFO|OpenMRSLite.Helpers.DbMigrator|Opening database D:\(2)_CompanyData\ArtCare\OpenMRS\OpenMRSLite\202061116\OpenMRSLite\bin\Release\artcare_v1.db3

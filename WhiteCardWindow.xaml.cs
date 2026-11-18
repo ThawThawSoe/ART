@@ -1,0 +1,777 @@
+﻿using Microsoft.Win32;
+using OfficeOpenXml.FormulaParsing.ExpressionGraph;
+using OpenMRSLite.Dialogs;
+using OpenMRSLite.Helpers;
+using OpenMRSLite.Helpers.Reports;
+using OpenMRSLite.Models.Local;
+using OpenMRSLite.ViewModels;
+using PdfSharp.Drawing;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.IO;
+using RestSharp.Extensions;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace OpenMRSLite
+{
+    /// <summary>
+    /// Interaction logic for WhiteCardWindow.xaml
+    /// </summary>
+    public partial class WhiteCardWindow : Window
+    {
+        #region Data Models
+        public WhiteCardViewModel data { get; set; } = new WhiteCardViewModel();
+        #endregion
+
+        public WhiteCardWindow()
+        {
+            InitializeComponent();
+            SetupForm();   
+        }
+        public WhiteCardWindow(PatientModel patient) 
+        {
+            InitializeComponent();
+            data = new WhiteCardViewModel(patient);
+            SetupForm();
+        }
+        private void btnSavePatient_Click(object sender, RoutedEventArgs e)
+        {
+            btnSavePatient.Focus();
+            if (data.SavePatient())            
+                MessageBox.Show("Patient is saved!", "OpenMRS Lite");   
+            else
+                MessageBox.Show("Duplication in ART Number or INGO ID.", "OpenMRS Lite");
+        }
+
+        private void btnWhiteCardPDF_Click(object sender, RoutedEventArgs e)
+        {
+            //
+            var dialog = new SaveFileDialog();
+            dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            dialog.FileName = string.Format(@"{0}_{1}",data.CurrentPatient.Name, DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            dialog.DefaultExt = ".pdf";
+            dialog.Filter = "PDF Document|*.pdf";
+            if (dialog.ShowDialog() == true)
+            {
+                PDFWriter.FILE_NAME = dialog.FileName;
+                if (PDFWriter.Write_WhiteCardPDF(data))
+                {
+                    MessageBox.Show("HIV Treatment Card is successfully saved!", "PDF Download");
+                }
+                else
+                {
+                    MessageBox.Show("There are some problem in exporting PDF!", "PDF Download");
+                }
+            }
+
+        }
+
+        #region InitData
+        private void SetupForm()
+        {
+            comboINGOName.ItemsSource = GlobalVars.IngoDict;
+            comboINGOName.DisplayMemberPath = "Key";
+            comboINGOName.SelectedValuePath = "Value";
+
+            comboEnrollment.ItemsSource = GlobalVars.EnrollmentDict;
+            comboEnrollment.DisplayMemberPath = "Value";
+            comboEnrollment.SelectedValuePath = "Key";
+
+            comboEntryPoint.ItemsSource = GlobalVars.EntryPointsDict;
+            comboEntryPoint.DisplayMemberPath = "Value";
+            comboEntryPoint.SelectedValuePath = "Key";
+
+            comboPtRegion.ItemsSource = GlobalVars.Townships;
+            comboPtRegion.DisplayMemberPath = "Key";
+            comboPtRegion.SelectedValuePath = "Key";
+
+            comboRiskFactor.ItemsSource = GlobalVars.RiskFactorDict;
+            comboRiskFactor.DisplayMemberPath = "Value";
+            comboRiskFactor.SelectedValuePath = "Key";
+
+            comboRiskFactor2.ItemsSource = GlobalVars.RiskFactorDict;
+            comboRiskFactor2.DisplayMemberPath = "Value";
+            comboRiskFactor2.SelectedValuePath = "Key";
+
+            comboMaritalStatus.ItemsSource = GlobalVars.MaritalDict;
+            comboMaritalStatus.DisplayMemberPath = "Value";
+            comboMaritalStatus.SelectedValuePath = "Key";
+
+            lblArrow.Visibility = Visibility.Hidden;
+            dpDOB.DisplayDateEnd = DateTime.Now;
+            dpDOB.DisplayDateStart = new DateTime(1900, 1, 1);
+            txtHivPosPlace.IsEnabled = true;
+            txtPrevClinic.IsEnabled = true;
+
+            comboIDUType.IsEnabled = false;
+            dpIDUTxStart.IsEnabled = false;
+            dpIDUTxStop.IsEnabled = false;
+            comboRiskFactor2.IsEnabled = data.CurrentPatient.RiskFactor2 > 0 ? true : false;
+            this.DataContext = data;
+           
+            txtComo_Other.Visibility = Visibility.Hidden;
+
+
+            if (!GlobalConst.MultipleSite)
+            {
+                lblMultiSite.Visibility = Visibility.Hidden;
+                comboSiteNames.Visibility = Visibility.Hidden;
+                btnAddSite.Visibility = Visibility.Hidden;
+            }
+
+            if (data.CurrentPatient != null)
+                txtAge.Text = (DateTime.Now.Year - data.CurrentPatient.DOB.Year).ToString();
+
+        }
+        #endregion
+
+        #region GUI Events
+        private void mainTab_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (closeTab.IsSelected)
+            {
+                close_Window(sender, e);
+            }
+        }
+        private void close_Window(object sender, RoutedEventArgs e)
+        {
+            var plWin = new PatientListWindow();
+            plWin.Show();
+            this.Close();
+        }
+        private void txtINGOARTRegNo_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (txtINGOARTRegNo.Text.Trim().Length > 0)
+            {
+                comboINGOName.IsEnabled = true;
+            }
+            else
+            {
+                comboINGOName.IsEnabled = false;
+                comboINGOName.SelectedValue = null;
+            }
+        }
+        private void comboSiteNames_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+        private void btnAddSite_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SiteListDialog();
+            if (dialog.ShowDialog() == true)
+                data.Sites = new ObservableCollection<LocationModel>(LocationModel.getSites());
+            comboSiteNames.ItemsSource = data.Sites;
+        }
+        #endregion
+
+        #region Patient Identification Events
+        private void comboEnrollment_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (comboEnrollment.SelectedValue != null && int.Parse(comboEnrollment.SelectedValue.ToString()) == 5)
+            {
+                txtEnrollmentOther.IsEnabled = true;
+                lblArrow.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                txtEnrollmentOther.IsEnabled = false;
+                txtEnrollmentOther.Text = "";
+                lblArrow.Visibility = Visibility.Hidden;
+            }
+        }
+        private void comboEntryPoint_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (comboEntryPoint.SelectedValue != null && int.Parse(comboEntryPoint.SelectedValue.ToString()) == 11)
+            {
+                txtEntryOther.IsEnabled = true;
+                lblArrow.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                txtEntryOther.IsEnabled = false;
+                txtEntryOther.Text = "";
+                lblArrow.Visibility = Visibility.Hidden;
+            }
+        }
+        private void txtAge_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (txtAge.Text.Trim().Length > 0)
+            {
+                int age = int.Parse(txtAge.Text);
+                dpDOB.SelectedDate = DateTime.Now.AddYears(age * -1);
+            }
+        }
+        private void txtAST_TextChanged(object sender, TextChangedEventArgs e)
+        { 
+            if (txtAst.Text.Trim().Length > 0 && txtPlatelets.Text.Trim().Length > 0)
+            {
+                double ast = double.Parse(txtAst.Text);
+                double platelets = double.Parse(txtPlatelets.Text);
+                double astRatio = (ast / 40) * 100 / platelets;
+                txtApriScore.Text = astRatio.ToString();
+                data.HepCPatient.ApriScore= astRatio.ToString();
+            }
+        }
+
+        private void txtPlatelets_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (txtAst.Text.Trim().Length > 0 && txtPlatelets.Text.Trim().Length > 0)
+            {   
+                double ast = double.Parse(txtAst.Text);
+                double platelets = double.Parse(txtPlatelets.Text);             
+                double astRatio = (ast / 40) * 100 / platelets;
+                txtApriScore.Text = astRatio.ToString();
+                data.HepCPatient.ApriScore = astRatio.ToString();
+            }
+        }
+
+        private void txtApriScore_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (txtAst.Text == "" || txtPlatelets.Text == ""  || txtAst.Text == null|| txtPlatelets.Text == null)
+            {              
+                data.HepCPatient.ApriScore = txtApriScore.Text;
+            }
+        }       
+        private void comboGender_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+        private void comboPtRegion_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var towns = GlobalVars.Townships.ElementAt(comboPtRegion.SelectedIndex).Value;
+            towns.Sort();
+            comboPtTownship.ItemsSource = towns;
+        }
+        private void dpHivPosDt_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dpHivPosDt.SelectedDate != null)
+            {
+                txtHivPosPlace.BorderBrush = System.Windows.Media.Brushes.Red;
+                txtHivPosPlace.IsEnabled = true;
+            }
+        }
+        private void dpTransferIn_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dpTransferIn.SelectedDate != null)
+            {
+                txtPrevClinic.BorderBrush = System.Windows.Media.Brushes.Red;
+                txtPrevClinic.IsEnabled = true;
+            }
+        }
+        private void txtHivPosPlace_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+
+        }
+        #endregion
+
+        #region Personal History Events
+        private void cbIDUTherapy_Checked(object sender, RoutedEventArgs e)
+        {
+            comboIDUType.IsEnabled = true;
+            dpIDUTxStart.IsEnabled = true;
+            dpIDUTxStop.IsEnabled = true;
+        }
+
+        private void cbIDUTherapy_Unchecked(object sender, RoutedEventArgs e)
+        {
+            comboIDUType.IsEnabled = false;
+            dpIDUTxStart.IsEnabled = false;
+            dpIDUTxStop.IsEnabled = false;
+            comboIDUType.SelectedValue = null;
+            dpIDUTxStart.SelectedDate = null;
+            dpIDUTxStop.SelectedDate = null;
+        }
+
+        private void comboRiskFactor_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // not empty and not others
+            if (comboRiskFactor.SelectedItem != null && ((KeyValuePair<int,string>) comboRiskFactor.SelectedItem).Key != 16)
+            {
+                comboRiskFactor2.IsEnabled = true;
+                if (comboRiskFactor2.SelectedValue != null && comboRiskFactor2.SelectedValue.ToString() == comboRiskFactor.SelectedValue.ToString())
+                {
+                    MessageBox.Show("You cannot choose same risk factor twice. Please try again.", "Risk Factor");
+                    comboRiskFactor.SelectedItem = null;
+                    data.CurrentPatient.RiskFactor = 0;
+                }
+            }
+            else
+            {
+                comboRiskFactor2.IsEnabled = false;
+                comboRiskFactor2.SelectedItem = null;
+                data.CurrentPatient.RiskFactor2 = 0;
+            }
+        }
+
+        private void comboRiskFactor2_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (comboRiskFactor2.SelectedValue != null && comboRiskFactor2.SelectedValue.ToString() == comboRiskFactor.SelectedValue.ToString())
+            {
+                MessageBox.Show("You cannot choose same risk factor twice. Please try again.", "Risk Factor");
+                comboRiskFactor2.SelectedItem = null;
+                data.CurrentPatient.RiskFactor2 = 0;
+            }
+        }
+        #endregion
+
+        #region Text Input Validation
+        private void PreviewTextInput_NumberOnly(object sender, TextCompositionEventArgs e)
+        {
+            var textBox = sender as TextBox;
+            e.Handled = Regex.IsMatch(e.Text, "[^0-9]+");
+        }
+
+        private void PreviewTextInput_DecimalOnly(object sender, TextCompositionEventArgs e)
+        {
+            var textBox = sender as TextBox;
+            e.Handled = Regex.IsMatch(e.Text, "[^0-9.]+");
+        }
+
+        private void txtNAPRTRegNo_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if ((new Regex(@"^\d{3}/\d{2}/(([A-Z]{1}\d{4})|([A-Z]{2}\d{3})|([A-Z]{3}\d{2})|(\d{5}))/\d{2}$")).IsMatch(txtNAPRTRegNo.Text))
+                txtNAPRTRegNo.Foreground = new SolidColorBrush(Colors.Black);
+            else if ((new Regex(@"^\d{3}/\d{3}/\d{2}/(([A-Z]{1}\d{4})|([A-Z]{2}\d{3})|([A-Z]{3}\d{2})|(\d{5}))/\d{2}$")).IsMatch(txtNAPRTRegNo.Text))
+                txtNAPRTRegNo.Foreground = new SolidColorBrush(Colors.Black);
+            else
+                txtNAPRTRegNo.Foreground = new SolidColorBrush(Colors.Red);
+        }
+        #endregion
+
+
+
+        #region Family History Events
+        private void btnAddFamilyHistoryTab_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new FamilyMemeberDialog();
+            if (dialog.ShowDialog() == true)
+            {
+                data.FamilyMembers.Add(dialog.data);
+                dgFamilyGrid.View.Refresh();
+            }                
+        }
+        private void dgFamilyGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (dgFamilyGrid.SelectedItem != null)
+            {
+                var item = dgFamilyGrid.SelectedItem as FamilyHistoryModel;
+                var newItem = (FamilyHistoryModel)item.Clone();
+                var dialog = new FamilyMemeberDialog(newItem);
+                if (dialog.ShowDialog() == true)
+                {
+                    data.FamilyMembers.Remove(item);
+                    data.FamilyMembers.Add(dialog.data);
+                    dgFamilyGrid.View.Refresh();
+                }
+            }
+        }
+        private void dgFamilyGrid_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelFamilyMembers.Add(e.Items.First() as FamilyHistoryModel);
+        #endregion
+
+        #region ART History
+        private void btnAddARTHistoryTab_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new ArtHistoryDialog();
+            if (dialog.ShowDialog() == true)
+            {
+                data.ArtHistories.Add(dialog.data);
+                refreshArtHistory();
+                if (data.CurrentPatient.ArtHistoryType == 2) // Earlier ART
+                    checkArtInitDateFromHistory(dialog.data);
+            }                
+        }
+
+        private void dgArtHistory_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e)
+        {
+            var itm = e.Items.First() as ArtHistoryModel;
+            if(data.CurrentPatient.ArtStartDt == itm.ArtStartDt) data.CurrentPatient.ArtStartDt = null;
+            data.DelArtHistories.Add(itm);
+            refreshArtHistory();
+            if (data.CurrentPatient.ArtHistoryType == 2)
+            {
+                foreach (var dd in data.ArtHistories)
+                {
+                    checkArtInitDateFromHistory(dd);
+                }
+            }
+        }
+
+        private void dgArtHistory_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (dgArtHistory.SelectedItem != null)
+            {
+                var item = dgArtHistory.SelectedItem as ArtHistoryModel;
+                var newItem = (ArtHistoryModel)item.Clone();
+                var dialog = new ArtHistoryDialog(newItem);
+                if (dialog.ShowDialog() == true)
+                {
+                    data.ArtHistories.Remove(item);
+                    data.ArtHistories.Add(dialog.data);
+                    refreshArtHistory();
+                    if (data.CurrentPatient.ArtHistoryType == 2) // Earlier ART
+                        checkArtInitDateFromHistory(dialog.data);
+                }
+            }
+        }
+
+        private void refreshArtHistory()
+        {
+            // work around to fix datagrid date sorting bug
+            var sortColumnDescription = dgArtHistory.SortColumnDescriptions.FirstOrDefault(col => col.ColumnName == "ArtStartDt");
+            if (sortColumnDescription != null)
+                dgArtHistory.SortColumnDescriptions.Remove(sortColumnDescription);
+
+            dgArtHistory.SortColumnDescriptions.Add(new Syncfusion.UI.Xaml.Grid.SortColumnDescription() { ColumnName = "ArtStartDt", SortDirection = ListSortDirection.Ascending });
+
+            dgArtHistory.View.Refresh();
+        }
+        #endregion
+
+        #region Lab History
+        private void btnAddLabHistory_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new AddLabHistoryDialog();
+            if (dialog.ShowDialog() == true)
+            {
+                data.LabHistories.Add(dialog.data);
+                refreshLabHistory();
+            }
+        }
+        private void dgLabHistory_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (dgLabHistory.SelectedItem != null)
+            {
+                var item = dgLabHistory.SelectedItem as LabHistoryModel;
+                var newItem = (LabHistoryModel)item.Clone();
+                var dialog = new AddLabHistoryDialog(newItem);
+                if (dialog.ShowDialog() == true)
+                {
+                    data.LabHistories.Remove(item);
+                    data.LabHistories.Add(dialog.data);
+                    refreshLabHistory();
+                }
+            }
+        }
+        private void refreshLabHistory()
+        {
+            // work around to fix datagrid date sorting bug
+            var sortColumnDescription = dgLabHistory.SortColumnDescriptions.FirstOrDefault(col => col.ColumnName == "ResultDt");
+            if (sortColumnDescription != null)
+                dgLabHistory.SortColumnDescriptions.Remove(sortColumnDescription);
+
+            dgLabHistory.SortColumnDescriptions.Add(new Syncfusion.UI.Xaml.Grid.SortColumnDescription() { ColumnName = "ResultDt", SortDirection = ListSortDirection.Ascending });
+
+            dgLabHistory.View.Refresh();
+        }
+        private void dgLabHistory_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelLabHistories.Add(e.Items.First() as LabHistoryModel);        
+        #endregion
+
+        #region Outcome
+        private void btnAddOutcome_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new EOFDialog();
+            if (dialog.ShowDialog() == true)
+            {
+                data.Outcomes.Add(dialog.data);
+                dgEOF.View.Refresh();
+            }
+        }
+        private void dgEof_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (dgEOF.SelectedItem != null)
+            {
+                var item = dgEOF.SelectedItem as OutcomeModel;
+                var newItem = (OutcomeModel)item.Clone();
+                var dialog = new EOFDialog(newItem);
+                if (dialog.ShowDialog() == true)
+                {
+                    data.Outcomes.Remove(item);
+                    data.Outcomes.Add(dialog.data);
+                    dgEOF.View.Refresh();
+                }
+            }
+        }
+        private void refreshOutcome()
+        {
+            // work around to fix datagrid date sorting bug
+            var sortColumnDescription = dgEOF.SortColumnDescriptions.FirstOrDefault(col => col.ColumnName == "OutcomeDt");
+            if (sortColumnDescription != null)
+                dgArtHistory.SortColumnDescriptions.Remove(sortColumnDescription);
+
+            dgEOF.SortColumnDescriptions.Add(new Syncfusion.UI.Xaml.Grid.SortColumnDescription() { ColumnName = "OutcomeDt", SortDirection = ListSortDirection.Ascending });
+
+            dgEOF.View.Refresh();
+        }
+        private void dgEOF_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelOutcomes.Add(e.Items.First() as OutcomeModel);
+        #endregion
+
+        #region Visits
+        private void btnAddVisit_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new VisitDialog();          
+
+            if (data.Visits.Count > 0)
+            {
+                var lastVisit = data.Visits.OrderBy(x => x.VisitDt).Last();
+                dialog = new VisitDialog(lastVisit.guessNextVisit());
+            }
+
+            if (dialog.ShowDialog() == true)
+            {    
+                if (dialog.data.VisitDt > DateTime.Now)
+                    MessageBox.Show("Visit date cannot be future date.", "Visit Error");
+                else if (data.Visits.Any(x => x.VisitDt.Date == dialog.data.VisitDt.Date))
+                    MessageBox.Show("Visit date cannot be duplicated.", "Visit Error");
+                else
+                {
+                    if (checkArtType(dialog.data))
+                    {
+                        data.Visits.Add(dialog.data);
+                        refreshVisits();
+                        checkArtInitDateFromVisit(dialog.data);
+                    }
+                    else
+                        MessageBox.Show("You need to fill up the reason!", "ART Check");
+                }                    
+            }                
+        }
+        private void dgVisits_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelVisits.Add(e.Items.First() as VisitModel);
+        private void dgVisits_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (dgVisits.SelectedItem != null)
+            {
+                var item = dgVisits.SelectedItem as VisitModel;
+                var newItem = (VisitModel)item.Clone();
+                var dialog = new VisitDialog(newItem);
+                if (dialog.ShowDialog() == true)
+                {
+                    if (dialog.data.VisitDt > DateTime.Now)
+                        MessageBox.Show("Visit date cannot be future date.", "Visit Error");
+                    else
+                    {
+                        data.Visits.Remove(item);
+                        if (checkArtType(dialog.data))
+                        {
+                            data.Visits.Add(dialog.data);
+                            refreshVisits();
+                            checkArtInitDateFromVisit(dialog.data);
+                        }
+                        else
+                        {
+                            MessageBox.Show("You need to fill up the reason!", "ART Check");
+                            data.Visits.Add(item);
+                            refreshVisits();
+                        }
+                    }                    
+                }
+            }
+        }
+        private void refreshVisits()
+        {
+            // work around to fix datagrid date sorting bug
+            var sortColumnDescription = dgVisits.SortColumnDescriptions.FirstOrDefault(col => col.ColumnName == "VisitDt");
+            if (sortColumnDescription != null)
+                dgVisits.SortColumnDescriptions.Remove(sortColumnDescription);
+
+            dgVisits.SortColumnDescriptions.Add(new Syncfusion.UI.Xaml.Grid.SortColumnDescription() { ColumnName = "VisitDt", SortDirection = ListSortDirection.Ascending });
+
+            dgVisits.View.Refresh();
+
+            var allVisits = data.Visits.OrderBy(x => x.VisitDt);
+            foreach(var v in allVisits)
+            {
+                data.CurrentPatient.CurrentArtLine = v.ArtLine;
+                data.CurrentPatient.CurrentArtRegimen = v.ArtDrugCombined;
+
+                if (v.ArtChangeType == GlobalVars.ART_SUB || v.ArtChangeType == GlobalVars.ART_SWITCH || v.ArtChangeType == GlobalVars.ART_RESTART_SUB || v.ArtChangeType == GlobalVars.ART_RESTART_SWITCH)
+                {
+                    data.CurrentPatient.LastChangedArtDt = v.VisitDt;
+                    data.CurrentPatient.LastChangedType = v.ArtChangeType;
+                    data.CurrentPatient.LastChangedReason = v.ArtReason;
+                }
+            }
+        }
+        #endregion
+
+        #region ART Check Functions
+        private void checkArtInitDateFromVisit(VisitModel v)
+        {
+            if (((!data.CurrentPatient.ArtStartDt.HasValue) || (data.CurrentPatient.ArtStartDt.HasValue && data.CurrentPatient.ArtStartDt > v.VisitDt)) 
+                && !string.IsNullOrEmpty(v.ArtDrugCombined))
+                data.CurrentPatient.ArtStartDt = v.VisitDt;
+        }
+        private void checkArtInitDateFromHistory(ArtHistoryModel h)
+        {
+            if ((!data.CurrentPatient.ArtStartDt.HasValue) || (data.CurrentPatient.ArtStartDt.HasValue && data.CurrentPatient.ArtStartDt > h.ArtStartDt))
+                data.CurrentPatient.ArtStartDt = h.ArtStartDt;
+        }
+        private bool checkArtType(VisitModel v)
+        {
+            var prevART = "";            
+
+            // Check whether it is first visit or not
+            if (data.Visits.Any(x => x.VisitDt < v.VisitDt))
+            {
+                bool isLFU = false;
+
+                var prevVisits = data.Visits.Where(x => x.VisitDt < v.VisitDt).OrderBy(x => x.VisitDt);
+                var prevVisit = prevVisits.Last();
+                if (prevVisit.NextVisitDt.AddDays(GlobalVars.LFU_COUNT) <= v.VisitDt)
+                    isLFU = true;
+
+                foreach(var visit in prevVisits)
+                {
+                    if (!string.IsNullOrEmpty(v.ArtDrugCombined))
+                        prevART = visit.ArtDrugCombined;
+                }
+
+                if (!checkVisitOrder(prevVisit, v, prevART, isLFU))
+                    return false;
+            }
+            // if it is first visit
+            else
+            {
+                // Check for Transfer In
+                if (data.CurrentPatient.EntryPoint == 13)
+                    data.CurrentPatient.TransferInDt = v.VisitDt;
+
+                if (!string.IsNullOrEmpty(v.ArtDrugCombined))
+                    v.ArtChangeType = GlobalVars.ART_Tx;
+                else
+                    v.ArtChangeType = GlobalVars.ART_PRE;
+            }
+
+            // Newer Visit
+            if (data.Visits.Any(x => x.VisitDt > v.VisitDt))
+            {
+                bool isLFU = false;
+
+                var nextVisit = data.Visits.Where(x => x.VisitDt > v.VisitDt).OrderBy(x => x.VisitDt).First();
+                if (v.NextVisitDt.AddDays(GlobalVars.LFU_COUNT) <= nextVisit.VisitDt)
+                    isLFU = true;
+
+                if (!string.IsNullOrEmpty(v.ArtDrugCombined) && v.ArtDrugCombined != prevART)
+                    prevART = v.ArtDrugCombined;
+
+                return checkVisitOrder(v, nextVisit, prevART, isLFU);
+            }
+            return true;
+        }
+        private bool checkVisitOrder(VisitModel first, VisitModel second, string prevART, bool isLFU)
+        {
+            // Same as previous visit
+            if (first.ArtDrugCombined == second.ArtDrugCombined)
+            {
+                if (!string.IsNullOrEmpty(second.ArtDrugCombined))
+                {
+                    second.ArtChangeType = GlobalVars.ART_Tx;
+                    second.ArtReason = 0;   // reset reason after same ART
+                }                    
+                else
+                {
+                    second.ArtChangeType = first.ArtChangeType;
+                    second.ArtReason = first.ArtReason;
+                }
+            }
+            // not the same as previous visit
+            else
+            {
+                // sure STOP
+                if (string.IsNullOrEmpty(second.ArtDrugCombined))
+                {
+                    second.ArtChangeType = GlobalVars.ART_STOP;
+
+                    var dialog = new ArtReasonDialog(true);
+                    if (dialog.ShowDialog() == true)
+                    {
+                        second.ArtReason = dialog.ArtChangeReason;
+                        second.ArtOther = dialog.ArtOther;
+                    }
+                    else
+                        return false;
+                }
+                // if previous is STOP
+                else if (first.ArtChangeType == GlobalVars.ART_STOP)
+                {
+                    if (prevART == second.ArtDrugCombined)
+                    {
+                        second.ArtChangeType = GlobalVars.ART_RESTART;
+                    }
+                    else
+                    {
+                        var dialog = new ArtReasonDialog(false);
+                        if (dialog.ShowDialog() == true)
+                        {
+                            second.ArtReason = dialog.ArtChangeReason;
+                            second.ArtOther = dialog.ArtOther;
+                            if (dialog.ArtChangeType == GlobalVars.ART_SUB)
+                                second.ArtChangeType = GlobalVars.ART_RESTART_SUB;
+                            else if (dialog.ArtChangeType == GlobalVars.ART_SWITCH)
+                                second.ArtChangeType = GlobalVars.ART_RESTART_SWITCH;
+                            else second.ArtChangeType = GlobalVars.ART_RESTART;
+                        }
+                        else
+                            return false;
+
+                    }
+                }
+                // if previous is PRE
+                else if (first.ArtChangeType == GlobalVars.ART_PRE)
+                {
+                    second.ArtChangeType = GlobalVars.ART_Tx;
+                }
+                // Sub or Switch
+                else
+                {
+                    var dialog = new ArtReasonDialog(false);
+                    if (dialog.ShowDialog() == true)
+                    {
+                        second.ArtReason = dialog.ArtChangeReason;
+                        second.ArtOther = dialog.ArtOther;
+                        second.ArtChangeType = dialog.ArtChangeType;
+                    }
+                    else
+                        return false;
+                }
+            }
+            return true;
+        }
+        #endregion
+
+        #region Hep C 
+        private void cbOther_Unchecked(object sender, RoutedEventArgs e)
+        {
+            txtComo_Other.IsEnabled = false;
+            txtComo_Other.Visibility = Visibility.Hidden;
+        }
+        private void cbOther_Checked(object sender, RoutedEventArgs e)
+        {
+            txtComo_Other.IsEnabled = true;
+            txtComo_Other.Text = "";
+            txtComo_Other.Visibility = Visibility.Visible;
+        }
+        private void comboPreRegi_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
+
+        private void txtHepCRegNo_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if ((new Regex(@"^\d{3,3}/[A-Za-z]{1,2}/\d{4,4}/\d{2,2}$")).IsMatch(txtTreatRegNo.Text))
+                txtTreatRegNo.Foreground = new SolidColorBrush(Colors.Black);
+            else
+                txtTreatRegNo.Foreground = new SolidColorBrush(Colors.Red);
+        }
+
+        #endregion
+    }
+}

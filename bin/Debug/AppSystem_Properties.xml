@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<properties>
+    <site-name>Hlaing STD Team</site-name>
+    <organization>Health Organization</organization>
+	<DB-ID>Hlaing-001</DB-ID>
+	<SiteCode>002</SiteCode>
+	<SiteState>yangon</SiteState>
+	<SiteTownship>Dagon</SiteTownship>
+    <system-name>Healthcare Management System</system-name>
+    <database-path>C:\OpenMRS\Database\healthcare.db</database-path>
+</properties>

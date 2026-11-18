@@ -1,0 +1,10 @@
+{
+  "IngestUrl": "http://127.0.0.1:3000/api/gateway/ingest",
+  "Subscription": "openmrs-f0016",
+  "Scopes": "patient:write",
+  "FacilityCode": "F0016",
+  "SiteCode": "16",
+  "BatchSize": 500,
+  "ReadPageSize": 1000,
+  "MaxBatches": 0
+}

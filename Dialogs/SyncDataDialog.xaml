@@ -1,0 +1,220 @@
+<Window x:Class="OpenMRSLite.Dialogs.SyncDataDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:OpenMRSLite.Dialogs"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Sync Data" Height="670" Width="1140" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Loaded="SyncDataDialog_Loaded" Closing="SyncDataDialog_Closing">
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF5B6B7B" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="FieldValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF1B2733" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ==================== header ==================== -->
+        <Grid Grid.Row="0" Background="#FF003E78">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image Grid.Column="0" Source="/images/reset.png" Width="44" Height="44" Margin="20,16" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,16,20,16">
+                <TextBlock Text="Sync Data" Foreground="White" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="Send this installation's patients, visits, outcomes and hepatitis C records to the Holistic HIV Hub. Run a dry run first to check what would be sent."
+                           Foreground="#FFB9D2EC" FontSize="12" Margin="0,2,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ==================== details ==================== -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,18,24,18">
+
+                <TextBlock Text="THIS INSTALLATION" Foreground="#FF8A99A8" FontSize="11"
+                           FontWeight="SemiBold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Site name" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="txtSiteName" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Site code" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="txtSiteCode" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Database" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="txtDbPath" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Database ID" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="txtDbId" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="App version" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="txtAppVersion" Style="{StaticResource FieldValue}" />
+                </Grid>
+
+                <Rectangle Height="1" Fill="#FFE4E9EF" Margin="0,16" />
+
+                <TextBlock Text="RECORDS" Foreground="#FF8A99A8" FontSize="11"
+                           FontWeight="SemiBold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Patients" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="txtPatientCount" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Visits" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="txtVisitCount" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Outcomes" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="txtOutcomeCount" Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Last sync" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="txtLastSync" Text="Never"
+                               Style="{StaticResource FieldValue}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="txtWatermark" TextWrapping="Wrap"
+                               Foreground="#FF5B6B7B" FontSize="12" Margin="0,0,0,4" />
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Facility / subscription" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="txtFacility" Text="-"
+                               Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Run as" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="txtRunAs" Text="-"
+                               Style="{StaticResource FieldValue}" />
+                </Grid>
+
+                <Rectangle Height="1" Fill="#FFE4E9EF" Margin="0,16" />
+
+                <TextBlock Text="CONNECTION" Foreground="#FF8A99A8" FontSize="11"
+                           FontWeight="SemiBold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Internet" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="txtConnection" Text="Not checked"
+                               Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Hub server" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="txtServer" Text="Not checked"
+                               Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Server address" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="txtServerUrl" Text="-"
+                               Style="{StaticResource FieldValue}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="txtServerDetail" TextWrapping="Wrap"
+                               Foreground="#FF5B6B7B" FontSize="12" Margin="0,2,0,0" />
+
+                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" x:Name="btnCheckConnection"
+                            Content="Test connection" Click="btnCheckConnection_Click" Padding="12,4"
+                            ToolTip="Checks the internet and whether the hub accepts this installation's settings. Sends no patient data."
+                            Background="Transparent" BorderBrush="#FFC3CDD8" VerticalAlignment="Center"
+                            Foreground="#FF003E78" FontSize="12" Cursor="Hand" />
+                </Grid>
+
+                <ProgressBar x:Name="pbar" Height="4" Margin="0,14,0,0" IsIndeterminate="False"
+                             Background="Transparent" BorderThickness="0" Foreground="#FF00C9B7"
+                             Visibility="Collapsed" />
+
+                <TextBlock x:Name="txtStatus" Margin="0,14,0,0" TextWrapping="Wrap"
+                           Foreground="#FF5B6B7B" FontSize="12.5" />
+
+                <TextBlock Text="LOG" Foreground="#FF8A99A8" FontSize="11"
+                           FontWeight="SemiBold" Margin="0,16,0,6" />
+                <TextBox x:Name="txtLog" Height="170" IsReadOnly="True" TextWrapping="NoWrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="11.5" Padding="6"
+                         BorderBrush="#FFE4E9EF" BorderThickness="1" Background="#FFFBFCFD" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ==================== footer ==================== -->
+        <Border Grid.Row="2" Background="#FFF6F8FA" BorderBrush="#FFE4E9EF" BorderThickness="0,1,0,0">
+            <Grid Margin="16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button x:Name="btnSettings" Content="Settings..." Click="btnSettings_Click"
+                            ToolTip="Hub address, facility code, subscription and gateway secret."
+                            Background="Transparent" BorderBrush="#FF003E78" Foreground="#FF003E78"
+                            Height="38" Padding="14,0" Margin="0,0,10,0" />
+                    <Button x:Name="btnResync" Content="Resend everything" Click="btnResync_Click"
+                            ToolTip="Forget how far this database has synced, so the next sync sends every record again."
+                            Background="Transparent" BorderBrush="#FFC3CDD8" Foreground="#FF003E78"
+                            Height="38" Padding="14,0" Margin="0,0,10,0" />
+                    <Button x:Name="btnCheckArt" Content="Check ART numbers..." Click="btnCheckArt_Click"
+                            ToolTip="Find and correct ART numbers that are not in the expected format. Those patients are not sent until they are corrected."
+                            Background="Transparent" BorderBrush="#FFC3CDD8" Foreground="#FF003E78"
+                            Height="38" Padding="14,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="btnDryRun" Content="Dry Run" Click="btnDryRun_Click"
+                            ToolTip="Read and map every record and report what would be sent. Nothing leaves this computer."
+                            Background="Transparent" BorderBrush="#FF003E78" Foreground="#FF003E78"
+                            Width="110" Height="38" Margin="0,0,10,0" />
+                    <Button x:Name="btnSyncNow" Content="Sync Now" Click="btnSyncNow_Click"
+                            Style="{StaticResource MaterialDesignRaisedDarkButton}"
+                            materialDesign:ButtonAssist.CornerRadius="6"
+                            Width="130" Height="38" Margin="0,0,10,0" />
+                    <Button x:Name="btnCancel" Content="Cancel" Click="btnCancel_Click"
+                            IsEnabled="False" Width="100" Height="38" Margin="0,0,10,0" />
+                    <Button x:Name="btnClose" Content="Close" Click="btnClose_Click"
+                            Width="100" Height="38" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

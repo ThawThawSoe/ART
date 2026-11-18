@@ -1,0 +1,1089 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+    xmlns:Syncfusion="http://schemas.syncfusion.com/wpf" 
+    xmlns:local="clr-namespace:OpenMRSLite" 
+    xmlns:vm="clr-namespace:OpenMRSLite.ViewModels" 
+    xmlns:helper="clr-namespace:OpenMRSLite.Helpers" 
+    x:Class="OpenMRSLite.WhiteCardWindow" 
+    d:DataContext="{d:DesignInstance Type=vm:WhiteCardViewModel}" 
+    mc:Ignorable="d" Title="New Patient Registration" Height="780" Width="1280" MinWidth="1180" 
+    MinHeight="700" WindowStartupLocation="CenterScreen" WindowState="Maximized" 
+    Background="#F3F7FB" FontFamily="Segoe UI">
+    <Window.Resources>
+        <RoutedUICommand x:Key="SaveCmd" />
+        <RoutedUICommand x:Key="CloseCmd" />
+        <RoutedUICommand x:Key="VisitCmd" />
+
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#42586B"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="3,2"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="4,3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#263B4A"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD8E3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinWidth" Value="105"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="Margin" Value="4,3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#263B4A"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD8E3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="4,3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#263B4A"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="5,3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#40576A"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="Margin" Value="5,3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#40576A"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Margin" Value="4,3"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Background" Value="#E7F0F7"/>
+            <Setter Property="Foreground" Value="#285B78"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="buttonBorder" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="buttonBorder" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="buttonBorder" Property="Opacity" Value="0.70"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="buttonBorder" Property="Opacity" Value="0.48"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DCE6EF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Padding" Value="13,9"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Foreground" Value="#52697C"/>
+            <Setter Property="Background" Value="#EAF1F7"/>
+            <Setter Property="BorderBrush" Value="#DCE6EF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="tabBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7,7,0,0" Padding="{TemplateBinding Padding}" Margin="{TemplateBinding Margin}">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="tabBorder" Property="Background" Value="White"/>
+                                <Setter TargetName="tabBorder" Property="BorderBrush" Value="#0F8B8D"/>
+                                <Setter Property="Foreground" Value="#0F7779"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="tabBorder" Property="Background" Value="#F6FAFC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Syncfusion:SfDataGrid">
+            <Setter Property="HeaderRowHeight" Value="38"/>
+            <Setter Property="RowHeight" Value="36"/>
+            <Setter Property="AllowResizingColumns" Value="True"/>
+        </Style>
+    </Window.Resources>
+    <Window.CommandBindings>
+        <CommandBinding Command="{StaticResource SaveCmd}" Executed="btnSavePatient_Click" />
+        <CommandBinding Command="{StaticResource CloseCmd}" Executed="close_Window" />
+        <CommandBinding Command="{StaticResource VisitCmd}" Executed="btnAddVisit_Click" />
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{StaticResource SaveCmd}" />
+        <KeyBinding Key="W" Modifiers="Ctrl" Command="{StaticResource CloseCmd}" />
+        <KeyBinding Key="F12" Command="{StaticResource VisitCmd}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="7*" />
+        </Grid.RowDefinitions>
+        <!--#region Patient IDs-->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="40"/>
+            </Grid.RowDefinitions>
+
+
+            <!-- <Image Source="/images/mohs.png" Grid.Column="0" Grid.RowSpan="2" />-->
+            <Label Content="Registration Number" Grid.Column="1" Background="#285B78" Foreground="White" Margin="2" FontWeight="SemiBold"/>
+            <Label Content="Black Book Number" Grid.Column="1" Background="#173C59" Foreground="White" Grid.Row="1" Margin="2" FontWeight="SemiBold"/>
+            <Label Content="INGO ART Number : " Grid.Column="3" HorizontalContentAlignment="Right" VerticalContentAlignment="Center" Foreground="#285B78" FontWeight="SemiBold"/>
+            <Label Content="HCV Registration No." Grid.Column="3" Grid.Row="2" HorizontalContentAlignment="Right" VerticalContentAlignment="Center" Foreground="#285B78" FontWeight="SemiBold"/>
+
+
+            <TextBox x:Name="txtNAPRTRegNo" Grid.Column="2" ToolTip="ART နံပါတ်ကို ဖြည့်သွင်းပါ" TextChanged="txtNAPRTRegNo_TextChanged" Text="{Binding CurrentPatient.ArtId}"/>
+            <TextBox x:Name="txtBlackBookNo" Grid.Column="2" Grid.Row="2" Text="{Binding CurrentPatient.BlackBookId}"/>
+            <TextBox x:Name="txtINGOARTRegNo" Grid.Column="4" TextChanged="txtINGOARTRegNo_TextChanged" Text="{Binding CurrentPatient.IngoId}"/>
+            <ComboBox x:Name="comboINGOName" Grid.Column="5" IsEnabled="False" SelectedValue="{Binding CurrentPatient.IngoName}"/>
+            <TextBox x:Name="txtTreatRegNo" Grid.Column="4" Grid.Row="2" ToolTip="HepC နံပါတ်ကို ဖြည့်သွင်းပါ" TextChanged="txtHepCRegNo_TextChanged" Text="{Binding CurrentPatient.HepCTreatRegNo}"/>
+            <Button ToolTip="Download White Card (pdf)" Grid.Row="0" Grid.Column="6" Grid.RowSpan="2" Background="Transparent" Click="btnWhiteCardPDF_Click" Margin="5,5,10,5">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/images/treatment_card.png" Height="52" Width="64" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnSavePatient" Grid.Column="7" Grid.ColumnSpan="2" Grid.RowSpan="2" HorizontalContentAlignment="Stretch" Click="btnSavePatient_Click">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="50" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Save(Ctrl+S)" />
+                    <Image Grid.Column="1" Source="/images/save.png" />
+                </Grid>
+            </Button>
+
+        </Grid>
+        <!--#endregion-->
+
+        <TabControl x:Name="mainTab" Grid.Row="1" SelectionChanged="mainTab_SelectionChanged" Margin="5" >
+            <!--#region Patient Identification Tab-->
+            <TabItem Header="Identification">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="30*" />
+                        <ColumnDefinition Width="239*"/>
+                        <ColumnDefinition Width="269*" />
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="269*" />
+                        <ColumnDefinition Width="269*" />
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Labels -->
+                    <Label x:Name="lblMultiSite" Content="Current Site Name" Grid.Column="1" Grid.ColumnSpan="2" />
+                    <Label Content="Status at enrollment" Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2" />
+                    <Label Content="Patient's Name" Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="2"/>
+                    <Label Content="Gender" Grid.Column="1" Grid.Row="4"  Grid.ColumnSpan="2"/>
+                    <Label Content="Patient's phone number" Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="2"/>
+                    <Label Content="Patient's Address" Grid.Column="1" Grid.Row="6" Grid.ColumnSpan="2"/>
+                    <Label Content="Patient's Address (State or Region)" Grid.Column="1" Grid.Row="7" Grid.ColumnSpan="2"/>
+                    <Label Content="Patient's Address (Township)" Grid.Column="1" Grid.Row="8" Grid.ColumnSpan="2"/>
+
+                    <!-- Inputs -->
+                    <Grid Grid.Column="3" VerticalAlignment="Center" Grid.ColumnSpan="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="comboSiteNames" Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" ItemsSource="{Binding Sites}" DisplayMemberPath="Name" SelectedValuePath="Name"
+                                  SelectionChanged="comboSiteNames_SelectionChanged" SelectedValue="{Binding CurrentPatient.SiteName}"/>
+                        <Button x:Name="btnAddSite" Grid.Column="1" VerticalAlignment="Center" Click="btnAddSite_Click" BorderThickness="1" Background="Transparent" Margin="5,0,0,0">
+                            <Image Source="/images/add.png" Height="20" Width="20"/>
+                        </Button>
+                    </Grid>
+
+                    <ComboBox x:Name="comboEnrollment" Grid.Column="3" Grid.Row="1" SelectionChanged="comboEnrollment_SelectionChanged" SelectedValue="{Binding CurrentPatient.EnrollmentStatus }"/>
+                    <TextBox x:Name="txtPatientName" Grid.Column="3" Grid.Row="2" Style="{StaticResource RequiredStyle}" 
+                             Text="{Binding CurrentPatient.Name, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Grid Grid.Column="1" Grid.ColumnSpan="3" Grid.Row="2" Grid.RowSpan="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Age in Years" Grid.Column="0" Grid.Row="0" />
+                        <TextBox x:Name="txtAge" Grid.Column="1" Grid.Row="0"  Style="{StaticResource RequiredStyle}" ToolTip="အသက်ထည့်ပါ" PreviewTextInput="PreviewTextInput_NumberOnly" TextChanged="txtAge_TextChanged" />
+                        <Label Content="Birth date" Grid.Column="2" Grid.Row="0" />
+                        <DatePicker x:Name="dpDOB" Grid.Column="3" Grid.Row="0" Style="{StaticResource RequiredStyle}" ToolTip="မွေးနေ့ရွေးပါ" SelectedDate="{Binding CurrentPatient.DOB}" />
+                    </Grid>
+                    <ComboBox x:Name="comboGender" Grid.Column="3" Grid.Row="4" SelectedValuePath="Tag" ToolTip="Gender is required" SelectionChanged="comboGender_SelectionChanged" SelectedValue="{Binding CurrentPatient.Gender}">
+                        <ComboBoxItem Tag="1" Content="Male"/>
+                        <ComboBoxItem Tag="2" Content="Female"/>
+                    </ComboBox>
+                    <TextBox x:Name="txtPtPhNo" Grid.Column="3" Grid.Row="5" Text="{Binding CurrentPatient.PatientPhoneNo}"/>
+                    <TextBox x:Name="txtPtAddress" Grid.Column="3" Grid.Row="6" Text="{Binding CurrentPatient.Address}"/>
+                    <ComboBox x:Name="comboPtRegion" Grid.Column="3" Grid.Row="7" SelectionChanged="comboPtRegion_SelectionChanged" SelectedValue="{Binding CurrentPatient.Region}"/>
+                    <ComboBox x:Name="comboPtTownship" Grid.Column="3" Grid.Row="8" SelectedValue="{Binding CurrentPatient.Township}"/>
+
+                    <!-- Labels -->
+                    <Label x:Name="lblArrow" Content="=====>" Grid.Column="4" Grid.Row="1" Foreground="Red" Grid.ColumnSpan="2"/>
+                    <Label Content="Treatment supporter's name" Grid.Column="6" Grid.Row="2" />
+                    <Label Content="Treatment supporter's phone number" Grid.Column="6" Grid.Row="3" />
+                    <Label Content="Date HIV+ test" Grid.Column="6" Grid.Row="4" />
+                    <Label x:Name="lblHivPosPlace" Content="HIV+ Place" Grid.Column="6" Grid.Row="5" />
+                    <Label Content="Entry Point" Grid.Column="6" Grid.Row="6" />
+                    <Label Content="Date transferred in" Grid.Column="6" Grid.Row="7" />
+                    <Label Content="Name previous clinic" Grid.Column="6" Grid.Row="8" />
+
+                    <!-- Inputs -->
+                    <TextBox x:Name="txtEnrollmentOther" Grid.Column="6" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding CurrentPatient.EnrollmentOther}" />
+                    <TextBox x:Name="txtTxSupName" Grid.Column="7" Grid.Row="2" Text="{Binding CurrentPatient.SupporterName}"/>
+                    <TextBox x:Name="txtTxSupPhNo" Grid.Column="7" Grid.Row="3" Text="{Binding CurrentPatient.SupporterPhoneNo}"/>
+                    <DatePicker x:Name="dpHivPosDt" Grid.Column="7" Grid.Row="4" SelectedDateChanged="dpHivPosDt_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.HIVTestDt}" Style="{StaticResource RequiredStyle}"/>
+                    <TextBox x:Name="txtHivPosPlace" Grid.Column="7" Grid.Row="5" IsEnabledChanged="txtHivPosPlace_IsEnabledChanged" Text="{Binding CurrentPatient.HIVTestPlace}"/>
+                    <ComboBox x:Name="comboEntryPoint" Grid.Column="7" Grid.Row="6" SelectionChanged="comboEntryPoint_SelectionChanged" SelectedValue="{Binding CurrentPatient.EntryPoint}"/>
+                    <TextBox Visibility="Hidden" x:Name="txtEntryOther" Grid.Column="7" Grid.Row="6" Text="{Binding CurrentPatient.EntryPointOther}"/>
+
+                    <DatePicker x:Name="dpTransferIn" Grid.Column="7" Grid.Row="7" SelectedDateChanged="dpTransferIn_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.TransferInDt}" Style="{StaticResource DefaultStyle}"/>
+                    <TextBox x:Name="txtPrevClinic" Grid.Column="7" Grid.Row="8" Text="{Binding CurrentPatient.NameOfPrevClinic}"/>
+                </Grid>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region Personal History Tab-->
+            <TabItem Header="Personal History">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Labels -->
+                    <Label Content="Risk Factor for HIV" Grid.Column="1" Grid.Row="1" VerticalAlignment="Center" />
+                    <Label Content="Type of IDU" Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" />
+                    <Label Content="Start" Grid.Column="1" Grid.Row="4" VerticalAlignment="Center" />
+                    <Label Content="Stop" Grid.Column="1" Grid.Row="5" VerticalAlignment="Center" />
+                    <Label Content="Secondary Risk Factor" Grid.Column="4" Grid.Row="1" VerticalAlignment="Center" />
+                    <Label Content="Alcoholism" Grid.Column="4" Grid.Row="4" VerticalAlignment="Center" />
+                    <Label Content="Estimated monthly Household income" Grid.Column="4" Grid.Row="5" VerticalAlignment="Center" />
+
+                    <!-- Inputs -->
+                    <ComboBox x:Name="comboRiskFactor" Grid.Column="2" Grid.Row="1" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor}" SelectionChanged="comboRiskFactor_SelectionChanged"/>
+                    <ComboBox x:Name="comboRiskFactor2" Grid.Column="5" Grid.Row="1" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor2}" SelectionChanged="comboRiskFactor2_SelectionChanged" IsEnabled="False" />
+                    <CheckBox x:Name="cbIDUTherapy" Grid.Column="2" Grid.Row="2" Content="For IDUs Substitution therapy" Checked="cbIDUTherapy_Checked" Unchecked="cbIDUTherapy_Unchecked" IsChecked="{Binding CurrentPatient.SubTherapy}"/>
+                    <ComboBox x:Name="comboIDUType" Grid.Column="2" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Content" SelectedValue="{Binding CurrentPatient.TypeOfSub}">
+                        <ComboBoxItem Content="Methadone" />
+                        <ComboBoxItem Content="Buprenorphine" />
+                        <ComboBoxItem Content="Other" />
+                    </ComboBox>
+                    <DatePicker x:Name="dpIDUTxStart" Grid.Column="2" Grid.Row="4" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}"/>
+                    <DatePicker x:Name="dpIDUTxStop" Grid.Column="2" Grid.Row="5" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}"/>
+                    <CheckBox x:Name="cbLiterate" Grid.Column="5" Grid.Row="2" Content="Literate" IsChecked="{Binding CurrentPatient.Literate}" />
+                    <CheckBox x:Name="cbEmployed" Grid.Column="5" Grid.Row="3" Content="Employed" IsChecked="{Binding CurrentPatient.Employed}" />
+                    <ComboBox x:Name="comboAlcoholism" Grid.Column="5" Grid.Row="4" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.Alcoholism}">
+                        <ComboBoxItem Content="Habitual" Tag="1" />
+                        <ComboBoxItem Content="Social" Tag="2" />
+                        <ComboBoxItem Content="Never" Tag="3" />
+                    </ComboBox>
+                    <TextBox x:Name="txtMonthlyIncome" Grid.Column="5" Grid.Row="5" VerticalAlignment="Center" PreviewTextInput="PreviewTextInput_NumberOnly" Text="{Binding CurrentPatient.MonthlyIncome}" />
+                </Grid>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region Family History Tab-->
+            <TabItem Header="Family History">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="7*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Label Content="Marital Status" Grid.Column="1" Grid.Row="0" VerticalAlignment="Center" />
+                    <ComboBox x:Name="comboMaritalStatus" Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.MaritalStatus}"/>
+
+                    <Button x:Name="btnAddFamilyHistoryTab" Grid.Column="4" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddFamilyHistoryTab_Click" Grid.ColumnSpan="2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="Add" />
+                            <Image Grid.Column="1" Source="/images/add.png" />
+                        </Grid>
+                    </Button>
+
+                    <Syncfusion:SfDataGrid x:Name="dgFamilyGrid" Grid.Column="1" Grid.ColumnSpan="5" Grid.Row="1" ItemsSource="{Binding FamilyMembers}" 
+                                           MouseDoubleClick="dgFamilyGrid_MouseDoubleClick" RecordDeleted="dgFamilyGrid_RecordDeleted" AllowResizingColumns="True"
+                                           SelectionMode="Single" SelectionUnit="Row" AllowDeleting="True" AutoGenerateColumns="False" ColumnSizer="Auto" AllowSorting="True">
+                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                            <Syncfusion:SortColumnDescription ColumnName="Age" SortDirection="Descending" />
+                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                        <Syncfusion:SfDataGrid.Columns>
+                            <Syncfusion:GridTextColumn MappingName="Name" />
+                            <Syncfusion:GridNumericColumn MappingName="Age" NumberDecimalDigits="0"/>
+                            <Syncfusion:GridComboBoxColumn MappingName="Sex"  ValueBinding="{Binding Sex, Converter={helper:SexConverters}}"/>
+                            <Syncfusion:GridComboBoxColumn MappingName="Relationship" ValueBinding="{Binding Relationship, Converter={helper:RelationConverters}}"/>
+                            <Syncfusion:GridComboBoxColumn MappingName="HIVStatus" HeaderText="HIV Status" ValueBinding="{Binding HIVStatus, Converter={helper:HivStatusConverters}}" />
+                            <Syncfusion:GridTextColumn MappingName="ARTStatus" HeaderText="ART Status" ValueBinding="{Binding ARTStatus, Converter={helper:YesNoConverters}}" />
+                            <Syncfusion:GridTextColumn MappingName="ArtNumber" HeaderText="ART Number" />
+                        </Syncfusion:SfDataGrid.Columns>
+                    </Syncfusion:SfDataGrid>
+                </Grid>
+
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region ART History Tab-->
+            <TabItem Header="ART History">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="8*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Tab Buttons -->
+                    <Button x:Name="btnAddARTHistoryTab" Grid.Column="4" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddARTHistoryTab_Click" IsEnabled="{Binding ElementName=cbArtHistory,Path=IsChecked}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="Add" />
+                            <Image Grid.Column="1" Source="/images/add.png" />
+                        </Grid>
+                    </Button>
+
+                    <!-- Labels -->
+                    <Label Content="If yes, please choose" Grid.Column="2" />
+
+                    <!-- Inputs -->
+                    <CheckBox x:Name="cbArtHistory" Grid.Column="1" Grid.Row="0" VerticalAlignment="Center" Content="Was ART received before?" IsChecked="{Binding CurrentPatient.ArtBefore}" />
+                    <ComboBox x:Name="comboArtType" Grid.Column="3" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.ArtHistoryType}" IsEnabled="{Binding ElementName=cbArtHistory,Path=IsChecked}">
+                        <ComboBoxItem Tag="0" Content=""/>
+                        <ComboBoxItem Tag="1" Content="PMTCT"/>
+                        <ComboBoxItem Tag="2" Content="Earlier ART"/>
+                        <ComboBoxItem Tag="3" Content="PEP"/>
+                    </ComboBox>
+
+                    <Syncfusion:SfDataGrid x:Name="dgArtHistory" Grid.Column="1" Grid.ColumnSpan="4" Grid.Row="1" Grid.RowSpan="6"
+                                           AutoGenerateColumns="False" SelectionMode="Single" SelectionUnit="Row" ColumnSizer="Auto" AllowResizingColumns="True"
+                                           AllowDeleting="True" ItemsSource="{Binding ArtHistories}" RecordDeleted="dgArtHistory_RecordDeleted" MouseDoubleClick="dgArtHistory_MouseDoubleClick" AllowSorting="True">
+                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                            <Syncfusion:SortColumnDescription ColumnName="ArtStartDt" SortDirection="Ascending" />
+                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                        <Syncfusion:SfDataGrid.Columns>
+                            <Syncfusion:GridTextColumn MappingName="ARTPlace" HeaderText="ART Place" ValueBinding="{Binding ArtPlace, Converter={helper:ArtPlaceConverters}}"/>
+                            <Syncfusion:GridTextColumn MappingName="ArtDrug" HeaderText="ART Drug" />
+                            <Syncfusion:GridTextColumn MappingName="ArtDosage" HeaderText="ART Dosage" />
+                            <Syncfusion:GridTextColumn MappingName="ArtLine" HeaderText="ART Line" ValueBinding="{Binding ArtLine, Converter={helper:ArtLineConverters}}"/>
+                            <Syncfusion:GridDateTimeColumn MappingName="ArtStartDt" HeaderText="Start Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                            <Syncfusion:GridDateTimeColumn MappingName="ArtEndDt" HeaderText="End Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                        </Syncfusion:SfDataGrid.Columns>
+                    </Syncfusion:SfDataGrid>
+                </Grid>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region Lab History -->
+            <TabItem Header="Lab History">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="7*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Button x:Name="btnAddLabHistory" Grid.Column="5" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddLabHistory_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="Add" />
+                            <Image Grid.Column="1" Source="/images/add.png" />
+                        </Grid>
+                    </Button>
+
+                    <Syncfusion:SfDataGrid x:Name="dgLabHistory" Grid.Column="1" Grid.ColumnSpan="5" Grid.Row="1" ItemsSource="{Binding LabHistories}" 
+                                           MouseDoubleClick="dgLabHistory_MouseDoubleClick" RecordDeleted="dgLabHistory_RecordDeleted" AllowResizingColumns="True"
+                                           SelectionMode="Single" SelectionUnit="Row" AllowDeleting="True" AutoGenerateColumns="False" ColumnSizer="Auto" AllowSorting="True">
+                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                            <Syncfusion:SortColumnDescription ColumnName="ResultDt" SortDirection="Descending" />
+                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                        <Syncfusion:SfDataGrid.Columns>
+                            <Syncfusion:GridTextColumn MappingName="TestCategory" HeaderText="Test Category" />
+                            <Syncfusion:GridTextColumn MappingName="TestName" HeaderText="Test Name" />
+                            <Syncfusion:GridTextColumn MappingName="Result" HeaderText="Result" />
+                            <Syncfusion:GridTextColumn MappingName="Unit" HeaderText="Unit" />
+                            <Syncfusion:GridDateTimeColumn MappingName="ResultDt" HeaderText="Result Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+
+                            <Syncfusion:GridTextColumn MappingName="TestingPlace" HeaderText="Testing Place" />
+                            <Syncfusion:GridTextColumn MappingName="Remark" HeaderText="Remark" />
+
+                        </Syncfusion:SfDataGrid.Columns>
+                    </Syncfusion:SfDataGrid>
+                </Grid>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region HepC History -->
+            <TabItem Header="HepC History">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                            <Grid >
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="1.5*" />
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="10*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Label Content="HepC Enroll Date" FontSize="14" Grid.Column="1" Grid.Row="0" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <DatePicker x:Name="dpHepCVisitDate" Style="{StaticResource RequiredStyle}" ToolTip="HepC Enroll Date ကို ဖြည့်သွင်းပါ" 
+                                            Grid.Column="2" Grid.ColumnSpan="2" Grid.Row="0" FontSize="13" SelectedDate="{Binding HepCPatient.HepCVisitDate}"/>
+
+                                <Label Content="HepC Types" FontSize="14" Grid.Column="1" Grid.ColumnSpan="1" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <RadioButton x:Name="CoHepC" FontSize="14" Grid.Column="2" Grid.Row="1" Content="Co" IsChecked="{Binding HepCPatient.CoHepC}"/>
+                                <RadioButton x:Name="MonoHepC" FontSize="14" Grid.Column="3" Grid.Row="1" Content="Mono" IsChecked="{Binding HepCPatient.MonoHepC}"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Risk Factor -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid >
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"/>
+                                <Label Content="Risk Factor" FontSize="17" Foreground="DarkBlue" Background="LightGray" Grid.Column="0" Grid.ColumnSpan="7" HorizontalContentAlignment="Left"/>
+                                <CheckBox x:Name="cbBloodTransfusion" FontSize="14" Grid.Column="1" Grid.Row="1" Content="Blood Transfusion"  IsChecked="{Binding HepCPatient.BloodTransfusion}"/>
+                                <CheckBox x:Name="cbRenaldialysis" FontSize="14" Grid.Column="2" Grid.Row="1" Content="Renal Dialysis"  IsChecked="{Binding HepCPatient.Renaldialysis}"/>
+                                <CheckBox x:Name="cbSugery" FontSize="14" Grid.Column="3" Grid.Row="1" Content="Sugery"  IsChecked="{Binding HepCPatient.Sugery}"/>
+                                <CheckBox x:Name="cbDentalreatment" FontSize="14" Grid.Column="4" Grid.Row="1" Content="Dental Treatment"  IsChecked="{Binding HepCPatient.Dentalreatment}"/>
+                                <CheckBox x:Name="cbTatooing" FontSize="14" Grid.Column="5" Grid.Row="1" Content="Tatooing/scarification"  IsChecked="{Binding HepCPatient.Tatooing}"/>
+                                <CheckBox x:Name="cbPeoplewhoinjectdrugs" FontSize="14" Grid.Column="1" Grid.Row="2" Content="Injection Drug Use"  IsChecked="{Binding HepCPatient.PeoplewhoInjectDrugs}"/>
+                                <CheckBox x:Name="cbUnsafeSex" FontSize="14" Grid.Column="2" Grid.Row="2" Content="Unsafe Sex"  IsChecked="{Binding HepCPatient.UnsafeSex}"/>
+                                <CheckBox x:Name="cbFamilyInfection" FontSize="14"  Grid.Column="3" Grid.Row="2" Content="Family Member with Chronic HCB Infection"  IsChecked="{Binding HepCPatient.FamilyInfection}"/>
+                                <CheckBox x:Name="cbUnknown" FontSize="14" Grid.Column="4" Grid.Row="2" Content="Unknown"  IsChecked="{Binding HepCPatient.Unknown}"/>
+                            </Grid>
+                        </Border>
+                        <!-- Risk Group -->
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5" >
+                            <Grid Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"/>
+                                <Label Content="Risk Group" FontSize="17" Foreground="DarkBlue" Background="LightGray" Grid.Column="0" Grid.ColumnSpan="7" HorizontalContentAlignment="Left"/>
+                                <CheckBox x:Name="cbMsm" FontSize="14" Grid.Column="1" Grid.Row="1" Content="Men who have sex with men"  IsChecked="{Binding HepCPatient.HepC_Msm}"/>
+                                <CheckBox x:Name="cbSexWorker" FontSize="14" Grid.Column="2" Grid.Row="1" Content="Sex Worker (SW)"  IsChecked="{Binding HepCPatient.SexWorker}"/>
+                                <CheckBox x:Name="cbHealthCareWorker" FontSize="14" Grid.Column="3" Grid.Row="1" Content="Health Care Worker"  IsChecked="{Binding HepCPatient.HealthCareWorker}"/>
+                                <CheckBox x:Name="cbHepCPeoplinjectdrugs" FontSize="14" Grid.Column="4" Grid.Row="1" Content="People who inject drugs"  IsChecked="{Binding HepCPatient.HepCPeoplinjectdrugs}"/>
+                                <CheckBox x:Name="cbPLHIV" FontSize="14" Grid.Column="5" Grid.Row="1" Content="PLHIV"  IsChecked="{Binding HepCPatient.PLHIV}"/>
+                            </Grid>
+                        </Border>
+                        <!-- Comorbidities (if any)  -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid >
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="7"/>
+                                <Label Content="Comorbidities (if any) :" FontSize="17" Foreground="DarkBlue" Background="LightGray" Grid.Column="0" Grid.ColumnSpan="7" HorizontalContentAlignment="Left"/>
+                                <CheckBox x:Name="cbNil" FontSize="14" Grid.Column="1" Grid.Row="1" Content="Nil"  IsChecked="{Binding HepCPatient.Nil}"/>
+                                <CheckBox x:Name="cbDiabetesMellitus" FontSize="14" Grid.Column="2" Grid.Row="1" Content="Diabetes Mellitus"  IsChecked="{Binding HepCPatient.DiabetesMellitus}"/>
+                                <CheckBox x:Name="cbAlcoholism" FontSize="14" Grid.Column="3" Grid.Row="1" Content="Alcoholism"  IsChecked="{Binding HepCPatient.HepC_Alcoholism}"/>
+                                <CheckBox x:Name="cbMentalHealthDisorders" FontSize="14" Grid.Column="4" Grid.Row="1" Content="Mental Health Disorders"  IsChecked="{Binding HepCPatient.MentalHealthDisorders}"/>
+                                <CheckBox x:Name="cbNash" FontSize="13" Grid.ColumnSpan="2" Grid.Column="5" Grid.Row="1" Content="Non-alcoholic steatohepatits(NASH)"  IsChecked="{Binding HepCPatient.nash}"/>
+
+                                <CheckBox x:Name="cbCancer" FontSize="14" Grid.Column="1" Grid.Row="2" Content="Cancer"  IsChecked="{Binding HepCPatient.Cancer}"/>
+                                <CheckBox x:Name="cbAutoimmuneDisorders" FontSize="14" Grid.Column="2" Grid.Row="2" Content="Autoimmune Disorders"  IsChecked="{Binding HepCPatient.AutoimmuneDisorders}"/>
+                                <CheckBox x:Name="cbHypertension" FontSize="14" Grid.Column="3" Grid.Row="2" Content="Hypertension"  IsChecked="{Binding HepCPatient.Hypertension}"/>
+                                <CheckBox x:Name="cbChronicKidneyDisease" FontSize="14" Grid.Column="4" Grid.Row="2" Content="Chronic Kidney Disease"  IsChecked="{Binding HepCPatient.ChronicKidneyDisease}"/>
+
+                                <CheckBox x:Name="cbOther" FontSize="14" Grid.Column="5" Grid.Row="2" Content="Other"  Checked="cbOther_Checked" Unchecked="cbOther_Unchecked" IsChecked="{Binding HepCPatient.HepC_Como_Other}"/>
+                                <TextBox x:Name="txtComo_Other" Grid.Column="6" Grid.Row="2"  Text="{Binding HepCPatient.Como_Other}" />
+                            </Grid>
+                        </Border>
+                        <!-- Testing and Diagnosis  -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid >
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="28" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Label Content="Testing and Diagnosis"  FontSize="17" Foreground="DarkBlue" Background="LightGray" Grid.Column="0" Grid.ColumnSpan="7" HorizontalContentAlignment="Left"/>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="7" Grid.RowSpan="2"/>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.ColumnSpan="7" Grid.RowSpan="2"/>
+                                <Label Content="Laboratory Tests"   FontSize="14" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <Label Content="Testing Date"   FontSize="14"  Grid.Column="2" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <Label Content="Date Received"  FontSize="14"  Grid.Column="3" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <Label Content="Results" FontSize="14"  Grid.Column="4" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <Label Content="Remarks"  FontSize="14" Grid.Column="5" Grid.Row="1"  Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <Label Content="HCV infection" FontSize="14"  Foreground="DarkGreen"  Grid.Column="0" Grid.Row="3" HorizontalContentAlignment="left" Grid.ColumnSpan="2"/>
+                                <Label Content="Anti-HCV antibody" FontSize="14"   Foreground="DarkGreen"  Grid.Column="1" Grid.Row="2" HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpAntiHcvTestDate" Grid.Column="2" Grid.Row="2" FontSize="13" SelectedDate="{Binding HepCPatient.AntiHcvTestDate}" Style="{StaticResource DefaultStyle}"/>
+                                <DatePicker x:Name="dpAntiHcvResultDate" Grid.Column="3" Grid.Row="2" FontSize="13" SelectedDate="{Binding HepCPatient.AntiHcvResultDate}" Style="{StaticResource DefaultStyle}"/>
+                                <ComboBox x:Name="comboAntiHcvResult"  FontSize="14" Grid.Column="4" Grid.Row="2" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.AntiHcvResult}" Width="180"  >
+                                    <ComboBoxItem Content="Positive" Tag="1" />
+                                    <ComboBoxItem Content="Negative" Tag="2" />
+                                    <ComboBoxItem Content="" Tag="3" />
+                                </ComboBox>
+                                <TextBox x:Name="txtAntiHcvRemark" FontSize="14"  Grid.Column="5" Grid.Row="2" Text="{Binding HepCPatient.AntiHcvRemark}" Width="180"/>
+                                <Label Content="HCV RNA"  FontSize="14"  Foreground="DarkGreen" Grid.Column="1" Grid.Row="3" HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpHcvRnaTestDate" Grid.Column="2" Grid.Row="3" FontSize="13" SelectedDate="{Binding HepCPatient.HcvRnaTestDate}" Style="{StaticResource DefaultStyle}"/>
+                                <DatePicker x:Name="dpHcvRnaResultDate" Grid.Column="3" Grid.Row="3" FontSize="13" SelectedDate="{Binding HepCPatient.HcvRnaResultDate}" Style="{StaticResource DefaultStyle}"/>
+                                <ComboBox x:Name="comboHcvRnaResult" FontSize="14"  Grid.Column="4" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.HcvRnaResult}" Width="180"  >
+                                    <ComboBoxItem Content="Detected" Tag="1" />
+                                    <ComboBoxItem Content="Not Detected" Tag="2" />
+                                    <ComboBoxItem Content="" Tag="3" />
+                                </ComboBox>
+                                <TextBox x:Name="txtHcvRnaRemark" FontSize="14"  Grid.Column="5" Grid.Row="3" Text="{Binding HepCPatient.HcvRnaRemark}" Width="180"/>
+                                <Label Content="HCV genotyping (Optional)" FontSize="14"  Foreground="DarkGreen" Grid.Column="1" Grid.Row="4" HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpHcvTestDate" Grid.Column="2" Grid.Row="4" FontSize="13" SelectedDate="{Binding HepCPatient.HcvTestDate}" Style="{StaticResource DefaultStyle}"/>
+                                <DatePicker x:Name="dpHcvResultDate" Grid.Column="3" Grid.Row="4" FontSize="13" SelectedDate="{Binding HepCPatient.HcvResultDate}" Style="{StaticResource DefaultStyle}"/>
+                                <TextBox x:Name="txtHcvResult" FontSize="14"  Grid.Column="4" Grid.Row="4" Text="{Binding HepCPatient.HcvResult}" Width="180"  />
+                                <TextBox x:Name="txtHcvRemark"  FontSize="14" Grid.Column="5" Grid.Row="4" Text="{Binding HepCPatient.HcvRemark}" Width="180"/>
+                                <Label Content="HBV infection (Optional)" FontSize="14"  Foreground="SaddleBrown"  Grid.Column="0" Grid.Row="5" HorizontalContentAlignment="left" Grid.ColumnSpan="2"/>
+                                <Label Content="HBsAg"  FontSize="14"   Foreground="SaddleBrown" Grid.Column="1" Grid.Row="5" HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpHbsAgTestDate" Grid.Column="2" Grid.Row="5" FontSize="13" SelectedDate="{Binding HepCPatient.HbsAgTestDate}" Style="{StaticResource DefaultStyle}"/>
+                                <DatePicker x:Name="dpHbsAgResultDate" Grid.Column="3" Grid.Row="5" FontSize="13" SelectedDate="{Binding HepCPatient.HbsAgResultDate}" Style="{StaticResource DefaultStyle}"/>
+                                <ComboBox x:Name="comboHbsAgResult" FontSize="14"  Grid.Column="4" Grid.Row="5" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.HbsAgResult}" Width="180"  >
+                                    <ComboBoxItem Content="Positive" Tag="1" />
+                                    <ComboBoxItem Content="Negative" Tag="2" />
+                                    <ComboBoxItem Content="" Tag="3" />
+                                </ComboBox>
+                                <TextBox x:Name="txtHbsAgRemark" FontSize="14"  Grid.Column="5" Grid.Row="5" Text="{Binding HepCPatient.HbsAgRemark}" Width="180"/>
+                                <Label Content="Hepatitis B vaccination status" FontSize="14"  Grid.ColumnSpan="3" Grid.Column="0" Grid.Row="6" HorizontalContentAlignment="left"/>
+                                <RadioButton x:Name="Bvaccination_Comp"  FontSize="14"  Grid.Column="2" Grid.Row="6" Content="Completed"  IsChecked="{Binding HepCPatient.Bvaccination_Comp}"/>
+                                <RadioButton x:Name="Bvaccination_ImComp" FontSize="14"  Grid.Column="3" Grid.Row="6" Content="Incompleted "  IsChecked="{Binding HepCPatient.Bvaccination_ImComp}"/>
+                                <RadioButton x:Name="Bvaccination_Never" FontSize="14"  Grid.Column="4" Grid.Row="6" Content="Never been vaccinated "  IsChecked="{Binding HepCPatient.Bvaccination_Never}"/>
+                            </Grid>
+                        </Border>
+                        <!-- Treatment Assessment -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="5*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="8"/>
+                                <Label Content="Treatment Assessment"  FontSize="17" Foreground="DarkBlue"  Background="LightGray" Grid.Column="0" Grid.ColumnSpan="8" HorizontalContentAlignment="Left"/>
+                                <Label Content="AST" FontSize="14" Grid.Column="0" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <TextBox x:Name="txtAst" PreviewTextInput="PreviewTextInput_NumberOnly" FontSize="14" Grid.Column="1" Grid.Row="2" Text="{Binding HepCPatient.AST}" TextChanged="txtAST_TextChanged"/>
+                                <Label Content="Platelets" FontSize="14" Grid.Column="2" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <TextBox x:Name="txtPlatelets" PreviewTextInput="PreviewTextInput_NumberOnly" FontSize="14" Grid.Column="3" Grid.Row="2" Text="{Binding HepCPatient.Platelets}"  TextChanged="txtPlatelets_TextChanged"/>
+                                <Label Content="APRI Score" FontSize="14" Grid.Column="4" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <TextBox x:Name="txtApriScore" FontSize="14" Grid.Column="5" Grid.Row="2" Text="{Binding HepCPatient.ApriScore}"  TextChanged="txtApriScore_TextChanged"/>
+                                <CheckBox x:Name="cbTBStatus" FontSize="14" Grid.Column="7" Grid.Row="2" Content="TB Status"  IsChecked="{Binding HepCPatient.TBStatus}"/>
+
+
+                                <Label Content="Cirrhosis Status" FontSize="14" Grid.Column="0" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboCirrStatus" FontSize="14" Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.CirrStatus}"  >
+                                    <ComboBoxItem Content="No Cirrhosis" Tag="1" />
+                                    <ComboBoxItem Content="Compensated Cirrhosis" Tag="2" />
+                                    <ComboBoxItem Content="Decompensated Cirrhosis" Tag="3" />
+                                    <ComboBoxItem Content="Unknown" Tag="4" />
+                                    <ComboBoxItem Content="" Tag="5" />
+                                </ComboBox>
+                                <Label Content="Hepatocellular Carcinoma Status" FontSize="14"  Grid.Column="2" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboHepaStatus" FontSize="14"  Grid.Column="3" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.HepaStatus}" Width="180"  >
+                                    <ComboBoxItem Content="Yes" Tag="1" />
+                                    <ComboBoxItem Content="No" Tag="2" />
+                                    <ComboBoxItem Content="Family History" Tag="3" />
+                                    <ComboBoxItem Content="Unknown" Tag="4" />
+                                    <ComboBoxItem Content="" Tag="5" />
+                                </ComboBox>
+                                <Label Content="Treatment Eligibility"  FontSize="14" Grid.Column="4" Grid.Row="3" HorizontalContentAlignment="left" />
+                                <ComboBox x:Name="comboTreatElig" FontSize="14"  Grid.Column="5" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.TreatElig}" Width="150"  >
+                                    <ComboBoxItem Content="Eligible for treatment" Tag="1" />
+                                    <ComboBoxItem Content="Not eligible for treatment" Tag="2" />
+                                    <ComboBoxItem Content="On waiting list" Tag="3" />
+                                    <ComboBoxItem Content="Refer to specialist" Tag="4" />
+                                    <ComboBoxItem Content="" Tag="5" />
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <!-- Previous Treatment History -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="40" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"/>
+                                <Label Content="Previous Treatment History"  FontSize="17" Foreground="DarkBlue"  Background="LightGray" Grid.Column="0" Grid.ColumnSpan="6" HorizontalContentAlignment="Left"/>
+                                <Label Content="Previous Treatment Status" FontSize="14" Grid.Column="0" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboPreTreatmentStatus" FontSize="14"  Grid.Column="1" Grid.Row="2" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.PreTreatmentStatus}" Width="200"  >
+                                    <ComboBoxItem Content="Naive" Tag="1" />
+                                    <ComboBoxItem Content="Experienced (DAA based)" Tag="2" />
+                                    <ComboBoxItem Content="Experienced (Peg. INF based)" Tag="3" />
+                                    <ComboBoxItem Content="Unknown" Tag="4" />
+                                    <ComboBoxItem Content="" Tag="5" />
+                                </ComboBox>
+                                <Label Content="Name of the previous regimen used" FontSize="14"  Grid.Column="2" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboPreRegi" FontSize="14"  Grid.Column="3" Grid.Row="2" VerticalAlignment="Center" SelectedValuePath="Tag" SelectionChanged="comboPreRegi_SelectionChanged"  SelectedValue="{Binding HepCPatient.PreRegi}" Width="200"  >
+                                    <ComboBoxItem Content="DCV/SOF" Tag="1" />
+                                    <ComboBoxItem Content="LDV/SOF" Tag="2" />
+                                    <ComboBoxItem Content="DCV/SOF+RBV" Tag="3" />
+                                    <ComboBoxItem Content="LDV/SOF+RBV" Tag="4" />
+                                    <ComboBoxItem Content="VEL/SOF" Tag="5" />
+                                    <ComboBoxItem Content="Unknown" Tag="6" />
+                                    <ComboBoxItem Content="" Tag="7" />
+                                </ComboBox>
+                                <Label Content="Dosage" FontSize="14"  Grid.Column="0" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comPreDosage" FontSize="14"  Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.PreDosage}" Width="200"  >
+                                    <ComboBoxItem Content="400mg+30mg" Tag="1" />
+                                    <ComboBoxItem Content="400mg+60mg" Tag="2" />
+                                    <ComboBoxItem Content="400mg+90mg" Tag="3" />
+                                    <ComboBoxItem Content="400mg+60mg+400mg" Tag="4" />
+                                    <ComboBoxItem Content="400mg+60mg+600mg" Tag="5" />
+                                    <ComboBoxItem Content="400mg+60mg+800mg" Tag="6" />
+                                    <ComboBoxItem Content="400mg+60mg+1000mg" Tag="7" />
+                                    <ComboBoxItem Content="400mg+60mg+1200mg" Tag="8" />
+                                    <ComboBoxItem Content="400mg+100mg" Tag="9" />
+                                    <ComboBoxItem Content="400mg+100mg+400mg" Tag="10" />
+                                    <ComboBoxItem Content="400mg+100mg+600mg" Tag="11" />
+                                    <ComboBoxItem Content="400mg+100mg+800mg" Tag="12" />
+                                    <ComboBoxItem Content="400mg+100mg+1000mg" Tag="13" />
+                                    <ComboBoxItem Content="400mg+100mg+1200mg" Tag="14" />
+                                    <ComboBoxItem Content="Other" Tag="15" />
+                                    <ComboBoxItem Content="" Tag="16" />
+                                </ComboBox>
+                                <Label Content="Previous Treatment Outcome" FontSize="14"  Grid.Column="2" Grid.Row="3" HorizontalContentAlignment="left" />
+                                <ComboBox x:Name="comboPreTreatoutcome"  FontSize="14"  Grid.Column="3" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.PreTreatoutcome}" Width="200"  >
+                                    <ComboBoxItem Content="SVR Achieved" Tag="1" />
+                                    <ComboBoxItem Content="Did Not Achieve SVR" Tag="2" />
+                                    <ComboBoxItem Content="Treatment Defaulter" Tag="3" />
+                                    <ComboBoxItem Content="Treatment Discontinued" Tag="4" />
+                                    <ComboBoxItem Content="Treatment Completed and SVR Not Done" Tag="5" />
+                                    <ComboBoxItem Content="Death Attributable to HCV" Tag="6" />
+                                    <ComboBoxItem Content="Death Attributable to other causes" Tag="7" />
+                                    <ComboBoxItem Content="" Tag="8" />
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <!-- Treatment Initiation -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"/>
+                                <Label Content="Treatment Initiation"  FontSize="17" Foreground="DarkBlue"  Background="LightGray" Grid.Column="0" Grid.ColumnSpan="6" HorizontalContentAlignment="Left"/>
+                                <Label Content="Treatment Initiation Date" FontSize="14" Grid.Column="0" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpTreatIniDate" Grid.Column="1" Grid.Row="2" FontSize="13" SelectedDate="{Binding HepCPatient.TreatIniDate}" Style="{StaticResource RequiredStyle}"/>
+                                <Label Content="Treatment Regimen"  FontSize="14"  Grid.Column="2" Grid.Row="2" HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboIniTreatRegi" FontSize="14"  Grid.Column="3" Grid.Row="2" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.IniTreatRegi}" Width="180"  >
+                                    <ComboBoxItem Content="DCV/SOF" Tag="1" />
+                                    <ComboBoxItem Content="LDV/SOF" Tag="2" />
+                                    <ComboBoxItem Content="DCV/SOF+RBV" Tag="3" />
+                                    <ComboBoxItem Content="LDV/SOF+RBV" Tag="4" />
+                                    <ComboBoxItem Content="VEL/SOF" Tag="5" />
+                                    <ComboBoxItem Content="Others" Tag="6" />
+                                    <ComboBoxItem Content="" Tag="7" />
+                                </ComboBox>
+                                <Label Content="Dosage" FontSize="14"  Grid.Column="0" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboIniDosage" FontSize="14"  Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.IniDosage}" Width="180"  >
+                                    <ComboBoxItem Content="400mg+30mg" Tag="1" />
+                                    <ComboBoxItem Content="400mg+60mg" Tag="2" />
+                                    <ComboBoxItem Content="400mg+90mg" Tag="3" />
+                                    <ComboBoxItem Content="400mg+60mg+400mg" Tag="4" />
+                                    <ComboBoxItem Content="400mg+60mg+600mg" Tag="5" />
+                                    <ComboBoxItem Content="400mg+60mg+800mg" Tag="6" />
+                                    <ComboBoxItem Content="400mg+60mg+1000mg" Tag="7" />
+                                    <ComboBoxItem Content="400mg+60mg+1200mg" Tag="8" />
+                                    <ComboBoxItem Content="400mg+100mg" Tag="9" />
+                                    <ComboBoxItem Content="400mg+100mg+400mg" Tag="10" />
+                                    <ComboBoxItem Content="400mg+100mg+600mg" Tag="11" />
+                                    <ComboBoxItem Content="400mg+100mg+800mg" Tag="12" />
+                                    <ComboBoxItem Content="400mg+100mg+1000mg" Tag="13" />
+                                    <ComboBoxItem Content="400mg+100mg+1200mg" Tag="14" />
+                                    <ComboBoxItem Content="Others" Tag="15" />
+                                    <ComboBoxItem Content="" Tag="16" />
+                                </ComboBox>
+                                <Label Content="Treatment Duration" FontSize="14"  Grid.Column="2" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboIniTreaDuration" FontSize="14"  Grid.Column="3" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.IniTreaDuration}" Width="180"  >
+                                    <ComboBoxItem Content="12 week" Tag="1" />
+                                    <ComboBoxItem Content="24 week" Tag="2" />
+                                    <ComboBoxItem Content="" Tag="3" />
+                                </ComboBox>
+                                <Label Content="Remarks" FontSize="14"  Grid.Column="4" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <TextBox x:Name="txtTreatRemark" FontSize="14"  Grid.Column="5" Grid.Row="3" Text="{Binding HepCPatient.TreatRemark}" Width="180"/>
+                            </Grid>
+                        </Border>
+                        <!-- HCV Treatment Outcome -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="24" />
+                                    <RowDefinition Height="20" />
+                                </Grid.RowDefinitions>
+                                <Border BorderBrush="Gray" BorderThickness="0,1,0,0" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="6"/>
+                                <Label Content="HCV Treatment Outcome"  FontSize="17" Foreground="DarkBlue"  Background="LightGray" Grid.Column="0" Grid.ColumnSpan="6" HorizontalContentAlignment="Left"/>
+                                <Label Content="Treatment Completion Date" FontSize="14"  Grid.Column="0" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpTreatCompDate" Grid.Column="1" Grid.Row="2" FontSize="13" SelectedDate="{Binding HepCPatient.TreatCompDate}" Style="{StaticResource RequiredStyle}"/>
+                                <Label Content="HCV VL Test (SVR12 Test)" FontSize="14" Grid.Column="0" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboHCV_VL_Test"  FontSize="14" Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.HCV_VL_Test}" Width="180"  >
+                                    <ComboBoxItem Content="Detected" Tag="1" />
+                                    <ComboBoxItem Content="Not Detected" Tag="2" />
+                                    <ComboBoxItem Content="Unknown" Tag="3" />
+                                    <ComboBoxItem Content="" Tag="4" />
+                                </ComboBox>
+                                <Label Content="Treatment Outcome"  FontSize="14"  Grid.Column="2" Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <ComboBox x:Name="comboTreatOutcome" FontSize="14"  Grid.Column="3" Grid.Row="2" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding HepCPatient.TreatOutcome}" Width="180"  >
+                                    <ComboBoxItem Content="SVR Achieved" Tag="1" />
+                                    <ComboBoxItem Content="Did Not Achieve SVR" Tag="2" />
+                                    <ComboBoxItem Content="Treatment Defaulter" Tag="3" />
+                                    <ComboBoxItem Content="Treatment Discontinued" Tag="4" />
+                                    <ComboBoxItem Content="Treatment Completed and SVR Not Done" Tag="5" />
+                                    <ComboBoxItem Content="Death Attributable to HCV" Tag="6" />
+                                    <ComboBoxItem Content="Death Attributable to other causes" Tag="7" />
+                                    <ComboBoxItem Content="" Tag="8" />
+                                </ComboBox>
+                                <Label Content="Treatment Outcome Date" FontSize="14" Grid.Column="2" Grid.Row="3"  HorizontalContentAlignment="left"/>
+                                <DatePicker x:Name="dpTreatOutDate" Grid.Column="3" Grid.Row="3" FontSize="13" SelectedDate="{Binding HepCPatient.TreatOutDate}" Style="{StaticResource RequiredStyle}"/>
+                                <Label Content="Remarks" Grid.Column="4" FontSize="14"  Grid.Row="2"  HorizontalContentAlignment="left"/>
+                                <TextBox x:Name="txtTreatOutRemark" FontSize="14"  Grid.Column="5" Grid.Row="2" Text="{Binding HepCPatient.TreatOutRemark}" Width="180"/>
+                                <Label Content="Side Effects" FontSize="14"  Grid.Column="0" Grid.Row="4"  HorizontalContentAlignment="left"/>
+                                <CheckBox x:Name="cbFatigue" FontSize="13" Grid.Column="1" Grid.Row="4" Content="Fatigue"  IsChecked="{Binding HepCPatient.Fatigue}"/>
+                                <CheckBox x:Name="cbHeadache" FontSize="13" Grid.Column="2" Grid.Row="4" Content="Headache"  IsChecked="{Binding HepCPatient.Headache}"/>
+                                <CheckBox x:Name="cbDiarrhoea" FontSize="13" Grid.Column="3" Grid.Row="4" Content="Diarrhoea"  IsChecked="{Binding HepCPatient.Diarrhoea}"/>
+                                <CheckBox x:Name="cbNausea" FontSize="13" Grid.Column="4" Grid.Row="4" Content="Nausea"  IsChecked="{Binding HepCPatient.Nausea}"/>
+                                <CheckBox x:Name="cbPoor_Appetite" FontSize="13" Grid.Column="5" Grid.Row="4" Content="Poor Appetite"  IsChecked="{Binding HepCPatient.Poor_Appetite}"/>
+                                <CheckBox x:Name="cbPruritus" FontSize="13" Grid.Column="1" Grid.Row="5" Content="Pruritus"  IsChecked="{Binding HepCPatient.Pruritus}"/>
+                                <CheckBox x:Name="cbRash" FontSize="13" Grid.Column="2" Grid.Row="5" Content="Rash"  IsChecked="{Binding HepCPatient.Rash}"/>
+                                <CheckBox x:Name="cbInsomnia" FontSize="13"  Grid.Column="3" Grid.Row="5" Content="Insomnia"  IsChecked="{Binding HepCPatient.Insomnia}"/>
+                                <CheckBox x:Name="cbMuscle_Pain" FontSize="13" Grid.Column="4" Grid.Row="5" Content="Muscle Pain"  IsChecked="{Binding HepCPatient.Muscle_Pain}"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region Patient End of Follow-up Tab-->
+            <TabItem Header="End of Follow-up">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="289*" />
+                        <ColumnDefinition Width="289*" />
+                        <ColumnDefinition Width="289*" />
+                        <ColumnDefinition Width="37*" />
+                        <ColumnDefinition Width="251*"/>
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="8*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Button x:Name="btnAddOutcome" Grid.Column="4" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddOutcome_Click" Grid.ColumnSpan="2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="Add" />
+                            <Image Grid.Column="1" Source="/images/add.png" />
+                        </Grid>
+                    </Button>
+
+                    <Syncfusion:SfDataGrid x:Name="dgEOF" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="5" Grid.RowSpan="3" ItemsSource="{Binding Outcomes}"
+                                           MouseDoubleClick="dgEof_MouseDoubleClick" RecordDeleted="dgEOF_RecordDeleted" AllowResizingColumns="True"
+                                           SelectionMode="Single" SelectionUnit="Row" AllowDeleting="True" AutoGenerateColumns="False" ColumnSizer="Auto" AllowSorting="True">
+                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                            <Syncfusion:SortColumnDescription ColumnName="OutcomeDt" SortDirection="Ascending" />
+                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                        <Syncfusion:SfDataGrid.Columns>
+                            <Syncfusion:GridTextColumn MappingName="OutcomeType" HeaderText="Outcome Type" ValueBinding="{Binding OutcomeType, Converter={helper:OutcomeConverters}}"/>
+                            <Syncfusion:GridDateTimeColumn MappingName="OutcomeDt" HeaderText="Outcome Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                            <Syncfusion:GridDateTimeColumn MappingName="OutcomeReportDt" HeaderText="Outcome Reported Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                            <Syncfusion:GridTextColumn MappingName="NewClinic" HeaderText="New Clinic" />
+                        </Syncfusion:SfDataGrid.Columns>
+                    </Syncfusion:SfDataGrid>
+                </Grid>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region Patient Follow-up Visits Tab-->
+            <TabItem Header="Follow-up Visits">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="10*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Button x:Name="btnAddVisit" Grid.Column="3" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddVisit_Click" Grid.ColumnSpan="2" >
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="Add (F12)" />
+                            <Image Grid.Column="1" Source="/images/add.png" />
+                        </Grid>
+                    </Button>
+
+                    <Syncfusion:SfDataGrid x:Name="dgVisits" Grid.Column="0" Grid.ColumnSpan="5" Grid.Row="1" Grid.RowSpan="2" AllowResizingColumns="True"
+                                           AutoGenerateColumns="False" SelectionMode="Single" SelectionUnit="Row" ColumnSizer="Auto" AllowSorting="True"
+                                           AllowDeleting="True" ItemsSource="{Binding Visits}" RecordDeleted="dgVisits_RecordDeleted" MouseDoubleClick="dgVisits_MouseDoubleClick">
+                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                            <Syncfusion:SortColumnDescription ColumnName="VisitDt" SortDirection="Ascending" />
+                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                        <Syncfusion:SfDataGrid.Columns>
+                            <Syncfusion:GridDateTimeColumn MappingName="VisitDt" HeaderText="Date of Visit" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                            <Syncfusion:GridDateTimeColumn MappingName="NextVisitDt" HeaderText="Date Next Visit" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                            <Syncfusion:GridNumericColumn MappingName="Weight" HeaderText="Weight" NumberDecimalDigits="1" />
+                            <Syncfusion:GridNumericColumn MappingName="Height" HeaderText="Height" NumberDecimalDigits="0"/>
+                            <Syncfusion:GridNumericColumn MappingName="WHOStage" HeaderText="WHO Stage" NumberDecimalDigits="0"/>
+                            <Syncfusion:GridCheckBoxColumn MappingName="Pregnancy" HeaderText="Pregnancy" />
+                            <Syncfusion:GridCheckBoxColumn MappingName="CPT" HeaderText="CPT" />
+                            <Syncfusion:GridCheckBoxColumn MappingName="Prison" HeaderText="Prison" />
+                            <Syncfusion:GridTextColumn MappingName="ARTAdherence" HeaderText="ART Adherence" 
+                                                           ValueBinding="{Binding ARTAdherence, Converter={helper:ArtAdherenceConverters}}"/>
+                            <Syncfusion:GridTextColumn MappingName="TBStatus" HeaderText="TB Status" 
+                                                           ValueBinding="{Binding TBStatus, Converter={helper:TbAssessmentConverters}}"/>
+                            <Syncfusion:GridCheckBoxColumn MappingName="IPT" HeaderText="TPT" />
+                            <Syncfusion:GridTextColumn MappingName="ArtDrugCombined" HeaderText="ART Drug" />
+                            <Syncfusion:GridTextColumn MappingName="ArtDosageCombined" HeaderText="ART Dosage" />
+                            <Syncfusion:GridTextColumn MappingName="ArtLine" HeaderText="ART Line" 
+                                                               ValueBinding="{Binding ArtLine, Converter={helper:ArtLineConverters}}"/>
+                            <Syncfusion:GridNumericColumn MappingName="Cr" HeaderText="CR" NumberDecimalDigits="1" />
+                            <Syncfusion:GridNumericColumn MappingName="CD4" HeaderText="CD4" NumberDecimalDigits="0" />
+                            <Syncfusion:GridNumericColumn MappingName="VL" HeaderText="VL" NumberDecimalDigits="0" />
+                            <Syncfusion:GridNumericColumn MappingName="Hb" HeaderText="HGB" NumberDecimalDigits="1" />
+                            <Syncfusion:GridCheckBoxColumn MappingName="HBV" HeaderText="HBV" />
+                            <Syncfusion:GridCheckBoxColumn MappingName="HCV" HeaderText="HCV" />
+                            <Syncfusion:GridTextColumn MappingName="OI" HeaderText="OI" />
+                            <Syncfusion:GridNumericColumn MappingName="ArtChangeType" HeaderText="Type" NumberDecimalDigits="0"
+                                                          ValueBinding="{Binding ArtChangeType, Converter={helper:RegimenSubConverters}}" />
+                            <Syncfusion:GridTextColumn HeaderText="Reason">
+                                <Syncfusion:GridTextColumn.ValueBinding>
+                                    <MultiBinding Converter="{helper:RegimenReasonConverters}">
+                                        <Binding Path="ArtChangeType" />
+                                        <Binding Path="ArtReason" />
+                                    </MultiBinding>
+                                </Syncfusion:GridTextColumn.ValueBinding>
+                            </Syncfusion:GridTextColumn>
+
+
+                        </Syncfusion:SfDataGrid.Columns>
+                    </Syncfusion:SfDataGrid>
+                </Grid>
+            </TabItem>
+            <!--#endregion-->
+
+            <!--#region Exit-->
+            <TabItem x:Name="closeTab" ToolTip="Click to close the Window" Background="IndianRed">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Close (Ctrl+W)" />
+                        <Image Source="/images/close_window.png" Height="20" Width="20"></Image>
+                    </StackPanel>
+                </TabItem.Header>
+            </TabItem>
+            <!--#endregion-->
+        </TabControl>
+
+    </Grid>
+</Window>

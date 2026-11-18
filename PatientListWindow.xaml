@@ -1,0 +1,361 @@
+﻿<Window x:Class="OpenMRSLite.PatientListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:OpenMRSLite"
+        xmlns:helper="clr-namespace:OpenMRSLite.Helpers"
+        xmlns:Syncfusion="http://schemas.syncfusion.com/wpf"
+        mc:Ignorable="d"
+        Title="Patient Management"
+        Height="760"
+        Width="1250"
+        MinWidth="1100"
+        MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="#F3F7FB"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+
+        <!-- COMPACT ACTION BUTTON STYLE -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="{TemplateBinding Padding}"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.82"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.65"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+    </Window.Resources>
+
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <!-- HEADER -->
+            <RowDefinition Height="55"/>
+
+            <!-- TOOLBAR -->
+            <RowDefinition Height="Auto"/>
+
+            <!-- PATIENT LIST -->
+            <RowDefinition Height="*"/>
+
+            <!-- FOOTER -->
+            <RowDefinition Height="38"/>
+        </Grid.RowDefinitions>
+
+
+        <!-- ================================= -->
+        <!-- HEADER                            -->
+        <!-- ================================= -->
+
+        <Grid Grid.Row="0">
+
+            <StackPanel VerticalAlignment="Center">
+
+                <TextBlock Text="Patient Management"
+                           FontSize="23"
+                           FontWeight="Bold"
+                           Foreground="#285B78"/>
+
+                <TextBlock Text="Register, search and manage ART patients"
+                           FontSize="11"
+                           Foreground="#8193A5"
+                           Margin="0,3,0,0"/>
+
+            </StackPanel>
+
+        </Grid>
+
+
+        <!-- ================================= -->
+        <!-- TOOLBAR AND SEARCH                -->
+        <!-- ================================= -->
+
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="8"
+                Padding="10"
+                Margin="0,5,0,10"
+                BorderBrush="#E2EAF1"
+                BorderThickness="1">
+
+            <Grid>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+
+                <!-- SEARCH -->
+                <Grid Grid.Column="0"
+                      VerticalAlignment="Center"
+                      Margin="5,0,8,0">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="Search"
+                               Foreground="#285B78"
+                               FontWeight="SemiBold"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+
+                    <Border Grid.Column="1"
+                            BorderBrush="#D8E3ED"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Height="34">
+
+                        <TextBox x:Name="txtSearch"
+                                 FontSize="12"
+                                 Padding="9,0"
+                                 VerticalContentAlignment="Center"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 ToolTip="Search by ART ID, Patient Name or Black Book ID"
+                                 KeyDown="txtSearch_KeyDown"/>
+
+                    </Border>
+
+                </Grid>
+
+
+                <!-- ACTION BUTTONS -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+
+                    <Button x:Name="btnNew"
+                            Content="+ New Patient"
+                            Width="110"
+                            Click="btnNew_Click"
+                            Background="#0F8B8D"
+                            Foreground="White"
+                            Style="{StaticResource ActionButtonStyle}"/>
+
+                    <Button x:Name="btnEdit"
+                            Content="Edit Patient"
+                            Width="95"
+                            Click="btnEdit_Click"
+                            Background="#285B78"
+                            Foreground="White"
+                            Style="{StaticResource ActionButtonStyle}"/>
+
+                    <Button x:Name="btnDelete"
+                            Content="Delete"
+                            Width="75"
+                            Click="btnDelete_Click"
+                            Background="#FCE8E8"
+                            Foreground="#C03939"
+                            Style="{StaticResource ActionButtonStyle}"/>
+
+                    <Button x:Name="btnHome"
+                            Content="Home"
+                            Width="65"
+                            Click="btnHome_Click"
+                            Background="#E7F0F7"
+                            Foreground="#285B78"
+                            Style="{StaticResource ActionButtonStyle}"/>
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+
+        <!-- ================================= -->
+        <!-- PATIENT DATA GRID                 -->
+        <!-- ================================= -->
+
+        <Border Grid.Row="2"
+                Background="White"
+                CornerRadius="8"
+                Padding="7"
+                BorderBrush="#E2EAF1"
+                BorderThickness="1">
+
+            <Grid>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="35"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+
+                <!-- GRID HEADER -->
+                <TextBlock Grid.Row="0"
+                           Text="Registered Patients"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#285B78"
+                           VerticalAlignment="Center"
+                           Margin="8,0"/>
+
+
+                <!-- SYNCFUSION DATA GRID -->
+                <Syncfusion:SfDataGrid
+                    x:Name="dgPatients"
+                    Grid.Row="1"
+                    VerticalAlignment="Stretch"
+                    HorizontalAlignment="Stretch"
+                    AllowFiltering="True"
+                    AllowSorting="True"
+                    ColumnSizer="Auto"
+                    AutoGenerateColumns="False"
+                    ItemsSource="{Binding ElementName=dataPager, Path=PagedSource}"
+                    SelectionChanged="dgPatients_SelectionChanged"
+                    MouseDoubleClick="dgPatients_MouseDoubleClick"
+                    SelectionUnit="Row"
+                    SelectionMode="Single"
+                    HeaderRowHeight="36"
+                    RowHeight="34"
+                    Margin="3">
+
+                    <Syncfusion:SfDataGrid.Columns>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="RegistrationId"
+                            HeaderText="ART Registration ID"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="BlackBookId"
+                            HeaderText="Black Book ID"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="HepCRegId"
+                            HeaderText="HCV ID"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="IngoArtId"
+                            HeaderText="INGO ART ID"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="Name"
+                            HeaderText="Patient Name"/>
+
+                        <Syncfusion:GridDateTimeColumn
+                            MappingName="DOB"
+                            HeaderText="Date of Birth"
+                            CustomPattern="dd-MMM-yyyy"
+                            Pattern="CustomPattern"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="Gender"
+                            HeaderText="Gender"
+                            DisplayBinding="{Binding Gender, Converter={helper:SexConverters}}"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="Region"
+                            HeaderText="Region"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="Township"
+                            HeaderText="Township"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="NewClinic"
+                            HeaderText="Transfer Out Clinic"/>
+
+                        <Syncfusion:GridTextColumn
+                            MappingName="CurrentStatus"
+                            HeaderText="Current Status"
+                            ValueBinding="{Binding CurrentStatus, Converter={helper:OutcomeConverters}}"/>
+
+                    </Syncfusion:SfDataGrid.Columns>
+
+                </Syncfusion:SfDataGrid>
+
+            </Grid>
+
+        </Border>
+
+
+        <!-- ================================= -->
+        <!-- PAGINATION FOOTER                 -->
+        <!-- ================================= -->
+
+        <Border Grid.Row="3"
+                Background="White"
+                CornerRadius="7"
+                Margin="0,8,0,0"
+                Padding="8,3">
+
+            <Grid>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="Patient Records"
+                           Foreground="#64748B"
+                           FontSize="11"
+                           VerticalAlignment="Center"/>
+
+                <Syncfusion:SfDataPager
+                    x:Name="dataPager"
+                    Grid.Column="1"
+                    PageSize="50"
+                    Source="{Binding patients}"/>
+
+            </Grid>
+
+        </Border>
+
+    </Grid>
+
+</Window>

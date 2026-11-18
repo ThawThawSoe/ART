@@ -1,0 +1,92 @@
+<Window x:Class="OpenMRSLite.Dialogs.CheckArtNumberDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Check ART Number" Height="620" Width="1040" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner" Loaded="CheckArtNumberDialog_Loaded">
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ==================== header ==================== -->
+        <Grid Grid.Row="0" Background="#FF003E78">
+            <StackPanel VerticalAlignment="Center" Margin="24,16">
+                <TextBlock Text="Check ART Number" Foreground="White" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Foreground="#FFB9D2EC" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
+                           Text="Finds ART numbers that are not in the expected format (NNN/YY/LNNNN/YY or NNN/YY/NNNNN/YY, for example 001/12/A0001/12). These patients are not sent to the hub until their number is corrected." />
+            </StackPanel>
+        </Grid>
+
+        <!-- ==================== results ==================== -->
+        <Grid Grid.Row="1" Margin="24,14,24,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <ProgressBar Grid.Row="0" x:Name="pbar" Height="4" IsIndeterminate="False"
+                         Background="Transparent" BorderThickness="0" Foreground="#FF00C9B7"
+                         Visibility="Collapsed" />
+
+            <TextBlock Grid.Row="1" x:Name="txtSummary" Margin="0,8,0,10" TextWrapping="Wrap"
+                       Foreground="#FF1B2733" FontSize="13"
+                       Text="Press Check to look for ART numbers that are not in the expected format." />
+
+            <DataGrid Grid.Row="2" x:Name="dgResults"
+                      AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" FontSize="13"
+                      BorderBrush="#FFE4E9EF" BorderThickness="1" RowHeaderWidth="0"
+                      AlternatingRowBackground="#FFF7F9FB"
+                      SelectionMode="Extended" SelectionUnit="Cell" ClipboardCopyMode="ExcludeHeader">
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Copy" Command="ApplicationCommands.Copy"
+                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Patient Id" Binding="{Binding PatientId}" IsReadOnly="True" Width="85" />
+                    <DataGridTextColumn Header="Patient Name" Binding="{Binding PatientName}" IsReadOnly="True" Width="*" />
+                    <DataGridTextColumn Header="ART Number" Binding="{Binding Value}" IsReadOnly="True" Width="*" />
+                    <DataGridTextColumn Header="Problem" Binding="{Binding Problem}" IsReadOnly="True" Width="1.4*" />
+                    <DataGridTextColumn Header="Converted (you can type here)" Width="*"
+                                        Binding="{Binding Converted, UpdateSourceTrigger=PropertyChanged}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!-- ==================== footer ==================== -->
+        <Border Grid.Row="2" Background="#FFF6F8FA" BorderBrush="#FFE4E9EF" BorderThickness="0,1,0,0">
+            <Grid Margin="16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" x:Name="btnExport" Content="Export..." Click="btnExport_Click" IsEnabled="False"
+                        ToolTip="Save the list to an Excel file."
+                        Background="Transparent" BorderBrush="#FF003E78" Foreground="#FF003E78"
+                        Height="38" Padding="14,0" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="btnCheck" Content="Check" Click="btnCheck_Click"
+                            Background="Transparent" BorderBrush="#FF003E78" Foreground="#FF003E78"
+                            Width="110" Height="38" Margin="0,0,10,0" />
+                    <Button x:Name="btnConvert" Content="Convert" Click="btnConvert_Click" IsEnabled="False"
+                            ToolTip="Write the numbers in the Converted column into the database."
+                            Style="{StaticResource MaterialDesignRaisedDarkButton}"
+                            materialDesign:ButtonAssist.CornerRadius="6"
+                            Width="130" Height="38" Margin="0,0,10,0" />
+                    <Button x:Name="btnClose" Content="Close" Click="btnClose_Click"
+                            Width="100" Height="38" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

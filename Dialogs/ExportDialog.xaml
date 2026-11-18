@@ -1,0 +1,479 @@
+﻿<Window x:Class="OpenMRSLite.Dialogs.ExportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export Dialog"
+        Width="960"
+        Height="650"
+        MinWidth="800"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#F0F7F7"
+        Foreground="#18343F"
+        FontFamily="Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+
+        <Style x:Key="ReportTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#18343F" />
+            <Setter Property="FontSize" Value="25" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,0,0,26" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#202828" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#18343F" />
+            <Setter Property="BorderBrush" Value="#CFE0E5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style TargetType="DatePicker">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#18343F" />
+            <Setter Property="BorderBrush" Value="#CFE0E5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#08776F" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="20,12" />
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,24,0,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="surface"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="10">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True" />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="surface"
+                                        Property="Background"
+                                        Value="#08665F" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="surface"
+                                        Property="Opacity"
+                                        Value="0.75" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="surface"
+                                        Property="Opacity"
+                                        Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#18343F" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Padding" Value="20,12" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="surface"
+                                Background="White"
+                                BorderBrush="#CFE0E5"
+                                BorderThickness="1"
+                                CornerRadius="11"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                ContentSource="Header"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="surface"
+                                        Property="BorderBrush"
+                                        Value="#08776F" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="surface"
+                                        Property="Background"
+                                        Value="#E0F2EF" />
+                                <Setter Property="Foreground" Value="#08776F" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopTabs" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ItemContainerStyle"
+                    Value="{StaticResource TopTab}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Orientation="Horizontal"
+                                        IsItemsHost="True"
+                                        Margin="0,0,0,20" />
+
+                            <ContentPresenter
+                                Grid.Row="1"
+                                ContentSource="SelectedContent" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavigationTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#18343F" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="14,14" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="surface"
+                                Background="Transparent"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                ContentSource="Header"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center" />
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="surface"
+                                        Property="Background"
+                                        Value="#F0F7F6" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="surface"
+                                        Property="Background"
+                                        Value="#E0F2EF" />
+                                <Setter Property="Foreground" Value="#08776F" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavigationTabs" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ItemContainerStyle"
+                    Value="{StaticResource NavigationTab}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="235" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="White"
+                                    BorderBrush="#CFE0E5"
+                                    BorderThickness="1"
+                                    CornerRadius="16"
+                                    Padding="12">
+                                <ScrollViewer
+                                    VerticalScrollBarVisibility="Auto"
+                                    HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel IsItemsHost="True" />
+                                </ScrollViewer>
+                            </Border>
+
+                            <ScrollViewer
+                                Grid.Column="2"
+                                VerticalScrollBarVisibility="Auto"
+                                HorizontalScrollBarVisibility="Disabled">
+                                <Border Background="White"
+                                        BorderBrush="#CFE0E5"
+                                        BorderThickness="1"
+                                        CornerRadius="16"
+                                        Padding="26"
+                                        VerticalAlignment="Top">
+                                    <ContentPresenter
+                                        ContentSource="SelectedContent" />
+                                </Border>
+                            </ScrollViewer>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Margin="28,24"
+          MaxWidth="1000"
+          HorizontalAlignment="Stretch">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Reports &amp; Data Import"
+                   Foreground="#18343F"
+                   FontSize="30"
+                   FontWeight="Bold"
+                   Margin="0,0,0,18" />
+
+        <!-- Existing reporting-site controls -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,14">
+            <Label x:Name="lblReportSite"
+                   Content="Choose Reporting Site"
+                   Foreground="#496270"
+                   VerticalAlignment="Center"
+                   Padding="0,0,16,0" />
+
+            <ComboBox x:Name="comboReportSite"
+                      Width="220" />
+        </StackPanel>
+
+        <TabControl Grid.Row="2"
+                    Style="{StaticResource TopTabs}"
+                    SelectedIndex="0">
+
+            <!-- Reports -->
+            <TabItem Header="Reports">
+                <TabControl Style="{StaticResource NavigationTabs}"
+                            SelectedIndex="0">
+
+                    <TabItem Header="NAP Monthly Report">
+                        <StackPanel>
+                            <TextBlock Text="NAP Monthly Report"
+                                       Style="{StaticResource ReportTitle}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel>
+                                    <TextBlock Text="Month"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="comboNAPReportMonth" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Year"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="comboNAPReportYear" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Button x:Name="btnMonthlyReport"
+                                    Content="Export report"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="btnMonthlyReport_Click" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="TB-HIV Report">
+                        <StackPanel>
+                            <TextBlock Text="TB-HIV Report"
+                                       Style="{StaticResource ReportTitle}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel>
+                                    <TextBlock Text="Quarter"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="comboHivTBReportQr" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Year"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="comboHivTBReportYear" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Button x:Name="btnHivTbReport"
+                                    Content="Export report"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="btnHivTbReport_Click" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="Appointed Patients">
+                        <StackPanel>
+                            <TextBlock Text="Appointed Patients"
+                                       Style="{StaticResource ReportTitle}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel>
+                                    <TextBlock Text="Start date"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <DatePicker x:Name="dpAppointment" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="End date"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <DatePicker x:Name="dpAppointmentEnd" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Button x:Name="btnAppointmentList"
+                                    Content="Export report"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="btnAppointmentList_Click" />
+                        </StackPanel>
+                    </TabItem>
+
+                </TabControl>
+            </TabItem>
+
+            <!-- Data Import -->
+            <TabItem Header="Data Import">
+                <TabControl Style="{StaticResource NavigationTabs}"
+                            SelectedIndex="0">
+
+                    <TabItem Header="OpenMRS Patients">
+                        <StackPanel>
+                            <TextBlock Text="OpenMRS Patients"
+                                       Style="{StaticResource ReportTitle}" />
+
+                            <Button x:Name="btnExportOpenMRS"
+                                    Content="Import patients"
+                                    Style="{StaticResource ActionButton}"
+                                    Margin="0"
+                                    Click="btnExportOpenMRS_Click" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="OpenMRS Visits">
+                        <StackPanel>
+                            <TextBlock Text="OpenMRS Visits"
+                                       Style="{StaticResource ReportTitle}" />
+
+                            <Button x:Name="btnExportOpenMRSVisit"
+                                    Content="Import visits"
+                                    Style="{StaticResource ActionButton}"
+                                    Margin="0"
+                                    Click="btnExportOpenMRSVisit_Click" />
+                        </StackPanel>
+                    </TabItem>
+
+                </TabControl>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Existing progress controls -->
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <Label x:Name="lblProgress"
+                   Foreground="#496270"
+                   HorizontalAlignment="Right" />
+
+            <ProgressBar x:Name="pbar"
+                         Height="6"
+                         Visibility="Hidden"
+                         Foreground="#08776F"
+                         Background="#DCEDEA"
+                         BorderThickness="0" />
+        </StackPanel>
+
+        <!-- Retained for references in the existing code-behind. -->
+        <StackPanel Visibility="Collapsed">
+            <ComboBox x:Name="comboMonthlyMonth" />
+            <ComboBox x:Name="comboMonthlyYear" />
+            <ComboBox x:Name="comboCohortReportYear" />
+            <ComboBox x:Name="comboOiYear" />
+
+            <DatePicker x:Name="dpAppForecast" />
+            <DatePicker x:Name="dpEwiFromDate" />
+            <DatePicker x:Name="dpEwiToDate" />
+            <DatePicker x:Name="dpVlFromDate" />
+            <DatePicker x:Name="dpVlToDate" />
+            <DatePicker x:Name="dpRawHepCFromDate" />
+            <DatePicker x:Name="dpRawHepCToDate" />
+            <DatePicker x:Name="dpHepCFromDate" />
+            <DatePicker x:Name="dpHepCToDate" />
+
+            <RadioButton x:Name="rdTestedDt"
+                         GroupName="ViralLoadDate"
+                         IsChecked="True" />
+            <RadioButton x:Name="rdResultDt"
+                         GroupName="ViralLoadDate" />
+
+            <RadioButton x:Name="rdCo"
+                         GroupName="HepCType"
+                         IsChecked="True" />
+            <RadioButton x:Name="rdMono"
+                         GroupName="HepCType" />
+            <RadioButton x:Name="rdCoMono"
+                         GroupName="HepCType" />
+        </StackPanel>
+
+    </Grid>
+</Window>

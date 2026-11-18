@@ -1,0 +1,65 @@
+﻿<Window x:Class="OpenMRSLite.Dialogs.AddLabHistoryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:OpenMRSLite.Models.Local"
+        xmlns:local="clr-namespace:OpenMRSLite.Dialogs"
+        mc:Ignorable="d"
+        Title="Add Lab History" Height="500" Width="800" WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <vm:LabHistoryModel />
+    </Window.DataContext>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="40" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="40" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Labels -->
+        <Label Content="Test Category" Grid.Column="1" Grid.Row="1" VerticalAlignment="Center" />
+        <Label Content="Test Name" Grid.Column="1" Grid.Row="2" VerticalAlignment="Center" />
+        <Label Content="Result" Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" />
+        <Label x:Name="lblUnit" Content="Unit" Grid.Column="1" Grid.Row="4" VerticalAlignment="Center" Visibility="Hidden" />
+        <Label Content="Result Date" Grid.Column="1" Grid.Row="5" VerticalAlignment="Center" />
+        <Label Content="Testing Place" Grid.Column="1" Grid.Row="6" VerticalAlignment="Center" />
+        <Label Content="Remark" Grid.Column="1" Grid.Row="7" VerticalAlignment="Center" />
+        
+        <!-- Inputs -->
+        <ComboBox x:Name="comboTestCategory" Grid.Column="2" Grid.Row="1" SelectedValue="{Binding TestCategory}" SelectionChanged="comboTestCategory_SelectionChanged" />
+        <ComboBox x:Name="comboTestName" Grid.Column="2" Grid.Row="2" SelectedValue="{Binding TestName}" SelectionChanged="comboTestName_SelectionChanged" />
+        <ComboBox x:Name="comboResultPN" Grid.Column="2" Grid.Row="3" SelectedValuePath="Content">
+            <ComboBoxItem Height="15"></ComboBoxItem>
+            <ComboBoxItem>Positive</ComboBoxItem>
+            <ComboBoxItem>Negative</ComboBoxItem>
+        </ComboBox>
+        <TextBox x:Name="txtResult" Grid.Column="2" Grid.Row="3" />
+
+        <ComboBox x:Name="comboUnit" Grid.Column="2" Grid.Row="4" SelectedValuePath="Content" SelectedValue="{Binding Unit}" Visibility="Hidden" >
+            <ComboBoxItem Height="15"></ComboBoxItem>
+            <ComboBoxItem>cell/mm3</ComboBoxItem>
+            <ComboBoxItem>copies/ml</ComboBoxItem>
+        </ComboBox>
+        <DatePicker x:Name="dpResultDt" Grid.Column="2" Grid.Row="5" SelectedDate="{Binding ResultDt}" Style="{StaticResource RequiredStyle}"/>
+        <TextBox x:Name="txtTestingPlace" Grid.Column="2" Grid.Row="6" Text="{Binding TestingPlace}" />
+        <TextBox x:Name="txtRemark" Grid.Column="2" Grid.Row="7" Text="{Binding Remark}" />
+
+        <Button x:Name="btnOK" Grid.Column="1" Grid.Row="9" Content="OK" Click="btnOK_Click" />
+        <Button x:Name="btnCancel" Grid.Column="2" Grid.Row="9" Content="Cancel" Click="btnCancel_Click" />
+    </Grid>
+</Window>

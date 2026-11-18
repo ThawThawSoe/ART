@@ -1,0 +1,167 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|d:\\openmrs_related\\02_openmrs_lite\\lite_workspace\\openmrslite\\properties\\assemblyinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:properties\\assemblyinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|d:\\openmrs_related\\02_openmrs_lite\\lite_workspace\\openmrslite\\helpers\\nap\\napmonthlyreporttablemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:helpers\\nap\\napmonthlyreporttablemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\helpers\\nap\\napmonthlyreport.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:helpers\\nap\\napmonthlyreport.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{00000000-0000-0000-0000-000000000000}|\u003CSolution\u003E|OpenMRSLite||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|d:\\openmrs_related\\02_openmrs_lite\\lite_workspace\\openmrslite\\dialogs\\logindialog.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:dialogs\\logindialog.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\whitecardwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:whitecardwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\helpers\\openmrs\\openmrsimporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|solutionrelative:helpers\\openmrs\\openmrsimporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Dialogs\\DataExportDialog.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Dialogs\\DataExportDialog.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA675CA0-A761-4CE9-B545-8FAC740C746B}|OpenMRSLite.csproj|d:\\openmrs_related\\02_openmrs_lite\\lite_workspace\\openmrslite\\||{B270807C-D8C6-49EB-8EBE-8E8D566637A1}|5e9a8ac2-4f34-4521-858f-4c248ba31532"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AssemblyInfo.cs",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Properties\\AssemblyInfo.cs",
+              "RelativeDocumentMoniker": "Properties\\AssemblyInfo.cs",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Properties\\AssemblyInfo.cs",
+              "RelativeToolTip": "Properties\\AssemblyInfo.cs",
+              "ViewState": "AgIAACoAAAAAAAAAAADwvzYAAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-31T05:30:37.667Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "NAPMonthlyReportTableModel.cs",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Helpers\\NAP\\NAPMonthlyReportTableModel.cs",
+              "RelativeDocumentMoniker": "Helpers\\NAP\\NAPMonthlyReportTableModel.cs",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Helpers\\NAP\\NAPMonthlyReportTableModel.cs",
+              "RelativeToolTip": "Helpers\\NAP\\NAPMonthlyReportTableModel.cs",
+              "ViewState": "AgIAAPEBAAAAAAAAAAAowBICAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-31T05:28:40.864Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "App.xaml",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\App.xaml",
+              "RelativeDocumentMoniker": "App.xaml",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\App.xaml",
+              "RelativeToolTip": "App.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-07-28T08:56:48.589Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "LoginDialog.xaml",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Dialogs\\LoginDialog.xaml",
+              "RelativeDocumentMoniker": "Dialogs\\LoginDialog.xaml",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Dialogs\\LoginDialog.xaml",
+              "RelativeToolTip": "Dialogs\\LoginDialog.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-07-28T08:22:38.182Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "NAPMonthlyReport.cs",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Helpers\\NAP\\NAPMonthlyReport.cs",
+              "RelativeDocumentMoniker": "Helpers\\NAP\\NAPMonthlyReport.cs",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Helpers\\NAP\\NAPMonthlyReport.cs",
+              "RelativeToolTip": "Helpers\\NAP\\NAPMonthlyReport.cs",
+              "ViewState": "AgIAAEIDAAAAAAAAAAAEwEoDAAA1AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-24T08:36:27.365Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "OpenMRSLite",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\OpenMRSLite.csproj",
+              "RelativeDocumentMoniker": "OpenMRSLite.csproj",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\OpenMRSLite.csproj",
+              "RelativeToolTip": "OpenMRSLite.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-08-26T15:57:27.137Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "WhiteCardWindow.xaml",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\WhiteCardWindow.xaml",
+              "RelativeDocumentMoniker": "WhiteCardWindow.xaml",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\WhiteCardWindow.xaml",
+              "RelativeToolTip": "WhiteCardWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-07-28T08:18:56.587Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "OpenMRSImporter.cs",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Helpers\\OpenMRS\\OpenMRSImporter.cs",
+              "RelativeDocumentMoniker": "Helpers\\OpenMRS\\OpenMRSImporter.cs",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Helpers\\OpenMRS\\OpenMRSImporter.cs",
+              "RelativeToolTip": "Helpers\\OpenMRS\\OpenMRSImporter.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-20T03:45:54.964Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "DataExportDialog.xaml",
+              "DocumentMoniker": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Dialogs\\DataExportDialog.xaml",
+              "RelativeDocumentMoniker": "Dialogs\\DataExportDialog.xaml",
+              "ToolTip": "D:\\OpenMRS_Related\\02_OpenMRS_Lite\\Lite_Workspace\\OpenMRSLite\\Dialogs\\DataExportDialog.xaml",
+              "RelativeToolTip": "Dialogs\\DataExportDialog.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-07-03T07:37:13.647Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

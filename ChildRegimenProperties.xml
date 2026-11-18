@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<regimens>
+	<regimen id="TDF" value="10" multidose="0">
+		<dose>100</dose>
+	</regimen>
+	<regimen id="3TC" value="1" multidose="0">
+		<dose>100</dose>
+	</regimen>
+	<regimen id="EFV" value="7" multidose="1">
+		<dose>400</dose>
+		<dose>600</dose>
+	</regimen>
+	<regimen id="ABC" value="2" multidose="0">
+		<dose>300</dose>
+	</regimen>
+	<regimen id="AZT" value="3" multidose="0">
+		<dose>300</dose>
+	</regimen>
+	<regimen id="DTG" value="4" multidose="0">
+		<dose>50</dose>
+	</regimen>
+	<regimen id="TAF" value="17" multidose="0">
+		<dose>25</dose>
+	</regimen>
+	<regimen id="LPV/r" value="15" multidose="0">
+		<dose>200/50</dose>
+	</regimen>	
+	<regimen id="ATV/r" value="14" multidose="0">
+		<dose>300/100</dose>
+	</regimen>
+	<regimen id="DRV/r" value="13" multidose="1">
+		<dose>600/100</dose>
+		<dose>800/100</dose>
+	</regimen>
+	<regimen id="DRV" value="18" multidose="1">
+		<dose>600</dose>
+		<dose>75</dose>
+	</regimen>
+	<regimen id="RTV" value="12" multidose="0">
+		<dose>100</dose>
+	</regimen>
+	<regimen id="d4T" value="5" multidose="0">
+		<dose>300</dose>
+	</regimen>
+	<regimen id="ddi" value="6" multidose="0">
+		<dose>300</dose>
+	</regimen>
+	<regimen id="NVP" value="9" multidose="0">
+		<dose>200</dose>
+	</regimen>
+	<regimen id="ETR" value="16" multidose="0">
+		<dose>200</dose>
+	</regimen>
+	<regimen id="ETV" value="19" multidose="0">
+		<dose>200</dose>
+	</regimen>
+	<regimen id="FTC" value="8" multidose="0">
+		<dose>200</dose>
+	</regimen>
+	<regimen id="RAL" value="11" multidose="0">
+		<dose>300</dose>
+	</regimen>
+</regimens>

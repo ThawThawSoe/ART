@@ -1,0 +1,473 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using OpenMRSLite.Models.Local;
+using OpenMRSLite.Helpers;
+using System.Text.RegularExpressions;
+using System.Diagnostics.Eventing.Reader;
+using System.Net.NetworkInformation;
+
+
+namespace OpenMRSLite.Dialogs
+{
+    /// <summary>
+    /// Interaction logic for VisitDialog.xaml
+    /// </summary>
+    public partial class VisitDialog : Window
+    {
+        public VisitModel data { get; set; } = new VisitModel();
+        
+        public VisitDialog()
+        {
+            DataContext = data;
+            InitializeComponent();
+            InitForm();
+            InitData();
+        }
+
+        public VisitDialog(VisitModel visit)
+        {
+            InitializeComponent();
+            InitForm();
+            this.data = visit;
+            DataContext = this.data;
+            InitData();
+        }
+
+        private void InitForm()
+        {
+            comboTbClassification.ItemsSource = GlobalVars.TbClassificationDict;
+            comboTbClassification.DisplayMemberPath = "Value";
+            comboTbClassification.SelectedValuePath = "Key";
+
+            comboTbDiagnosis.ItemsSource = GlobalVars.TbDiagnosisDict;
+            comboTbDiagnosis.DisplayMemberPath = "Value";
+            comboTbDiagnosis.SelectedValuePath = "Key";
+
+            comboTbDrugSensitivity.ItemsSource = GlobalVars.TbDrugSensitivityDict;
+            comboTbDrugSensitivity.DisplayMemberPath = "Value";
+            comboTbDrugSensitivity.SelectedValuePath = "Key";
+
+            comboTbRegimen.ItemsSource = GlobalVars.TbRegimenDict;
+            comboTbRegimen.DisplayMemberPath = "Value";
+            comboTbRegimen.SelectedValuePath = "Key";
+
+            comboTbOutcome.ItemsSource = GlobalVars.TbOutcomeDict;
+            comboTbOutcome.DisplayMemberPath = "Value";
+            comboTbOutcome.SelectedValuePath = "Key";
+
+            comboTptType.ItemsSource = GlobalVars.TptTypeDict;
+            comboTptType.DisplayMemberPath = "Value";
+            comboTptType.SelectedValuePath = "Key";
+
+            comboTptOutcome.DisplayMemberPath = "Value";
+            comboTptOutcome.SelectedValuePath = "Key";
+
+            comboIptNo.ItemsSource = GlobalVars.IptNoDict;
+            comboIptNo.DisplayMemberPath = "Value";
+            comboIptNo.SelectedValuePath = "Key";
+
+            var regions = GlobalVars.Townships;
+            List<string> townships = new List<string>();
+            foreach (var region in regions.Keys)
+            {
+                townships.AddRange(regions[region]);
+            }
+            townships = townships.OrderBy(x => x).ToList();
+            comboTbTownship.ItemsSource = townships;
+            dpVisitDt.DisplayDateEnd = DateTime.Now;
+        }
+
+        // Init According to data
+        private void InitData()
+        {
+            switch (data.TBStatus)
+            {
+                case 1:
+                    IptTab.IsEnabled = true;
+                    break;
+                case 2:
+                    TbTxTab.IsEnabled = true;
+                    break;
+            }
+
+            if (data.ArtDrugCombined != null && data.ArtDrugCombined.Length > 0)
+            {
+                btnVisitDrug.Content = string.Concat(data.ArtDrugCombined, " ", data.ArtDosageCombined);
+            }
+
+            if (data.OI != null && data.OI.Length > 0)
+                btnOI.Content = data.OI;
+
+            if (data.TbStopDt.HasValue)
+            {
+                MessageBox.Show("TB treatment is about to complete. Please check to fill up.", "TB Treatment");
+                TbTxTab.IsSelected = true;
+            }                
+
+            if (data.IPTOutcomeDt.HasValue)
+            {
+                MessageBox.Show("TPT is about to complete. Please check to fill up.", "TPT");
+                IptTab.IsSelected = true;
+            }
+
+            checkIptEligibility();
+        }
+
+        private void btnVisitDrug_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new AdultRegimenDialog(data);
+            if (dialog.ShowDialog() == true)
+            {
+                if (data.ArtDrugCombined.Length > 0)
+                    btnVisitDrug.Content = string.Concat(data.ArtDrugCombined, " ", data.ArtDosageCombined);
+                else
+                    btnVisitDrug.Content = "Select ART Drug";
+            }
+        }
+
+        private void btnOI_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OIDialog();
+            if (dialog.ShowDialog() == true)
+            {
+                data.OI = dialog.selectedOIs;
+                data.OiOther = dialog.OiOther;
+                if(data.OI.Length > 0)
+                    btnOI.Content = dialog.selectedOIs;
+                else if (data.OiOther.Length > 0)
+                    btnOI.Content = dialog.OiOther;
+                else
+                    btnOI.Content = "Opportunistic Infections";
+            }
+        }
+
+        private void btnSE_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new ARTSideEffectsDialog();
+            if (dialog.ShowDialog() == true)
+            {
+                data.ARTSideEffects = dialog.sideEffects;
+            }
+        }
+
+        private void dpVisitDt_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dpVisitDt.SelectedDate != null && dpIptStartDt != null && dpTbStartDate != null)
+            {
+                if (dpVisitDt.SelectedDate.Value > DateTime.Now)
+                    dpVisitDt.SelectedDate = DateTime.Now;
+
+                var vDate = dpVisitDt.SelectedDate.Value;
+                dpIptStartDt.DisplayDateEnd = vDate;
+                dpTbStartDate.DisplayDateEnd = vDate;
+            }
+        }
+
+        private void dpIptStartDt_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dpIptStartDt.SelectedDate != null && dpIptStartDt.SelectedDate.Value > data.VisitDt)
+                dpIptStartDt.SelectedDate = data.VisitDt;
+        } 
+
+        private void dpTbStartDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dpTbStartDate.SelectedDate != null && dpTbStartDate.SelectedDate.Value > data.VisitDt)
+                dpTbStartDate.SelectedDate = data.VisitDt;
+        }
+
+        #region TB & IPT
+        private void comboTBAssessment_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (comboTBAssessment.SelectedValue != null)
+            {
+                var tbType = int.Parse(comboTBAssessment.SelectedValue.ToString());
+                if (tbType == GlobalVars.TB_TB)
+                {
+                    TbTxTab.IsEnabled = true;
+                    TbTxTab.IsSelected = true;
+                    IptTab.IsEnabled = false;
+                    data.clearIPT(data);
+                    data.TBStatus = GlobalVars.TB_TB;
+                    comboTbContact.SelectedValue = null;
+                    comboIptBefore.SelectedValue = null;
+                    comboLiverDiease.SelectedValue = null;
+                    comboIptDecision.SelectedValue = null;
+                    comboIptNo.SelectedValue = null;
+                    comboTptOutcome.SelectedValue = null;
+                    dpIptOutcomeDt.SelectedDate = null;
+                    data.IPTEligible = false;
+                    lblIptEligible.Content = "";
+                }                    
+                else if (tbType == GlobalVars.TB_NoTB)
+                {
+                    IptTab.IsEnabled = true;
+                    IptTab.IsSelected = true;
+                    TbTxTab.IsEnabled = false;
+                    data.clearTBTx(data);
+                    data.TBStatus = GlobalVars.TB_NoTB;
+                    comboTbClassification.SelectedValue = null;
+                    comboTbDiagnosis.SelectedValue = null;
+                    comboTbDrugSensitivity.SelectedValue = null;
+                    comboTbRegimen.SelectedValue = null;
+                    dpTbStartDate.SelectedDate = null;
+                    cbMdrTb.IsChecked = null;
+                    comboTbTownship.SelectedValue = null;
+                    txtTbClinic.Text = "";
+                    txtTbNumber.Text = "";
+                    comboTbOutcome.SelectedValue = null;
+                    dpTbOutcomeDate.SelectedDate = null;
+                }
+                else
+                {
+                    data.clearIPT(data);
+                    data.TBStatus = GlobalVars.TB_TB;
+                    data.clearTBTx(data);
+                    data.TBStatus = GlobalVars.TB_NoTB;
+
+                }                   
+            }
+        }
+        
+        private void cbNoTbSymptoms_Checked(object sender, RoutedEventArgs e)
+        {
+            cbWtLoss.IsChecked = false;
+            cbNtSweat.IsChecked = false;
+            cbFever.IsChecked = false;
+            cbCough.IsChecked = false;
+        }
+
+        private void cbTbSym_Checked(object sender, RoutedEventArgs e)
+        {
+            cbNoTbSymptoms.IsChecked = false;
+            checkIptEligibility();
+        }
+
+        private void comboIptBefore_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (comboIptBefore.SelectedValue != null)
+                data.IPT2Years = Boolean.Parse(comboIptBefore.SelectedValue.ToString());
+            checkIptEligibility();
+        }
+
+        private void comboLiverDiease_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (comboLiverDiease.SelectedValue != null)
+                data.IPTLiverDisease = Boolean.Parse(comboLiverDiease.SelectedValue.ToString());
+            checkIptEligibility();
+        }
+
+        private void comboIptDecision_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            //if (data.IPTDecision.HasValue) comboIptDecision.SelectedValue = data.IPTDecision;
+            if (comboIptDecision.SelectedValue != null)
+            {
+                data.IPTDecision = Boolean.Parse(comboIptDecision.SelectedValue.ToString());
+                if (data.IPTDecision.Value == true)
+                {
+                    comboTptType.IsEnabled = true;
+                    comboIptNo.IsEnabled = false;
+                }
+                else
+                {
+                    comboTptType.IsEnabled = false;
+                    comboIptNo.IsEnabled = true;
+                    //data.IPT = false;
+                    //data.IPTOutcome = 0;
+                    //data.IPTOutcomeDt = null;
+                }
+            }
+            else
+            {
+                comboTptType.IsEnabled = false;
+                comboIptNo.IsEnabled = false;
+                //data.IPT = false;
+                //data.IPTOutcome = 0;
+                //data.IPTOutcomeDt = null;
+            }
+            checkIptEligibility();
+        }
+
+        private void comboTptType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (data.TptType != null) comboTptType.SelectedValue = data.TptType;
+
+            if (comboTptType.SelectedValue != null)
+            {
+                dpIptStartDt.IsEnabled = true;
+                comboTptOutcome.IsEnabled = true;
+                dpIptOutcomeDt.IsEnabled = true;
+
+                var tptType = Int32.Parse(comboTptType.SelectedValue.ToString());
+                if (tptType == 1) comboTptOutcome.ItemsSource = GlobalVars.IptOutcomeDict;
+                else if(tptType == 2) comboTptOutcome.ItemsSource = GlobalVars.ThreeHpOutcomeDict;
+            }          
+        }
+
+        private void checkIptEligibility()
+        {
+            if (data.IPT2Years.HasValue && data.IPTLiverDisease.HasValue && !data.IPT2Years.Value && !data.IPTLiverDisease.Value)
+            {
+               data.IPTEligible = true;
+               lblIptEligible.Content = "TPT is eligible";
+               comboIptDecision.IsEnabled = true;           
+            }
+            else
+            {
+                data.IPTEligible = false;
+                lblIptEligible.Content = "TPT is not eligible";
+
+                comboIptDecision.IsEnabled = false;
+                comboIptDecision.SelectedValue = null;
+
+                comboIptNo.IsEnabled = false;
+                comboIptNo.SelectedValue = null;
+
+                comboTptType.IsEnabled = false;
+                comboTptType.SelectedValue = null;
+
+                dpIptStartDt.IsEnabled = false;
+                dpIptStartDt.SelectedDate = null;
+
+                comboTptOutcome.IsEnabled = false;
+                comboTptOutcome.SelectedValue = null;
+
+                dpIptOutcomeDt.IsEnabled = false;
+                dpIptOutcomeDt.SelectedDate = null;
+            }
+        }
+
+        private void cbReferTB_Checked(object sender, RoutedEventArgs e)
+        {            
+            comboTbContact.IsEnabled = false;
+            comboIptBefore.IsEnabled = false;
+            comboLiverDiease.IsEnabled = false;
+
+            comboTbContact.SelectedValue = null;
+            comboIptBefore.SelectedValue = null;
+            comboLiverDiease.SelectedValue = null;
+
+            data.IPTEligible = false;
+            lblIptEligible.Content = "";
+
+            comboIptDecision.IsEnabled = false;
+            comboIptDecision.SelectedValue = null;
+
+            comboTptOutcome.IsEnabled = false;
+            comboTptOutcome.SelectedValue = null;
+
+            comboIptNo.IsEnabled = false;
+            comboIptNo.SelectedValue = null;
+
+            dpIptStartDt.IsEnabled = false;
+            dpIptStartDt.SelectedDate = null;
+
+            dpIptOutcomeDt.IsEnabled = false;
+            dpIptOutcomeDt.SelectedDate = null;
+
+            comboTptType.IsEnabled = false;
+            comboTptType.SelectedValue = null;
+        }
+
+        private void cbReferTB_Unchecked(object sender, RoutedEventArgs e)
+        {
+            comboTbContact.IsEnabled = true;
+            comboIptBefore.IsEnabled = true;
+            comboLiverDiease.IsEnabled = true;           
+
+            data.IPTEligible = false;
+            lblIptEligible.Content = "";
+
+            comboIptDecision.IsEnabled = false;
+            comboIptDecision.SelectedValue = null;
+
+            comboTptType.IsEnabled = false;
+            comboTptType.SelectedValue = null;
+
+            comboTptOutcome.IsEnabled = false;
+            comboTptOutcome.SelectedValue = null;
+
+            comboIptNo.IsEnabled = false;
+            comboIptNo.SelectedValue = null;
+
+            dpIptStartDt.IsEnabled = false;
+            dpIptStartDt.SelectedDate = null;
+
+            dpIptOutcomeDt.IsEnabled = false;
+            dpIptOutcomeDt.SelectedDate = null;
+        }
+        #endregion
+        
+        #region Text Input Validation
+        private void PreviewTextInput_NumberOnly(object sender, TextChangedEventArgs e)
+        {
+            var textBox = sender as TextBox;
+            if (textBox.Text != "") {
+                if(e.Changes.Count > 0)
+                {
+                    e.Handled = Regex.IsMatch(textBox.Text, "[^0-9]+");
+                    if(e.Handled == true) textBox.Text = null;
+                }
+            }
+            else textBox.Text = null;
+        }
+
+        private void PreviewTextInput_DecimalOnly(object sender, TextChangedEventArgs e)
+        {
+            var textBox = sender as TextBox;
+            if (textBox.Text != "")
+            {
+                if (e.Changes.Count > 0)
+                {
+                    e.Handled = Regex.IsMatch(textBox.Text, "[^0-9.]+");
+                    if (e.Handled == true) textBox.Text = null;
+                }
+            }
+            else textBox.Text = null;
+        }
+
+        private void txtNAPRTRegNo_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            var textBox = sender as TextBox;
+            e.Handled = Regex.IsMatch(e.Text, "[^A-Z0-9/]+");
+        }
+        #endregion
+
+        private void btnOK_Click(object sender, RoutedEventArgs e)
+        {
+            if (data.IPTDecision.HasValue)
+            {
+                data.IPT = data.IPTDecision.Value;
+            }
+            btnOK.Focus();
+            DialogResult = true;
+        }
+
+        private void btnCancel_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+        }
+
+        private void btnVL_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new VLDialog(data);
+            if (dialog.ShowDialog() == true)
+            {
+                /*if (data.ArtDrugCombined.Length > 0)
+                    btnVisitDrug.Content = string.Concat(data.ArtDrugCombined, " ", data.ArtDosageCombined);
+                else
+                    btnVisitDrug.Content = "Select ART Drug";*/
+            }
+        }
+    }
+}
