@@ -32,10 +32,15 @@ namespace OpenMRSLite
         public WhiteCardViewModel data { get; set; } = new WhiteCardViewModel();
         #endregion
 
-        public WhiteCardWindow()
+        public WhiteCardWindow() : this(false)
+        {
+        }
+
+        public WhiteCardWindow(bool isShortTerm)
         {
             InitializeComponent();
-            SetupForm();   
+            data.CurrentPatient.IsShortTerm = isShortTerm;
+            SetupForm();
         }
         public WhiteCardWindow(PatientModel patient) 
         {
@@ -78,6 +83,9 @@ namespace OpenMRSLite
         #region InitData
         private void SetupForm()
         {
+            if (data.CurrentPatient.IsShortTerm)
+                Title = "Short Term Patient Registration";
+
             comboINGOName.ItemsSource = GlobalVars.IngoDict;
             comboINGOName.DisplayMemberPath = "Key";
             comboINGOName.SelectedValuePath = "Value";
@@ -135,13 +143,6 @@ namespace OpenMRSLite
         #endregion
 
         #region GUI Events
-        private void mainTab_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (closeTab.IsSelected)
-            {
-                close_Window(sender, e);
-            }
-        }
         private void close_Window(object sender, RoutedEventArgs e)
         {
             var plWin = new PatientListWindow();

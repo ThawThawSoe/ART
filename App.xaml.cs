@@ -43,6 +43,8 @@ namespace OpenMRSLite
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("MzgyNjIzQDMxMzgyZTM0MmUzMG5JOXRIN1hrK2JLV2x4c0llWWdQd3hDUGZyMG95Z3F0SVRCenpqWGFrckE9");
             GlobalVars.loadInitData();
             ARTRegimenHelper.InitData();
+
+            
             var db = LocalDb.Instance;
             db.InitData();
             UserModel.createDefaultUser();

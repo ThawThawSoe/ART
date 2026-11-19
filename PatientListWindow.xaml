@@ -99,7 +99,12 @@
 
         <Grid Grid.Row="0">
 
-            <StackPanel VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
 
                 <TextBlock Text="Patient Management"
                            FontSize="23"
@@ -112,6 +117,19 @@
                            Margin="0,3,0,0"/>
 
             </StackPanel>
+
+            <Button Grid.Column="1"
+                    x:Name="btnHome"
+                    Content="Home"
+                    Width="120"
+                    Height="42"
+                    FontSize="13"
+                    VerticalAlignment="Center"
+                    Margin="10,0,0,0"
+                    Click="btnHome_Click"
+                    Background="#E7F0F7"
+                    Foreground="#285B78"
+                    Style="{StaticResource ActionButtonStyle}"/>
 
         </Grid>
 
@@ -139,11 +157,13 @@
                 <!-- SEARCH -->
                 <Grid Grid.Column="0"
                       VerticalAlignment="Center"
+                      HorizontalAlignment="Left"
                       Margin="5,0,8,0">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="Search"
@@ -170,6 +190,14 @@
 
                     </Border>
 
+                    <CheckBox x:Name="chkShortTermPatients"
+                              Grid.Column="2"
+                              Content="Short Term Patients Only"
+                              Margin="12,0,0,0"
+                              VerticalAlignment="Center"
+                              Checked="ShortTermFilter_Changed"
+                              Unchecked="ShortTermFilter_Changed"/>
+
                 </Grid>
 
 
@@ -186,6 +214,14 @@
                             Foreground="White"
                             Style="{StaticResource ActionButtonStyle}"/>
 
+                    <Button x:Name="btnShortTermPatient"
+                            Content="+ Short Term Patient"
+                            MinWidth="135"
+                            Click="btnShortTermPatient_Click"
+                            Background="#E7F0F7"
+                            Foreground="#0F8B8D"
+                            Style="{StaticResource ActionButtonStyle}"/>
+
                     <Button x:Name="btnEdit"
                             Content="Edit Patient"
                             Width="95"
@@ -200,14 +236,6 @@
                             Click="btnDelete_Click"
                             Background="#FCE8E8"
                             Foreground="#C03939"
-                            Style="{StaticResource ActionButtonStyle}"/>
-
-                    <Button x:Name="btnHome"
-                            Content="Home"
-                            Width="65"
-                            Click="btnHome_Click"
-                            Background="#E7F0F7"
-                            Foreground="#285B78"
                             Style="{StaticResource ActionButtonStyle}"/>
 
                 </StackPanel>

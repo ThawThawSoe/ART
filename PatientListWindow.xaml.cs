@@ -31,7 +31,7 @@ namespace OpenMRSLite
         private void loadData()
         {
             var conn = LocalDb.Instance;
-            patients = new ObservableCollection<PatientModel>(conn.db.Table<PatientModel>().ToList());
+            ApplyPatientFilter();
             hepCpatients = new ObservableCollection<HepCModel>(conn.db.Table<HepCModel>().ToList());
             DataContext = this;
             if (GlobalConst.MultipleSite)
@@ -45,19 +45,43 @@ namespace OpenMRSLite
         private void txtSearch_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
+                ApplyPatientFilter();
+        }
+
+        private void ShortTermFilter_Changed(object sender, RoutedEventArgs e)
+        {
+            ApplyPatientFilter();
+        }
+
+        private void ApplyPatientFilter()
+        {
+            var query = LocalDb.Instance.db.Table<PatientModel>();
+            if (chkShortTermPatients.IsChecked == true)
+                query = query.Where(patient => patient.IsShortTerm == true);
+
+            var searchKey = txtSearch.Text.Trim().ToLower();
+            if (searchKey.Length > 0)
             {
-                var searchKey = txtSearch.Text.Trim().ToLower();
-                var conn = LocalDb.Instance;
-                patients = new ObservableCollection<PatientModel>(conn.db.Table<PatientModel>().Where(x => x.ArtId.ToLower().Contains(searchKey) || 
-                x.BlackBookId.ToLower().Contains(searchKey) || x.HepCTreatRegNo.ToLower().Contains(searchKey) ||
-                x.Name.ToLower().Contains(searchKey) || x.IngoId.ToLower().Contains(searchKey)).ToList());
-                NotifyPropertyChanged("patients");
+                query = query.Where(patient => patient.ArtId.ToLower().Contains(searchKey) ||
+                    patient.BlackBookId.ToLower().Contains(searchKey) ||
+                    patient.HepCTreatRegNo.ToLower().Contains(searchKey) ||
+                    patient.Name.ToLower().Contains(searchKey) ||
+                    patient.IngoId.ToLower().Contains(searchKey));
             }
+
+            var matches = query.ToList();
+            dgPatients.SelectedItem = null;
+            selectedPatient = null;
+            patients = new ObservableCollection<PatientModel>(matches);
+            NotifyPropertyChanged(nameof(patients));
         }
 
         private void dgPatients_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             PatientModel pt = dgPatients.SelectedItem as PatientModel;
+            if (pt == null)
+                return;
+
             var wc = new WhiteCardWindow(pt);
             wc.Show();
             this.Close();
@@ -68,6 +92,13 @@ namespace OpenMRSLite
             var wc = new WhiteCardWindow();
             wc.Show();
             this.Close();
+        }
+
+        private void btnShortTermPatient_Click(object sender, RoutedEventArgs e)
+        {
+            var registration = new WhiteCardWindow(isShortTerm: true);
+            registration.Show();
+            Close();
         }
 
         private void btnEdit_Click(object sender, RoutedEventArgs e)

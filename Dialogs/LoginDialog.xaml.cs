@@ -3,6 +3,7 @@ using OpenMRSLite.Helpers;
 using OpenMRSLite.Models.Lite;
 using OpenMRSLite.Models.Local;
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -15,6 +16,7 @@ namespace OpenMRSLite.Dialogs
     /// <summary>
     /// Interaction logic for LoginDialog.xaml
     /// </summary>
+	///////xfdrerr
     public partial class LoginDialog : Window
     {
         public string Site { get; set; }
@@ -22,8 +24,10 @@ namespace OpenMRSLite.Dialogs
         {
             InitializeComponent();
             this.DataContext = this;
-           // Title = $"System Version v{GlobalConst.AppVersion} ";
-            Title = $"System Version v1.0";
+            var version = Version.Parse(GlobalConst.AppVersion);
+            int versionFields = version.Revision > 0 ? 4 : version.Build > 0 ? 3 : 2;
+            Title = $"System Version v{version.ToString(versionFields)}";            
+            //Title = $"System Version v1.0";
             Site = ConfigurationModel.getCurrentSiteName();
 #if DEBUG
             txtUserName.Text = "user";

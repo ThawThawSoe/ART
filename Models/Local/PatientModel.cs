@@ -16,6 +16,7 @@ namespace OpenMRSLite.Models.Local
     {
         [PrimaryKey, AutoIncrement]
         public int? PatientId { get; set; }
+        public bool IsShortTerm { get; set; }
 
         // No Uuid here on purpose. The hub identifies a patient by ART number -
         // one programme number is one patient record, wherever they attend - so a

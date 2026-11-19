@@ -13,9 +13,9 @@ namespace OpenMRSLite.Helpers.Sync
     /// The headless twin of the Sync Data dialog - what HubSync.Cli is to
     /// HubSync's window, and what Task Scheduler should call:
     ///
-    ///   OpenMRSLite.exe --hubsync test       check the hub accepts these settings
-    ///   OpenMRSLite.exe --hubsync dry-run    read and map everything, send nothing
-    ///   OpenMRSLite.exe --hubsync sync       read, map and send
+    ///   ARTCare.exe --hubsync test       check the hub accepts these settings
+    ///   ARTCare.exe --hubsync dry-run    read and map everything, send nothing
+    ///   ARTCare.exe --hubsync sync       read, map and send
     ///
     ///   options: --max-batches n    stop after n batches (first runs, testing)
     ///            --db path          a database other than the configured one
@@ -50,7 +50,7 @@ namespace OpenMRSLite.Helpers.Sync
         {
             get
             {
-                return "usage: OpenMRSLite.exe " + Flag + " <test|dry-run|sync> [--max-batches <n>] [--db <path>]" +
+                return "usage: ARTCare.exe " + Flag + " <test|dry-run|sync> [--max-batches <n>] [--db <path>]" +
                        Environment.NewLine + Environment.NewLine +
                        "  Settings are read from " + SyncConfig.SettingsPath + "." + Environment.NewLine +
                        "  The gateway secret is the one stored in Sync Settings, or " + SyncOptions.SecretEnvVar + ".";
@@ -255,7 +255,7 @@ namespace OpenMRSLite.Helpers.Sync
         }
 
         // A WPF executable has no console of its own. Attaching to the one it was
-        // started from lets `OpenMRSLite.exe --hubsync test` print in a command
+        // started from lets `ARTCare.exe --hubsync test` print in a command
         // prompt; under Task Scheduler there is none, and output goes to
         // events.txt only.
         private const int AttachParentProcess = -1;
