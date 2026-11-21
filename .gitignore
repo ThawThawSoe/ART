@@ -1,0 +1,22 @@
+# Visual Studio local state and MSBuild intermediates
+/.vs/
+/obj/
+/UpgradeLog*.htm
+
+# Local build outputs and runtime data
+/bin/Debug/*.exe
+/bin/Debug/*.exe.config
+/bin/Debug/*.pdb
+/bin/Debug/*.db3
+/bin/Debug/events.txt
+/bin/Release/*.exe
+/bin/Release/*.exe.config
+/bin/Release/*.pdb
+/bin/Release/*.db3
+/bin/Release/events.txt
+/bin/DesignerCheck/
+/bin/LoginCheck/
+/bin/scratchcheck/
+
+# Generated installer packages
+/installer/output/
