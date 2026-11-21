@@ -2,7 +2,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-    xmlns:Syncfusion="http://schemas.syncfusion.com/wpf" 
+    xmlns:Syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF" 
     xmlns:local="clr-namespace:OpenMRSLite" 
     xmlns:vm="clr-namespace:OpenMRSLite.ViewModels" 
     xmlns:helper="clr-namespace:OpenMRSLite.Helpers" 
@@ -23,12 +23,12 @@
             <Setter Property="Padding" Value="3"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-        <Style TargetType="TextBox">
+        <Style TargetType="TextBox" >
             <Setter Property="Height" Value="34"/>
             <Setter Property="MinWidth" Value="100"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="Margin" Value="4,3"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="13"/>            
             <Setter Property="Foreground" Value="#263B4A"/>
             <Setter Property="Background" Value="White"/>
             <Setter Property="BorderBrush" Value="#CBD8E3"/>
@@ -36,7 +36,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style TargetType="ComboBox">
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="MinWidth" Value="105"/>
             <Setter Property="Padding" Value="7,3"/>
             <Setter Property="Margin" Value="4,3"/>
@@ -65,6 +65,13 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="#40576A"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="IdentificationSection" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D3D3D3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
         <Style TargetType="Button">
             <Setter Property="MinHeight" Value="34"/>
@@ -187,8 +194,8 @@
                                 <Setter TargetName="tabBorder" Property="Background" Value="#EEF5F6"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="tabBorder" Property="Background" Value="#DCF2ED"/>
-                                <Setter Property="Foreground" Value="#00665F"/>
+                                <Setter TargetName="tabBorder" Property="Background" Value="#0F8B8D"/>
+                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -200,7 +207,18 @@
             <Setter Property="RowHeight" Value="36"/>
             <Setter Property="AllowResizingColumns" Value="True"/>
         </Style>
-    </Window.Resources>
+    <Style x:Key="IdentificationSectionHeader" TargetType="Border">
+                        <Setter Property="Background" Value="#D3D3D3"/>
+                        <Setter Property="Padding" Value="8,6"/>
+                                <Setter Property="CornerRadius" Value="10,10,0,0"/>
+                                <Setter Property="Margin" Value="0,0,0,0"/>
+                            </Style>
+        <Style x:Key="IdentificationSectionTitle" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="#000080"/>
+                        <Setter Property="FontSize" Value="16"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                    </Style>
+        </Window.Resources>
     <Window.CommandBindings>
         <CommandBinding Command="{StaticResource SaveCmd}" Executed="btnSavePatient_Click" />
         <CommandBinding Command="{StaticResource CloseCmd}" Executed="close_Window" />
@@ -226,9 +244,8 @@
                 </Grid.ColumnDefinitions>
                 <WrapPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Label Content="Registration number" Target="{Binding ElementName=txtNAPRTRegNo}"/>
-                        <TextBox x:Name="txtNAPRTRegNo" Width="220" ToolTip="ART နံပါတ်ကို ဖြည့်သွင်းပါ"
-                                 TextChanged="txtNAPRTRegNo_TextChanged" Text="{Binding CurrentPatient.ArtId}"/>
+                        <Label Content="Registration No." Target="{Binding ElementName=txtNAPRTRegNo}"/>
+                        <Label  Content="{Binding CurrentPatient.ArtId}"/>
                     </StackPanel>
                     <StackPanel Visibility="Collapsed">
                         <TextBox x:Name="txtBlackBookNo" Text="{Binding CurrentPatient.BlackBookId}"/>
@@ -240,7 +257,7 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="Download White Card" ToolTip="Download White Card (PDF)"
                             MinHeight="34" Click="btnWhiteCardPDF_Click"/>
-                    <Button Content="Close (Ctrl+W)" ToolTip="Close the patient record"
+                    <Button Content="Close " ToolTip="Close the patient record"
                             MinHeight="34" Click="close_Window"/>
                 </StackPanel>
             </Grid>
@@ -251,242 +268,481 @@
                 <TabControl>
             <!--#region Patient Identification Tab-->
             <TabItem Header="Identification">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="0,0,10,0">
-                        <Grid.Resources>
-                            <Style TargetType="StackPanel">
+                <TabItem.Resources>
+                    <Style x:Key="IdentificationSection" TargetType="Border">
+                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="BorderBrush" Value="#E7F0F7"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="CornerRadius" Value="10"/>
                                 <Setter Property="Margin" Value="0,0,0,10"/>
+                    </Style>
+                    <Style x:Key="IdentificationSectionHeader" TargetType="Border">
+                                <Setter Property="Background" Value="#D3D3D3"/>
+                        <Setter Property="Padding" Value="8,6"/>
+                                <Setter Property="CornerRadius" Value="10,10,0,0"/>
+                                <Setter Property="Margin" Value="0,0,0,16"/>
                             </Style>
-                        </Grid.Resources>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="18"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="Patient details"
-                                   FontSize="16" FontWeight="SemiBold" Foreground="#152E3E" Margin="4,0,0,6"/>
-                        <StackPanel Grid.Column="0" Grid.Row="1">
-                            <Label Content="Patient Name"/>
-                            <TextBox x:Name="txtPatientName" Style="{StaticResource RequiredStyle}"
-                                Text="{Binding CurrentPatient.Name, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <Grid Grid.Column="2" Grid.Row="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="135"/>
-                            </Grid.ColumnDefinitions>
+                    <Style x:Key="IdentificationSectionTitle" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="#000080"/>
+                        <Setter Property="FontSize" Value="16"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                    </Style>
+                </TabItem.Resources>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="3">
+                        <Border Style="{StaticResource IdentificationSection}">
                             <StackPanel>
-                                <Label Content="Birth Date"/>
-                                <DatePicker x:Name="dpDOB" Style="{StaticResource RequiredStyle}" ToolTip="မွေးနေ့ရွေးပါ" SelectedDate="{Binding CurrentPatient.DOB}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                                <Label Content="Age In Years"/>
-                                <TextBox x:Name="txtAge" Style="{StaticResource RequiredStyle}" ToolTip="အသက်ထည့်ပါ" PreviewTextInput="PreviewTextInput_NumberOnly" TextChanged="txtAge_TextChanged"/>
-                            </StackPanel>
-                        </Grid>
-                        <StackPanel Grid.Column="0" Grid.Row="2">
-                            <Label Content="Status At Enrollment"/>
-                            <ComboBox x:Name="comboEnrollment" SelectionChanged="comboEnrollment_SelectionChanged" SelectedValue="{Binding CurrentPatient.EnrollmentStatus }"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Grid.Row="2">
-                            <Label x:Name="lblArrow" Content="Enrollment Details"/>
-                            <TextBox x:Name="txtEnrollmentOther" Text="{Binding CurrentPatient.EnrollmentOther}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="3">
-                            <Label Content="Gender"/>
-                            <ComboBox x:Name="comboGender" SelectedValuePath="Tag" ToolTip="Gender is required" SelectionChanged="comboGender_SelectionChanged" SelectedValue="{Binding CurrentPatient.Gender}">
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                    <TextBlock Text="Patient Details"
+                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                </Border>
+                                <Grid Margin="12,-10,12,12">
+                                    <Grid.Resources>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Margin" Value="0,0,0,10"/>
+                                        </Style>
+                                    </Grid.Resources>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel>
+                                        <Label Content="Status At Enrollment"/>
+                                        <ComboBox x:Name="comboEnrollment" SelectionChanged="comboEnrollment_SelectionChanged" SelectedValue="{Binding CurrentPatient.EnrollmentStatus}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEnrollment}" Value="5">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Label Content="Enrollment Details"/>
+                                        <TextBox x:Name="txtEnrollmentOther" Text="{Binding CurrentPatient.EnrollmentOther, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1">
+                                        <Label><TextBlock><Run Text="Registration Number"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                        <TextBox x:Name="txtNAPRTRegNo" 
+                               Text="{Binding CurrentPatient.ArtId, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2">
+                                        <Label><TextBlock><Run Text="Patient Name"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                        <TextBox x:Name="txtPatientName" 
+                                Text="{Binding CurrentPatient.Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <Label><TextBlock><Run Text="Age"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                                    <TextBox x:Name="txtAge"    PreviewTextInput="PreviewTextInput_NumberOnly" TextChanged="txtAge_TextChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <Label><TextBlock><Run Text="Date Of Birth"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                                    <DatePicker x:Name="dpDOB"   SelectedDate="{Binding CurrentPatient.DOB}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Grid.Row="2" Grid.Column="2">
+                                        <Label><TextBlock><Run Text="Gender"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                        <ComboBox x:Name="comboGender" SelectedValuePath="Tag"  SelectionChanged="comboGender_SelectionChanged" SelectedValue="{Binding CurrentPatient.Gender}">
                                 <ComboBoxItem Tag="1" Content="Male"/>
                                 <ComboBoxItem Tag="2" Content="Female"/>
                                 </ComboBox>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Grid.Row="3">
-                            <Label Content="Patient Phone No."/>
-                            <TextBox x:Name="txtPtPhNo" Text="{Binding CurrentPatient.PatientPhoneNo}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="4">
-                            <Label Content="State Or Region"/>
-                            <ComboBox x:Name="comboPtRegion" SelectionChanged="comboPtRegion_SelectionChanged" SelectedValue="{Binding CurrentPatient.Region}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Grid.Row="4">
-                            <Label Content="Township"/>
-                            <ComboBox x:Name="comboPtTownship" SelectedValue="{Binding CurrentPatient.Township}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="5">
-                            <Label Content="Patient Address"/>
-                            <TextBox x:Name="txtPtAddress" Text="{Binding CurrentPatient.Address}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="6">
-                            <Label x:Name="lblMultiSite" Content="Current Site Name" />
-                            <DockPanel>
-                                <Button DockPanel.Dock="Right" x:Name="btnAddSite" VerticalAlignment="Center"
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="3">
+                                        <Label Content="Patient's Phone No."/>
+                                        <TextBox x:Name="txtPtPhNo" Text="{Binding CurrentPatient.PatientPhoneNo}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="3" Grid.Column="2">
+                                        <Label Content="Patient's Address"/>
+                                        <TextBox x:Name="txtPtAddress" Text="{Binding CurrentPatient.Address}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="4">
+                                        <Label Content="State Or Region"/>
+                                        <ComboBox x:Name="comboPtRegion" SelectionChanged="comboPtRegion_SelectionChanged" SelectedValue="{Binding CurrentPatient.Region}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="4" Grid.Column="2">
+                                        <Label Content="Township"/>
+                                        <ComboBox x:Name="comboPtTownship" SelectedValue="{Binding CurrentPatient.Township}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource IdentificationSection}">
+                            <StackPanel>
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                    <TextBlock Text="Treatment Supporter"
+                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                </Border>
+                                 <Grid Margin="12,-10,12,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <Label Content="Supporter Name"/>
+                                        <TextBox x:Name="txtTxSupName" Text="{Binding CurrentPatient.SupporterName}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Label Content="Supporter Phone No."/>
+                                        <TextBox x:Name="txtTxSupPhNo" Text="{Binding CurrentPatient.SupporterPhoneNo}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource IdentificationSection}">
+                            <StackPanel>
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                      <TextBlock Text="HIV Testing And Enrollment"
+                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                </Border>
+                                <Grid Margin="12,-10,12,12">
+                                    <Grid.Resources>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Margin" Value="0,0,0,10"/>
+                                        </Style>
+                                        <Style x:Key="TransferInFieldsStyle" TargetType="StackPanel" BasedOn="{StaticResource {x:Type StackPanel}}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="12">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="13">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Resources>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel>
+                                        <Label><TextBlock><Run Text="HIV Test Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                        <DatePicker x:Name="dpHivPosDt" SelectedDateChanged="dpHivPosDt_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.HIVTestDt}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Label x:Name="lblHivPosPlace" Content="HIV Test Location" />
+                                        <TextBox x:Name="txtHivPosPlace" IsEnabledChanged="txtHivPosPlace_IsEnabledChanged" Text="{Binding CurrentPatient.HIVTestPlace}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1">
+                                        <Label Content="Entry point"/>
+                                        <Grid>
+                                            <ComboBox x:Name="comboEntryPoint" SelectionChanged="comboEntryPoint_SelectionChanged" SelectedValue="{Binding CurrentPatient.EntryPoint}"/>
+                                            <TextBox Visibility="Hidden" x:Name="txtEntryOther" Text="{Binding CurrentPatient.EntryPointOther}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource TransferInFieldsStyle}">
+                                        <Label Content="Transfer-In Date"/>
+                                        <DatePicker x:Name="dpTransferIn" SelectedDateChanged="dpTransferIn_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.TransferInDt}" Style="{StaticResource DefaultStyle}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Grid.Column="2" Style="{StaticResource TransferInFieldsStyle}">
+                                        <Label Content="Previous Clinic Name"/>
+                                        <TextBox x:Name="txtPrevClinic" Text="{Binding CurrentPatient.NameOfPrevClinic, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="3" Grid.Column="1">
+                                        <Label x:Name="lblMultiSite" Content="Current Site Name" />
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right">
+                                                <Button x:Name="btnAddSite" VerticalAlignment="Center"
                                         Click="btnAddSite_Click" BorderThickness="1" Background="Transparent" Margin="5,0,0,0">
-                                    <Image Source="/images/add.png" Height="20" Width="20"/>
-                                </Button>
-                                <ComboBox x:Name="comboSiteNames" VerticalAlignment="Center" ItemsSource="{Binding Sites}"
+                                            <Image Source="/images/add.png" Height="20" Width="20"/>
+                                        </Button>
+                                            </Border>
+                                            <ComboBox x:Name="comboSiteNames" VerticalAlignment="Center" ItemsSource="{Binding Sites}"
                                           DisplayMemberPath="Name" SelectedValuePath="Name"
                                           SelectionChanged="comboSiteNames_SelectionChanged" SelectedValue="{Binding CurrentPatient.SiteName}"/>
-                            </DockPanel>
-                        </StackPanel>
-                        <TextBlock Grid.Row="7" Grid.ColumnSpan="3" Text="Enrollment and treatment support"
-                                   FontSize="16" FontWeight="SemiBold" Foreground="#152E3E" Margin="4,8,0,6"/>
-                        <StackPanel Grid.Column="0" Grid.Row="8">
-                            <Label Content="HIV Test Date"/>
-                            <DatePicker x:Name="dpHivPosDt" SelectedDateChanged="dpHivPosDt_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.HIVTestDt}" Style="{StaticResource RequiredStyle}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Grid.Row="8">
-                            <!-- <Label x:Name="lblHivPosPlace" Content="HIV-Positive Test location" /> -->
-                            <Label x:Name="lblHivPosPlace" Content="HIV Test Location" />
-                            <TextBox x:Name="txtHivPosPlace" IsEnabledChanged="txtHivPosPlace_IsEnabledChanged" Text="{Binding CurrentPatient.HIVTestPlace}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="9">
-                            <Label Content="Entry point"/>
-                            <Grid>
-                                <ComboBox x:Name="comboEntryPoint" SelectionChanged="comboEntryPoint_SelectionChanged" SelectedValue="{Binding CurrentPatient.EntryPoint}"/>
-                                <TextBox Visibility="Hidden" x:Name="txtEntryOther" Text="{Binding CurrentPatient.EntryPointOther}"/>
-                            </Grid>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Grid.Row="9">
-                            <Label Content="Treatment Supporter Name"/>
-                            <TextBox x:Name="txtTxSupName" Text="{Binding CurrentPatient.SupporterName}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="10">
-                            <Label Content="Treatment Supporter Phone number"/>
-                            <TextBox x:Name="txtTxSupPhNo" Text="{Binding CurrentPatient.SupporterPhoneNo}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Grid.Row="10">
-                            <Label Content="Transfer-In Date"/>
-                            <DatePicker x:Name="dpTransferIn" SelectedDateChanged="dpTransferIn_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.TransferInDt}" Style="{StaticResource DefaultStyle}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="0" Grid.Row="11">
-                            <Label Content="Previous Clinic Name"/>
-                            <TextBox x:Name="txtPrevClinic" Text="{Binding CurrentPatient.NameOfPrevClinic}"/>
-                        </StackPanel>
-                    </Grid>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
             <!--#endregion-->
 
             <!--#region Personal History Tab-->
             <TabItem Header="Personal History">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="40" />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition />
-                        <ColumnDefinition />
-                        <ColumnDefinition Width="40" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12">
+                        <Border Style="{StaticResource IdentificationSection}">
+                            <StackPanel>
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                    <TextBlock Text="Risk Factors"
+                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                </Border>
+                                <Grid Margin="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <Label Content="Risk Factor for HIV"/>
+                                        <ComboBox x:Name="comboRiskFactor" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor}" SelectionChanged="comboRiskFactor_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Label Content="Secondary Risk Factor"/>
+                                        <ComboBox x:Name="comboRiskFactor2" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor2}" SelectionChanged="comboRiskFactor2_SelectionChanged" IsEnabled="False" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Labels -->
-                    <Label Content="Risk Factor for HIV" Grid.Column="1" Grid.Row="1" VerticalAlignment="Center" />
-                    <Label Content="Type of IDU" Grid.Column="1" Grid.Row="3" VerticalAlignment="Center" />
-                    <Label Content="Start" Grid.Column="1" Grid.Row="4" VerticalAlignment="Center" />
-                    <Label Content="Stop" Grid.Column="1" Grid.Row="5" VerticalAlignment="Center" />
-                    <Label Content="Secondary Risk Factor" Grid.Column="4" Grid.Row="1" VerticalAlignment="Center" />
-                    <Label Content="Alcoholism" Grid.Column="4" Grid.Row="4" VerticalAlignment="Center" />
-                    <Label Content="Estimated monthly Household income" Grid.Column="4" Grid.Row="5" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource IdentificationSection}">
+                            <StackPanel>
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                    <TextBlock Text="IDU Substitution Therapy"
+                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                </Border>
+                                <Grid Margin="12,-1,12,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
 
-                    <!-- Inputs -->
-                    <ComboBox x:Name="comboRiskFactor" Grid.Column="2" Grid.Row="1" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor}" SelectionChanged="comboRiskFactor_SelectionChanged"/>
-                    <ComboBox x:Name="comboRiskFactor2" Grid.Column="5" Grid.Row="1" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor2}" SelectionChanged="comboRiskFactor2_SelectionChanged" IsEnabled="False" />
-                    <CheckBox x:Name="cbIDUTherapy" Grid.Column="2" Grid.Row="2" Content="For IDUs Substitution therapy" Checked="cbIDUTherapy_Checked" Unchecked="cbIDUTherapy_Unchecked" IsChecked="{Binding CurrentPatient.SubTherapy}"/>
-                    <ComboBox x:Name="comboIDUType" Grid.Column="2" Grid.Row="3" VerticalAlignment="Center" SelectedValuePath="Content" SelectedValue="{Binding CurrentPatient.TypeOfSub}">
+                                    <Border VerticalAlignment="Center">
+                                        <CheckBox x:Name="cbIDUTherapy" Content="For IDUs Substitution therapy" Checked="cbIDUTherapy_Checked" Unchecked="cbIDUTherapy_Unchecked" IsChecked="{Binding CurrentPatient.SubTherapy}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="2" Margin="0,0,0,12">
+                                        <Label Content="Type of IDU"/>
+                                        <ComboBox x:Name="comboIDUType" VerticalAlignment="Center" SelectedValuePath="Content" SelectedValue="{Binding CurrentPatient.TypeOfSub}">
                         <ComboBoxItem Content="Methadone" />
                         <ComboBoxItem Content="Buprenorphine" />
                         <ComboBoxItem Content="Other" />
                     </ComboBox>
-                    <DatePicker x:Name="dpIDUTxStart" Grid.Column="2" Grid.Row="4" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}"/>
-                    <DatePicker x:Name="dpIDUTxStop" Grid.Column="2" Grid.Row="5" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}"/>
-                    <CheckBox x:Name="cbLiterate" Grid.Column="5" Grid.Row="2" Content="Literate" IsChecked="{Binding CurrentPatient.Literate}" />
-                    <CheckBox x:Name="cbEmployed" Grid.Column="5" Grid.Row="3" Content="Employed" IsChecked="{Binding CurrentPatient.Employed}" />
-                    <ComboBox x:Name="comboAlcoholism" Grid.Column="5" Grid.Row="4" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.Alcoholism}">
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1">
+                                        <Label Content="Start"/>
+                                        <DatePicker x:Name="dpIDUTxStart" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2">
+                                        <Label Content="Stop"/>
+                                        <DatePicker x:Name="dpIDUTxStop" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource IdentificationSection}">
+                            <StackPanel>
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                    <TextBlock Text="Social History"
+                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                </Border>
+                                <Grid Margin="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Border Margin="0,0,0,12">
+                                        <CheckBox x:Name="cbLiterate" Content="Literate" IsChecked="{Binding CurrentPatient.Literate}" />
+                                    </Border>
+                                    <Border Grid.Column="2" Margin="0,0,0,12">
+                                        <CheckBox x:Name="cbEmployed" Content="Employed" IsChecked="{Binding CurrentPatient.Employed}" />
+                                    </Border>
+
+                                    <StackPanel Grid.Row="1">
+                                        <Label Content="Alcoholism"/>
+                                        <ComboBox x:Name="comboAlcoholism" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.Alcoholism}">
                         <ComboBoxItem Content="Habitual" Tag="1" />
                         <ComboBoxItem Content="Social" Tag="2" />
                         <ComboBoxItem Content="Never" Tag="3" />
                     </ComboBox>
-                    <TextBox x:Name="txtMonthlyIncome" Grid.Column="5" Grid.Row="5" VerticalAlignment="Center" PreviewTextInput="PreviewTextInput_NumberOnly" Text="{Binding CurrentPatient.MonthlyIncome}" />
-                </Grid>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2">
+                                        <Label Content="Estimated monthly Household income"/>
+                                        <TextBox x:Name="txtMonthlyIncome" VerticalAlignment="Center" PreviewTextInput="PreviewTextInput_NumberOnly" Text="{Binding CurrentPatient.MonthlyIncome}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
             <!--#endregion-->
 
             <!--#region Family History Tab-->
             <TabItem Header="Family History">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="40" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="80" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="40" />
-                    </Grid.ColumnDefinitions>
+                <TabItem.Resources>
+                    <Style x:Key="FamilyEditButton" TargetType="Button">
+                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="Foreground" Value="#0F8B8D"/>
+                        <Setter Property="BorderBrush" Value="#0F8B8D"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="Padding" Value="14,2"/>
+                        <Setter Property="Margin" Value="4"/>
+                        <Setter Property="MinHeight" Value="24"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="editBorder"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="4"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="editBorder" Property="Background" Value="#E4F4F2"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="editBorder" Property="Opacity" Value="0.7"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="editBorder" Property="Opacity" Value="0.5"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TabItem.Resources>
+
+                <Grid Margin="12">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="7*" />
-                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Label Content="Marital Status" Grid.Column="1" Grid.Row="0" VerticalAlignment="Center" />
-                    <ComboBox x:Name="comboMaritalStatus" Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.MaritalStatus}"/>
+                    <StackPanel Margin="0,0,0,16" HorizontalAlignment="Left">
+                        <Label Content="Marital Status" Target="{Binding ElementName=comboMaritalStatus}"/>
+                        <ComboBox x:Name="comboMaritalStatus" Width="260"
+                                  SelectedValue="{Binding CurrentPatient.MaritalStatus}"/>
+                    </StackPanel>
 
-                    <Button x:Name="btnAddFamilyHistoryTab" Grid.Column="4" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddFamilyHistoryTab_Click" Grid.ColumnSpan="2">
+                    <Border Grid.Row="1" Background="White" BorderBrush="#D4E2E8"
+                            BorderThickness="1" CornerRadius="10">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Label Grid.Column="0" Content="Add" />
-                            <Image Grid.Column="1" Source="/images/add.png" />
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#D3D3D3" BorderBrush="#D4E2E8"
+                                    BorderThickness="0,0,0,1" CornerRadius="9,9,0,0"
+                                    Padding="14,8">
+                                <DockPanel>
+                                    <Button x:Name="btnAddFamilyHistoryTab"
+                                            DockPanel.Dock="Right"
+                                            Background="#0F8B8D" Foreground="White"
+                                            Padding="14,6" MinHeight="34"
+                                            Click="btnAddFamilyHistoryTab_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="+" FontSize="20" Foreground="White"
+                                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Add family member" Foreground="White"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Text="Name Of Spouse/Children" Foreground="#152E3E"
+                                               FontSize="16" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <Syncfusion:SfDataGrid x:Name="dgFamilyGrid"
+                                                  Grid.Row="1" Margin="10"
+                                                  ItemsSource="{Binding FamilyMembers}"
+                                                  MouseDoubleClick="dgFamilyGrid_MouseDoubleClick"
+                                                  RecordDeleted="dgFamilyGrid_RecordDeleted"
+                                                  AllowResizingColumns="True"
+                                                  SelectionMode="Single" SelectionUnit="Row"
+                                                  AllowDeleting="True" AutoGenerateColumns="False"
+                                                  ColumnSizer="Star" AllowSorting="True"
+                                                  HeaderRowHeight="36" RowHeight="36">
+                                <Syncfusion:SfDataGrid.Resources>
+                                    <Style TargetType="Syncfusion:GridHeaderCellControl">
+                                        <Setter Property="Background" Value="#D3D3D3"/>
+                                        <Setter Property="Foreground" Value="#152E3E"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="FontSize" Value="12"/>
+                                    </Style>
+                                </Syncfusion:SfDataGrid.Resources>
+                                <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                                    <Syncfusion:SortColumnDescription ColumnName="Age" SortDirection="Descending"/>
+                                </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                                <Syncfusion:SfDataGrid.Columns>
+                                    <Syncfusion:GridTextColumn MappingName="Name" HeaderText="Full name" MinimumWidth="140"/>
+                                    <Syncfusion:GridComboBoxColumn MappingName="Relationship" HeaderText="Relationship"
+                                                                  ValueBinding="{Binding Relationship, Converter={helper:RelationConverters}}"/>
+                                    <Syncfusion:GridNumericColumn MappingName="Age" HeaderText="Age"
+                                                                 NumberDecimalDigits="0" Width="65"/>
+                                    <Syncfusion:GridComboBoxColumn MappingName="Sex" HeaderText="Sex"
+                                                                  ValueBinding="{Binding Sex, Converter={helper:SexConverters}}"/>
+                                    <Syncfusion:GridComboBoxColumn MappingName="HIVStatus" HeaderText="HIV status"
+                                                                  ValueBinding="{Binding HIVStatus, Converter={helper:HivStatusConverters}}"/>
+                                    <Syncfusion:GridTextColumn MappingName="ARTStatus" HeaderText="On ART"
+                                                              ValueBinding="{Binding ARTStatus, Converter={helper:YesNoConverters}}"/>
+                                    <Syncfusion:GridTextColumn MappingName="ArtNumber" HeaderText="ART Number"/>
+                                    <Syncfusion:GridTemplateColumn HeaderText="Actions" Width="90"
+                                                                   AllowSorting="False" AllowFiltering="False">
+                                        <Syncfusion:GridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Edit" Style="{StaticResource FamilyEditButton}"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                        Click="btnEditFamilyMember_Click"/>
+                                            </DataTemplate>
+                                        </Syncfusion:GridTemplateColumn.CellTemplate>
+                                    </Syncfusion:GridTemplateColumn>
+                                </Syncfusion:SfDataGrid.Columns>
+                            </Syncfusion:SfDataGrid>
                         </Grid>
-                    </Button>
-
-                    <Syncfusion:SfDataGrid x:Name="dgFamilyGrid" Grid.Column="1" Grid.ColumnSpan="5" Grid.Row="1" ItemsSource="{Binding FamilyMembers}" 
-                                           MouseDoubleClick="dgFamilyGrid_MouseDoubleClick" RecordDeleted="dgFamilyGrid_RecordDeleted" AllowResizingColumns="True"
-                                           SelectionMode="Single" SelectionUnit="Row" AllowDeleting="True" AutoGenerateColumns="False" ColumnSizer="Auto" AllowSorting="True">
-                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
-                            <Syncfusion:SortColumnDescription ColumnName="Age" SortDirection="Descending" />
-                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
-                        <Syncfusion:SfDataGrid.Columns>
-                            <Syncfusion:GridTextColumn MappingName="Name" />
-                            <Syncfusion:GridNumericColumn MappingName="Age" NumberDecimalDigits="0"/>
-                            <Syncfusion:GridComboBoxColumn MappingName="Sex"  ValueBinding="{Binding Sex, Converter={helper:SexConverters}}"/>
-                            <Syncfusion:GridComboBoxColumn MappingName="Relationship" ValueBinding="{Binding Relationship, Converter={helper:RelationConverters}}"/>
-                            <Syncfusion:GridComboBoxColumn MappingName="HIVStatus" HeaderText="HIV Status" ValueBinding="{Binding HIVStatus, Converter={helper:HivStatusConverters}}" />
-                            <Syncfusion:GridTextColumn MappingName="ARTStatus" HeaderText="ART Status" ValueBinding="{Binding ARTStatus, Converter={helper:YesNoConverters}}" />
-                            <Syncfusion:GridTextColumn MappingName="ArtNumber" HeaderText="ART Number" />
-                        </Syncfusion:SfDataGrid.Columns>
-                    </Syncfusion:SfDataGrid>
+                    </Border>
                 </Grid>
-
             </TabItem>
             <!--#endregion-->
 
@@ -619,7 +875,7 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <Label Content="HepC Enroll Date" FontSize="14" Grid.Column="1" Grid.Row="0" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
-                                <DatePicker x:Name="dpHepCVisitDate" Style="{StaticResource RequiredStyle}" ToolTip="HepC Enroll Date ကို ဖြည့်သွင်းပါ" 
+                                <DatePicker x:Name="dpHepCVisitDate" Style="{StaticResource RequiredStyle}" 
                                             Grid.Column="2" Grid.ColumnSpan="2" Grid.Row="0" FontSize="13" SelectedDate="{Binding HepCPatient.HepCVisitDate}"/>
 
                                 <Label Content="HepC Types" FontSize="14" Grid.Column="1" Grid.ColumnSpan="1" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
@@ -1154,11 +1410,11 @@
             </TabItem>
         </TabControl>
 
-        <Border Grid.Row="2" Background="White" BorderBrush="#D4E2E8" BorderThickness="0,1,0,0"
-                Margin="0,0,0,6" Padding="13,3">
-            <Button x:Name="btnSavePatient" Content="Save  ·  Ctrl+S" Click="btnSavePatient_Click"
+        <Border Grid.Row="2" Background="White" BorderBrush="#D4E2E8" BorderThickness="0,2,0,0"
+                Margin="0,0,0,6" Padding="30,10">
+            <Button x:Name="btnSavePatient" Content="Save" Click="btnSavePatient_Click"
                     HorizontalAlignment="Right" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    MinWidth="152" MinHeight="36" FontSize="14" Background="#00665F" Foreground="White"/>
+                    MinWidth="152" MinHeight="45" FontSize="14" Background="#00665F" Foreground="White"/>
         </Border>
 
     </Grid>

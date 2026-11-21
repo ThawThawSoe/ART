@@ -14,36 +14,28 @@ namespace OpenMRSLite.Dialogs
         public FamilyMemeberDialog()
         {
             InitializeComponent();
-            this.DataContext = data;
             InitForm();
+            DataContext = data;
         }
 
         public FamilyMemeberDialog(FamilyHistoryModel data)
         {
             InitializeComponent();
-            this.DataContext = this.data = data;
+            Title = "Edit Family Member";
+            this.data = data;
             InitForm();
+            DataContext = data;
         }
 
         private void InitForm()
         {
             comboRelationship.ItemsSource = GlobalVars.RelationshipDict;
-            txtARTNumber.IsEnabled = false;
         }
 
         private void comboFamilyHIVStatus_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (data.HIVStatus == 1)    // Only Positive
-            {
-                comboFamilyART.IsEnabled = true;
-                if (data.ARTStatus.HasValue)
-                    comboFamilyART.SelectedValue = data.ARTStatus.Value ? "TRUE" : "FALSE";
-            }
-            else
-            {
-                comboFamilyART.IsEnabled = false;
-                data.ArtNumber = "";
-            }
+            if (IsLoaded && !Equals(comboFamilyHIVStatus.SelectedValue, "1"))
+                ClearArtNumber();
         }
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
@@ -60,16 +52,14 @@ namespace OpenMRSLite.Dialogs
 
         private void comboFamilyART_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (data.ARTStatus.HasValue && data.ARTStatus.Value)
-            {
-                txtARTNumber.IsEnabled = true;
-            }
-            else if (txtARTNumber != null)
-            {
-                txtARTNumber.IsEnabled = false;
-                txtARTNumber.Text = "";
-                data.ArtNumber = "";
-            }
+            if (IsLoaded && !Equals(comboFamilyART.SelectedValue, true))
+                ClearArtNumber();
+        }
+
+        private void ClearArtNumber()
+        {
+            data.ArtNumber = "";
+            txtARTNumber.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
         }
     }
 }

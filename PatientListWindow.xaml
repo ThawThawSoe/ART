@@ -296,7 +296,7 @@
                     <Syncfusion:SfDataGrid.Columns>
 
                         <Syncfusion:GridTextColumn
-                            MappingName="RegistrationId"
+                            MappingName="ArtId"
                             HeaderText="ART Registration ID"/>
 
                         <Syncfusion:GridTextColumn
@@ -304,11 +304,11 @@
                             HeaderText="Black Book ID"/>
 
                         <Syncfusion:GridTextColumn
-                            MappingName="HepCRegId"
+                            MappingName="HepCTreatRegNo"
                             HeaderText="HCV ID"/>
 
                         <Syncfusion:GridTextColumn
-                            MappingName="IngoArtId"
+                            MappingName="IngoId"
                             HeaderText="INGO ART ID"/>
 
                         <Syncfusion:GridTextColumn

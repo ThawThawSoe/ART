@@ -16,12 +16,12 @@ using System.Windows;
 //[assembly: AssemblyTrademark("")]
 //[assembly: AssemblyCulture("")]
 
-[assembly: AssemblyTitle("OpenMRSLite")]
-[assembly: AssemblyDescription("OpenMRS Lite Application")]
+[assembly: AssemblyTitle("ARCare Programme")]
+[assembly: AssemblyDescription("ARTCare Cohort Management System")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("CHAI")]
-[assembly: AssemblyProduct("OpenMRSLite")]
-[assembly: AssemblyCopyright("Copyright ©  2020")]
+[assembly: AssemblyCompany("eHealth Systems Team")]
+[assembly: AssemblyProduct("ARTCare_v1.0")]
+[assembly: AssemblyCopyright("2026 Reach For Equity")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

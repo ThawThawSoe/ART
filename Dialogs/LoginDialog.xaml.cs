@@ -40,7 +40,7 @@ namespace OpenMRSLite.Dialogs
             if (UserModel.checkCurrentUser(txtUserName.Text.Trim(), txtPassword.Password))
                 DialogResult = true;
             else
-                MessageBox.Show("Invalid username or password. Please try again.", "Login Error");
+                MessageBox.Show("Invalid Username or Password. Please Try Again.!", "Login Error");
         }
 
         private void btnChangeDb_Click(object sender, RoutedEventArgs e)
@@ -74,7 +74,7 @@ namespace OpenMRSLite.Dialogs
 
         private void btnExit_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show("Are you sure to exit from application?", "OpenMRS Lite", MessageBoxButton.OKCancel);
+            var result = MessageBox.Show("Are you sure you want to exit ARTCare?", "Exit ARTCare", MessageBoxButton.OKCancel);
             if (result == MessageBoxResult.OK)
                 Application.Current.Shutdown();
         }

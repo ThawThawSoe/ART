@@ -52,9 +52,9 @@ namespace OpenMRSLite
         {
             btnSavePatient.Focus();
             if (data.SavePatient())            
-                MessageBox.Show("Patient is saved!", "OpenMRS Lite");   
+                MessageBox.Show("Patient is saved!", "ARTCare");   
             else
-                MessageBox.Show("Duplication in ART Number or INGO ID.", "OpenMRS Lite");
+                MessageBox.Show("Duplication in ART Number or INGO ID.", "ARTCare");
         }
 
         private void btnWhiteCardPDF_Click(object sender, RoutedEventArgs e)
@@ -114,7 +114,6 @@ namespace OpenMRSLite
             comboMaritalStatus.DisplayMemberPath = "Value";
             comboMaritalStatus.SelectedValuePath = "Key";
 
-            lblArrow.Visibility = Visibility.Hidden;
             dpDOB.DisplayDateEnd = DateTime.Now;
             dpDOB.DisplayDateStart = new DateTime(1900, 1, 1);
             txtHivPosPlace.IsEnabled = true;
@@ -177,30 +176,33 @@ namespace OpenMRSLite
         #region Patient Identification Events
         private void comboEnrollment_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (comboEnrollment.SelectedValue != null && int.Parse(comboEnrollment.SelectedValue.ToString()) == 5)
+            if (IsLoaded && comboEnrollment.SelectedValue is int enrollmentStatus && enrollmentStatus != 5)
             {
-                txtEnrollmentOther.IsEnabled = true;
-                lblArrow.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                txtEnrollmentOther.IsEnabled = false;
-                txtEnrollmentOther.Text = "";
-                lblArrow.Visibility = Visibility.Hidden;
+                data.CurrentPatient.EnrollmentOther = null;
+                txtEnrollmentOther.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
             }
         }
+
         private void comboEntryPoint_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (comboEntryPoint.SelectedValue != null && int.Parse(comboEntryPoint.SelectedValue.ToString()) == 11)
+            if (comboEntryPoint.SelectedValue is int entryPoint && entryPoint == 11)
             {
                 txtEntryOther.IsEnabled = true;
-                lblArrow.Visibility = Visibility.Visible;
             }
             else
             {
                 txtEntryOther.IsEnabled = false;
                 txtEntryOther.Text = "";
-                lblArrow.Visibility = Visibility.Hidden;
+            }
+
+            if (IsLoaded && comboEntryPoint.SelectedValue is int selectedEntryPoint &&
+                selectedEntryPoint != GlobalVars.PRE_ART_TIN && selectedEntryPoint != GlobalVars.ART_TIN)
+            {
+                data.CurrentPatient.TransferInDt = null;
+                data.CurrentPatient.NameOfPrevClinic = null;
+                dpTransferIn.GetBindingExpression(DatePicker.SelectedDateProperty).UpdateTarget();
+                txtPrevClinic.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
+                txtPrevClinic.ClearValue(TextBox.BorderBrushProperty);
             }
         }
         private void txtAge_TextChanged(object sender, TextChangedEventArgs e)
@@ -353,7 +355,7 @@ namespace OpenMRSLite
         #region Family History Events
         private void btnAddFamilyHistoryTab_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new FamilyMemeberDialog();
+            var dialog = new FamilyMemeberDialog { Owner = this };
             if (dialog.ShowDialog() == true)
             {
                 data.FamilyMembers.Add(dialog.data);
@@ -362,17 +364,28 @@ namespace OpenMRSLite
         }
         private void dgFamilyGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (dgFamilyGrid.SelectedItem != null)
+            if (dgFamilyGrid.SelectedItem is FamilyHistoryModel item)
             {
-                var item = dgFamilyGrid.SelectedItem as FamilyHistoryModel;
-                var newItem = (FamilyHistoryModel)item.Clone();
-                var dialog = new FamilyMemeberDialog(newItem);
-                if (dialog.ShowDialog() == true)
-                {
-                    data.FamilyMembers.Remove(item);
-                    data.FamilyMembers.Add(dialog.data);
-                    dgFamilyGrid.View.Refresh();
-                }
+                EditFamilyMember(item);
+            }
+        }
+
+        private void btnEditFamilyMember_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (sender is Button button && button.DataContext is FamilyHistoryModel item)
+                EditFamilyMember(item);
+        }
+
+        private void EditFamilyMember(FamilyHistoryModel item)
+        {
+            var newItem = (FamilyHistoryModel)item.Clone();
+            var dialog = new FamilyMemeberDialog(newItem) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                data.FamilyMembers.Remove(item);
+                data.FamilyMembers.Add(dialog.data);
+                dgFamilyGrid.View.Refresh();
             }
         }
         private void dgFamilyGrid_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelFamilyMembers.Add(e.Items.First() as FamilyHistoryModel);
