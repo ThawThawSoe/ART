@@ -20,7 +20,7 @@ namespace OpenMRSLite.Helpers.Reports
 
         public bool save()
         {
-            string templatePath = "./LegacyExcel.xlsm";
+            string templatePath = "./LegacyDataExcel.xlsm";
             FileInfo fi = new FileInfo(templatePath);
             if (!File.Exists(templatePath))
                 return false;

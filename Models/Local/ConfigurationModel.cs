@@ -6,17 +6,12 @@ using System.Xml;
 
 namespace OpenMRSLite.Models.Local
 {
-    [Table("configuration")]
+    [Table("Configurations")]
     public class ConfigurationModel
     {
         [PrimaryKey]
-        [Column("config_name")]
         public string ConfigName { get; set; }
-
-        [Column("config_value")]
         public string ConfigValue { get; set; }
-
-        [Column("config_site_name")]
         public string ConfigSiteName { get; set; }
 
         #region Config Values
@@ -37,8 +32,12 @@ namespace OpenMRSLite.Models.Local
 
         public static void loadAppSystemPropertyFile()
         {
+            var path = GlobalConst.GetAppSystemPropertyPath();
+            if (path == null)
+                return;
+
             XmlDocument doc = new XmlDocument();
-            doc.Load("AppSystem_Properties.xml");
+            doc.Load(path);
 
             if (doc.DocumentElement.Name == "properties")
             {

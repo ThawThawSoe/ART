@@ -37,7 +37,8 @@ namespace OpenMRSLite.Helpers.NAP
             {
                 var ptList = getPtList();
                 var tableData = getReportTableData(ptList);
-                save(tableData);
+                //Close TTS
+                //save(tableData);
                 MessageBox.Show("NHCP Report is successfully exported.", "NHCP Reports");
             }
             catch (Exception ex)

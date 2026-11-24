@@ -9,6 +9,7 @@ namespace OpenMRSLite.Models.V2
     {
         [PrimaryKey]
         public int PatientID { get; set; }
+        public bool is_shorterm_patient { get; set; }
 
         #region Other IDs
         public string NapID { get; set; }

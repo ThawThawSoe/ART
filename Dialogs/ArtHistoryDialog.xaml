@@ -1,50 +1,96 @@
-﻿<Window x:Class="OpenMRSLite.Dialogs.ArtHistoryDialog"
+<Window x:Class="OpenMRSLite.Dialogs.ArtHistoryDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:OpenMRSLite.Dialogs"
-        xmlns:vm="clr-namespace:OpenMRSLite.Models.Local"
-        mc:Ignorable="d"
-        Title="ART History Dialog"  Height="500" Width="800" WindowStartupLocation="CenterScreen">
-    <Window.DataContext>
-        <vm:ArtHistoryModel />
-    </Window.DataContext>
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="40" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="40" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        
-        <!-- Labels -->
-        <Label Content="Start" Grid.Column="1" Grid.Row="3" />
-        <Label Content="Stop" Grid.Column="1" Grid.Row="4" />
-        <Label Content="Place" Grid.Column="1" Grid.Row="5" />
+        Title="Previous ART History" Width="640" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="White" Foreground="#101D35" FontFamily="Segoe UI" FontSize="14">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#006C66"/>
+        <SolidColorBrush x:Key="FieldBorderBrush" Color="#929DAA"/>
+        <Style TargetType="Label">
+            <Setter Property="Padding" Value="0,0,0,5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#101D35"/>
+        </Style>
+        <Style x:Key="HistoryDatePicker" TargetType="DatePicker" BasedOn="{StaticResource RequiredStyle}">
+            <Setter Property="MinHeight" Value="29"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="29"/>
+            <Setter Property="Padding" Value="7,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FieldBorderBrush}"/>
+        </Style>
+        <Style x:Key="DialogButton" TargetType="Button">
+            <Setter Property="MinWidth" Value="90"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="14,4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+    </Window.Resources>
 
-        <Button x:Name="btnArtHistoryRegimen" Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2" Content="Select Regimen" Margin="10" Click="btnArtHistoryRegimen_Click" />
-        <DatePicker x:Name="dpArtHistoryStart" Grid.Column="2" Grid.Row="3" VerticalAlignment="Center" SelectedDate="{Binding ArtStartDt}" Style="{StaticResource RequiredStyle}"/>
-        <DatePicker x:Name="dpArtHistoryStop" Grid.Column="2" Grid.Row="4" VerticalAlignment="Center" SelectedDate="{Binding ArtEndDt}" Style="{StaticResource RequiredStyle}"/>
-        <ComboBox x:Name="comboArtPlace" Grid.Column="2" Grid.Row="5" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding ArtPlace}">
-            <ComboBoxItem Tag="1" Content="Public"/>
-            <ComboBoxItem Tag="2" Content="Private"/>
-            <ComboBoxItem Tag="3" Content="INGO"/>
-            <ComboBoxItem Tag="4" Content="Other"/>
-        </ComboBox>
-        
-        <Button x:Name="btnOK" Grid.Column="1" Grid.Row="7" Content="OK" Click="btnOK_Click" />
-        <Button x:Name="btnCancel" Grid.Column="2" Grid.Row="7" Content="Cancel" Click="btnCancel_Click" />
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="18,12,18,20">
+            <TextBlock Text="Previous ART History" FontSize="25" FontWeight="Bold" Margin="0,0,0,12"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Border Width="4" Height="17" Margin="0,0,9,0" Background="{StaticResource AccentBrush}"/>
+                <TextBlock Text="Treatment Details" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="22"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,8">
+                    <Label Content="Regimen" Target="{Binding ElementName=btnArtHistoryRegimen}"/>
+                    <Button x:Name="btnArtHistoryRegimen" Content="Select Regimen"
+                            Style="{StaticResource DialogButton}" Foreground="{StaticResource AccentBrush}"
+                            Background="Transparent" Click="btnArtHistoryRegimen_Click"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1">
+                    <Label Content="Start date" Target="{Binding ElementName=dpArtHistoryStart}"/>
+                    <DatePicker x:Name="dpArtHistoryStart" SelectedDate="{Binding ArtStartDt}"
+                                Style="{StaticResource HistoryDatePicker}" Margin="0,0,0,8"/>
+                    <Label Content="Place" Target="{Binding ElementName=comboArtPlace}"/>
+                    <ComboBox x:Name="comboArtPlace" SelectedValuePath="Tag" SelectedValue="{Binding ArtPlace}">
+                        <ComboBoxItem Tag="1" Content="Public"/>
+                        <ComboBoxItem Tag="2" Content="Private"/>
+                        <ComboBoxItem Tag="3" Content="INGO"/>
+                        <ComboBoxItem Tag="4" Content="Other"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2">
+                    <Label Content="Stop date" Target="{Binding ElementName=dpArtHistoryStop}"/>
+                    <DatePicker x:Name="dpArtHistoryStop" SelectedDate="{Binding ArtEndDt}"
+                                Style="{StaticResource HistoryDatePicker}"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#F3F5F6" BorderBrush="#D8DFE4"
+                BorderThickness="0,1,0,0" Padding="18,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnCancel" Content="Cancel" IsCancel="True" Click="btnCancel_Click"
+                        Style="{StaticResource DialogButton}" Background="Transparent"
+                        Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0"/>
+                <Button x:Name="btnOK" Content="Save" IsDefault="True" Click="btnOK_Click"
+                        Style="{StaticResource DialogButton}"
+                        Background="{StaticResource AccentBrush}" Foreground="White"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

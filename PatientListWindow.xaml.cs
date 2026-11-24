@@ -57,7 +57,7 @@ namespace OpenMRSLite
         {
             var query = LocalDb.Instance.db.Table<PatientModel>();
             if (chkShortTermPatients.IsChecked == true)
-                query = query.Where(patient => patient.IsShortTerm == true);
+                query = query.Where(patient => patient.is_shorterm_patient == true);
 
             var searchKey = txtSearch.Text.Trim().ToLower();
             if (searchKey.Length > 0)

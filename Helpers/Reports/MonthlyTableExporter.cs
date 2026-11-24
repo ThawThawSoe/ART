@@ -26,7 +26,7 @@ namespace OpenMRSLite.Helpers.Reports
 
         public bool save()
         {
-            string templatePath = "./MonthlyExcel.xlsx";
+            string templatePath = "./MonthlyDataExcel.xlsx";
             FileInfo fi = new FileInfo(templatePath);
             if (!File.Exists(templatePath))
                 return false;

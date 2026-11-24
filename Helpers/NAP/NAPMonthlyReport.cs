@@ -37,10 +37,8 @@ namespace OpenMRSLite.Helpers.NAP
         {
             try
             {
-                var ptList = getPtList();
-                var tableData = getReportTableData(ptList);
-                save(tableData);
-                MessageBox.Show("NAP Monthly Report is successfully exported.", "OpenMRS Reports");
+                save(GetReportTable());
+                MessageBox.Show("NAP Monthly Report is successfully exported.", "Export Report");
             }
             catch (Exception ex)
             {
@@ -48,9 +46,14 @@ namespace OpenMRSLite.Helpers.NAP
             }
         }
 
+        internal NAPMonthlyReportTableModel GetReportTable()
+        {
+            return getReportTableData(getPtList());
+        }
+
         private bool save(NAPMonthlyReportTableModel table)
         {
-            string templatePath = "./ART_Monthly.xlsx";
+            string templatePath = "./ReportForMonthly.xlsx";
             FileInfo fi = new FileInfo(templatePath);
             if (!File.Exists(templatePath))
                 return false;

@@ -39,7 +39,7 @@ namespace OpenMRSLite
         public WhiteCardWindow(bool isShortTerm)
         {
             InitializeComponent();
-            data.CurrentPatient.IsShortTerm = isShortTerm;
+            data.CurrentPatient.is_shorterm_patient = isShortTerm;
             SetupForm();
         }
         public WhiteCardWindow(PatientModel patient) 
@@ -52,7 +52,7 @@ namespace OpenMRSLite
         {
             btnSavePatient.Focus();
             if (data.SavePatient())            
-                MessageBox.Show("Patient is saved!", "ARTCare");   
+                MessageBox.Show("Patient record saved successfully.", "Patient Saved");   
             else
                 MessageBox.Show("Duplication in ART Number or INGO ID.", "ARTCare");
         }
@@ -63,6 +63,7 @@ namespace OpenMRSLite
             var dialog = new SaveFileDialog();
             dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             dialog.FileName = string.Format(@"{0}_{1}",data.CurrentPatient.Name, DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            Console.WriteLine("File Name "+ dialog.FileName); 
             dialog.DefaultExt = ".pdf";
             dialog.Filter = "PDF Document|*.pdf";
             if (dialog.ShowDialog() == true)
@@ -70,7 +71,7 @@ namespace OpenMRSLite
                 PDFWriter.FILE_NAME = dialog.FileName;
                 if (PDFWriter.Write_WhiteCardPDF(data))
                 {
-                    MessageBox.Show("HIV Treatment Card is successfully saved!", "PDF Download");
+                    MessageBox.Show("Treatment Card is successfully saved!", "PDF Download");
                 }
                 else
                 {
@@ -83,7 +84,7 @@ namespace OpenMRSLite
         #region InitData
         private void SetupForm()
         {
-            if (data.CurrentPatient.IsShortTerm)
+            if (data.CurrentPatient.is_shorterm_patient)
                 Title = "Short Term Patient Registration";
 
             comboINGOName.ItemsSource = GlobalVars.IngoDict;
@@ -394,7 +395,7 @@ namespace OpenMRSLite
         #region ART History
         private void btnAddARTHistoryTab_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ArtHistoryDialog();
+            var dialog = new ArtHistoryDialog { Owner = this };
             if (dialog.ShowDialog() == true)
             {
                 data.ArtHistories.Add(dialog.data);
@@ -425,7 +426,7 @@ namespace OpenMRSLite
             {
                 var item = dgArtHistory.SelectedItem as ArtHistoryModel;
                 var newItem = (ArtHistoryModel)item.Clone();
-                var dialog = new ArtHistoryDialog(newItem);
+                var dialog = new ArtHistoryDialog(newItem) { Owner = this };
                 if (dialog.ShowDialog() == true)
                 {
                     data.ArtHistories.Remove(item);

@@ -100,7 +100,8 @@ namespace OpenMRSLite.Helpers
 
         public static bool Write_WhiteCardPDF(WhiteCardViewModel data)
         {
-            string inputPath = @".\hiv_white_card.pdf";
+            //string inputPath = @".\hiv_white_card.pdf";
+            string inputPath = @".\artwhitecard.pdf";
             if (!File.Exists(inputPath))
                 return false;
             if (string.IsNullOrEmpty(FILE_NAME))

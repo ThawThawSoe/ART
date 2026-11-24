@@ -47,7 +47,7 @@ namespace OpenMRSLite.Helpers.NAP
             }
         }
 
-        private HivTbReportTableModel getPatients()
+        internal HivTbReportTableModel getPatients()
         {
             var startYear = new DateTime(startDt.Year, 1, 1);
             var db = LocalDb.Instance.db;
@@ -278,7 +278,7 @@ namespace OpenMRSLite.Helpers.NAP
 
         private void saveTable(HivTbReportTableModel table)
         {
-            string templatePath = "./HIV_TB.xlsx";
+            string templatePath = "./ReportForHIVTB.xlsx";
             FileInfo fi = new FileInfo(templatePath);
             if (!File.Exists(templatePath))
                 return;

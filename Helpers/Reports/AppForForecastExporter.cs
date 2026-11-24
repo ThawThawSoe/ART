@@ -71,7 +71,7 @@ namespace OpenMRSLite.Helpers.Reports
         }
         public bool Save(Dictionary<DateTime, List<PatientModel>> dataList)
         {
-            string templatePath = "./AppointmentForecasting.xlsx";
+            string templatePath = "./ReportForcecastAppointment.xlsx";
             FileInfo fi = new FileInfo(templatePath);
             if (!File.Exists(templatePath))
                 return false;

@@ -262,7 +262,7 @@ namespace OpenMRSLite.Helpers.Import
                 var labs = ByPatient(ReadAll<LabHistoryModel>(source, "LabHistories"), l => l.PatientId);
                 var hepc = ByPatient(ReadAll<HepCModel>(source, "HepCHistories"), h => h.PatientId);
                 var settings = ReadAll<ConfigurationModel>(source, "Configurations");
-                var sites = ReadAll<LocationModel>(source, "Sites");
+                var sites = ReadAll<LocationModel>(source, "location");
                 //var items = ReadAll<ItemsModel>(source, "Items");
 
                 // ART numbers already here, and the Uuids already here - so a

@@ -67,7 +67,7 @@ namespace OpenMRSLite.Helpers
             ArtSingleDoseDic = new Dictionary<string, string>();
             MultiDoseList = new List<string>();
             XmlDocument doc = new XmlDocument();
-            doc.Load("AdultRegimenProperties.xml");
+            doc.Load("RegimenAdultProperties.xml");
             
             if(doc.DocumentElement.Name == "regimens")
             {
@@ -151,7 +151,7 @@ namespace OpenMRSLite.Helpers
             ArtChildSingleDoseDic = new Dictionary<string, string>();
             ChildMultiDoseList = new List<string>();
             XmlDocument doc = new XmlDocument();
-            doc.Load("ChildRegimenProperties.xml");
+            doc.Load("RegimenChildProperties.xml");
 
             if (doc.DocumentElement.Name == "regimens")
             {

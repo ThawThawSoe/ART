@@ -41,7 +41,7 @@ namespace OpenMRSLite.Helpers.NAP
                 var table = getPatients();
                 var tableData = getReportTableData(table);
                 saveTable(tableData);
-                MessageBox.Show("EWI Report is successfully exported.", "OpenMRS Reports");
+                MessageBox.Show("EWI Report is successfully exported.", "Reports");
             }
             catch (Exception ex)
             {

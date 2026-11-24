@@ -32,7 +32,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
         {
             Task.Run(() =>
             {
-                logger.Info("Starting export to OpenMRS...");
+                logger.Info("Starting export to ReachCare...");
                 var ld = LocalDb.Instance.db;
                 try
                 {
@@ -1367,6 +1367,9 @@ namespace OpenMRSLite.Helpers.OpenMRS
                 }
             });
         }
+
+        #region Import Exporting_Visits_Issues_Log
+        /*
         public void ImportVisitsOnlyOld(string fileName)
         {
             string templatePath = "./Exporting_Visits_Issues_Log.xlsx";
@@ -1540,6 +1543,8 @@ namespace OpenMRSLite.Helpers.OpenMRS
             }
         }
 
+
+        
         public void ImportVisitsOnly(string fileName)
         {
             Task.Run(() =>
@@ -2268,6 +2273,8 @@ namespace OpenMRSLite.Helpers.OpenMRS
                 }
             });
         }
+        */
+        #endregion
         private void FillRecordVitalForm(OpenMRSContext od, int personId, int visitId, int location_id, Models.Local.VisitModel org_Visit, DateTime entryDt)
         {
             var consultEnt = new EncounterModel(personId, OpenMRSCodes.ET_Consultation, entryDt, location_id, visitId, OpenMRSCodes.FORM_Record_Vitals);

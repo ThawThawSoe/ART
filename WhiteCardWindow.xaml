@@ -1,4 +1,4 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -244,14 +244,13 @@
                 </Grid.ColumnDefinitions>
                 <WrapPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Label Content="Registration No." Target="{Binding ElementName=txtNAPRTRegNo}"/>
-                        <Label  Content="{Binding CurrentPatient.ArtId}"/>
+                        <Label Content="Registration No." Target="{Binding ElementName=txtNAPRTRegNo}" FontSize="20" FontWeight="ExtraBold"/>
+                        <Label  Content="{Binding CurrentPatient.ArtId}" FontSize="20" FontWeight="ExtraBold"/>
                     </StackPanel>
                     <StackPanel Visibility="Collapsed">
                         <TextBox x:Name="txtBlackBookNo" Text="{Binding CurrentPatient.BlackBookId}"/>
                         <TextBox x:Name="txtINGOARTRegNo" TextChanged="txtINGOARTRegNo_TextChanged" Text="{Binding CurrentPatient.IngoId}"/>
                         <ComboBox x:Name="comboINGOName" IsEnabled="False" SelectedValue="{Binding CurrentPatient.IngoName}"/>
-                        <TextBox x:Name="txtTreatRegNo" TextChanged="txtHepCRegNo_TextChanged" Text="{Binding CurrentPatient.HepCTreatRegNo}"/>
                     </StackPanel>
                 </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -267,7 +266,7 @@
             <TabItem Header="Current Visit" Style="{StaticResource VisitTabItemStyle}">
                 <TabControl>
             <!--#region Patient Identification Tab-->
-            <TabItem Header="Identification">
+            <TabItem Header="1. Identification">
                 <TabItem.Resources>
                     <Style x:Key="IdentificationSection" TargetType="Border">
                                 <Setter Property="Background" Value="White"/>
@@ -427,13 +426,13 @@
                                             <Setter Property="Margin" Value="0,0,0,10"/>
                                         </Style>
                                         <Style x:Key="TransferInFieldsStyle" TargetType="StackPanel" BasedOn="{StaticResource {x:Type StackPanel}}">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Setter Property="IsEnabled" Value="False"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="12">
-                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="{x:Static helper:GlobalVars.PRE_ART_TIN}">
+                                                    <Setter Property="IsEnabled" Value="True"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="13">
-                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="{x:Static helper:GlobalVars.ART_TIN}">
+                                                    <Setter Property="IsEnabled" Value="True"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -444,6 +443,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
@@ -474,7 +474,7 @@
                                         <Label Content="Previous Clinic Name"/>
                                         <TextBox x:Name="txtPrevClinic" Text="{Binding CurrentPatient.NameOfPrevClinic, UpdateSourceTrigger=PropertyChanged}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Row="3" Grid.Column="1">
+                                    <StackPanel Grid.Row="3" Grid.Column="0">
                                         <Label x:Name="lblMultiSite" Content="Current Site Name" />
                                         <DockPanel>
                                             <Border DockPanel.Dock="Right">
@@ -497,7 +497,7 @@
             <!--#endregion-->
 
             <!--#region Personal History Tab-->
-            <TabItem Header="Personal History">
+            <TabItem Header="2. Personal History">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="12">
@@ -611,7 +611,7 @@
             <!--#endregion-->
 
             <!--#region Family History Tab-->
-            <TabItem Header="Family History">
+            <TabItem Header="3. Family History">
                 <TabItem.Resources>
                     <Style x:Key="FamilyEditButton" TargetType="Button">
                         <Setter Property="Background" Value="White"/>
@@ -623,6 +623,7 @@
                         <Setter Property="Margin" Value="4"/>
                         <Setter Property="MinHeight" Value="24"/>
                         <Setter Property="Cursor" Value="Hand"/>
+                                <!--
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="Button">
@@ -635,6 +636,7 @@
                                         <ContentPresenter HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"/>
                                     </Border>
+                                  
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter TargetName="editBorder" Property="Background" Value="#E4F4F2"/>
@@ -647,8 +649,10 @@
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
+                                    
                             </Setter.Value>
                         </Setter>
+                        -->
                     </Style>
                 </TabItem.Resources>
 
@@ -672,7 +676,7 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <Border Background="#D3D3D3" BorderBrush="#D4E2E8"
+                            <Border Background="#f3f3f3" BorderBrush="#D4E2E8"
                                     BorderThickness="0,0,0,1" CornerRadius="9,9,0,0"
                                     Padding="14,8">
                                 <DockPanel>
@@ -704,10 +708,15 @@
                                                   AllowDeleting="True" AutoGenerateColumns="False"
                                                   ColumnSizer="Star" AllowSorting="True"
                                                   HeaderRowHeight="36" RowHeight="36">
+                                <Syncfusion:SfDataGrid.CellStyle>
+                                    <Style TargetType="Syncfusion:GridCell">
+                                        <Setter Property="Foreground" Value="#152E3E"/>
+                                    </Style>
+                                </Syncfusion:SfDataGrid.CellStyle>
                                 <Syncfusion:SfDataGrid.Resources>
                                     <Style TargetType="Syncfusion:GridHeaderCellControl">
-                                        <Setter Property="Background" Value="#D3D3D3"/>
-                                        <Setter Property="Foreground" Value="#152E3E"/>
+                                        <!--<Setter Property="Foreground" Value="#152E3E"/>-->
+                                        <Setter Property="Background" Value="#f3f3f3"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
                                         <Setter Property="FontSize" Value="12"/>
                                     </Style>
@@ -747,112 +756,131 @@
             <!--#endregion-->
 
             <!--#region ART History Tab-->
-            <TabItem Header="ART History">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="40" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="40" />
-                    </Grid.ColumnDefinitions>
+            <TabItem Header="4. Previous ART History">
+                <Grid Margin="12">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="8*" />
-                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Tab Buttons -->
-                    <Button x:Name="btnAddARTHistoryTab" Grid.Column="4" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddARTHistoryTab_Click" IsEnabled="{Binding ElementName=cbArtHistory,Path=IsChecked}">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <CheckBox x:Name="cbArtHistory" VerticalAlignment="Center"
+                                  Content="Was ART received before?" IsChecked="{Binding CurrentPatient.ArtBefore}"/>
+                        <Label Content="ART type" Target="{Binding ElementName=comboArtType}"
+                               VerticalAlignment="Center" Margin="20,0,8,0"/>
+                        <ComboBox x:Name="comboArtType" Width="220" VerticalAlignment="Center"
+                                  SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.ArtHistoryType}"
+                                  IsEnabled="{Binding IsChecked, ElementName=cbArtHistory}">
+                            <ComboBoxItem Tag="0" Content="Select ART type"/>
+                            <ComboBoxItem Tag="1" Content="PMTCT"/>
+                            <ComboBoxItem Tag="2" Content="Earlier ART"/>
+                            <ComboBoxItem Tag="3" Content="PEP"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Background="White" BorderBrush="#D4E2E8"
+                            BorderThickness="1" CornerRadius="10">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Label Grid.Column="0" Content="Add" />
-                            <Image Grid.Column="1" Source="/images/add.png" />
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F3F3F3" BorderBrush="#D4E2E8"
+                                    BorderThickness="0,0,0,1" CornerRadius="9,9,0,0" Padding="14,8">
+                                <DockPanel>
+                                    <Button x:Name="btnAddARTHistoryTab" DockPanel.Dock="Right"
+                                            Background="#0F8B8D" Foreground="White" Padding="14,6" MinHeight="34"
+                                            Click="btnAddARTHistoryTab_Click"
+                                            IsEnabled="{Binding IsChecked, ElementName=cbArtHistory}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="+" FontSize="20" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Add ART history" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Text="ART History Records" Foreground="#152E3E"
+                                               FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <Syncfusion:SfDataGrid x:Name="dgArtHistory" Grid.Row="1" Margin="10"
+                                                   AutoGenerateColumns="False" SelectionMode="Single" SelectionUnit="Row" ColumnSizer="Star" AllowResizingColumns="True"
+                                                   AllowDeleting="True" ItemsSource="{Binding ArtHistories}" RecordDeleted="dgArtHistory_RecordDeleted" MouseDoubleClick="dgArtHistory_MouseDoubleClick" AllowSorting="True">
+                                <Syncfusion:SfDataGrid.CellStyle>
+                                    <Style TargetType="Syncfusion:GridCell">
+                                        <Setter Property="Foreground" Value="#152E3E"/>
+                                    </Style>
+                                </Syncfusion:SfDataGrid.CellStyle>
+                                <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                                    <Syncfusion:SortColumnDescription ColumnName="ArtStartDt" SortDirection="Ascending" />
+                                </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                                <Syncfusion:SfDataGrid.Columns>
+                                    <Syncfusion:GridTextColumn MappingName="ArtPlace" HeaderText="ART Place" ValueBinding="{Binding ArtPlace, Converter={helper:ArtPlaceConverters}}"/>
+                                    <Syncfusion:GridTextColumn MappingName="ArtDrug" HeaderText="ART Drug" />
+                                    <Syncfusion:GridTextColumn MappingName="ArtDosage" HeaderText="ART Dosage" />
+                                    <Syncfusion:GridTextColumn MappingName="ArtLine" HeaderText="ART Line" ValueBinding="{Binding ArtLine, Converter={helper:ArtLineConverters}}"/>
+                                    <Syncfusion:GridDateTimeColumn MappingName="ArtStartDt" HeaderText="Start Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                                    <Syncfusion:GridDateTimeColumn MappingName="ArtEndDt" HeaderText="End Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+                                </Syncfusion:SfDataGrid.Columns>
+                            </Syncfusion:SfDataGrid>
                         </Grid>
-                    </Button>
-
-                    <!-- Labels -->
-                    <Label Content="If yes, please choose" Grid.Column="2" />
-
-                    <!-- Inputs -->
-                    <CheckBox x:Name="cbArtHistory" Grid.Column="1" Grid.Row="0" VerticalAlignment="Center" Content="Was ART received before?" IsChecked="{Binding CurrentPatient.ArtBefore}" />
-                    <ComboBox x:Name="comboArtType" Grid.Column="3" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.ArtHistoryType}" IsEnabled="{Binding ElementName=cbArtHistory,Path=IsChecked}">
-                        <ComboBoxItem Tag="0" Content=""/>
-                        <ComboBoxItem Tag="1" Content="PMTCT"/>
-                        <ComboBoxItem Tag="2" Content="Earlier ART"/>
-                        <ComboBoxItem Tag="3" Content="PEP"/>
-                    </ComboBox>
-
-                    <Syncfusion:SfDataGrid x:Name="dgArtHistory" Grid.Column="1" Grid.ColumnSpan="4" Grid.Row="1" Grid.RowSpan="6"
-                                           AutoGenerateColumns="False" SelectionMode="Single" SelectionUnit="Row" ColumnSizer="Auto" AllowResizingColumns="True"
-                                           AllowDeleting="True" ItemsSource="{Binding ArtHistories}" RecordDeleted="dgArtHistory_RecordDeleted" MouseDoubleClick="dgArtHistory_MouseDoubleClick" AllowSorting="True">
-                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
-                            <Syncfusion:SortColumnDescription ColumnName="ArtStartDt" SortDirection="Ascending" />
-                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
-                        <Syncfusion:SfDataGrid.Columns>
-                            <Syncfusion:GridTextColumn MappingName="ARTPlace" HeaderText="ART Place" ValueBinding="{Binding ArtPlace, Converter={helper:ArtPlaceConverters}}"/>
-                            <Syncfusion:GridTextColumn MappingName="ArtDrug" HeaderText="ART Drug" />
-                            <Syncfusion:GridTextColumn MappingName="ArtDosage" HeaderText="ART Dosage" />
-                            <Syncfusion:GridTextColumn MappingName="ArtLine" HeaderText="ART Line" ValueBinding="{Binding ArtLine, Converter={helper:ArtLineConverters}}"/>
-                            <Syncfusion:GridDateTimeColumn MappingName="ArtStartDt" HeaderText="Start Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
-                            <Syncfusion:GridDateTimeColumn MappingName="ArtEndDt" HeaderText="End Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
-                        </Syncfusion:SfDataGrid.Columns>
-                    </Syncfusion:SfDataGrid>
+                    </Border>
                 </Grid>
             </TabItem>
             <!--#endregion-->
 
             <!--#region Lab History -->
-            <TabItem Header="Lab History">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="40" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="80" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="40" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="7*" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <Button x:Name="btnAddLabHistory" Grid.Column="5" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddLabHistory_Click">
+            <TabItem Header="Previous Lab History">
+                <Grid Margin="12">
+                    <Border Background="White" BorderBrush="#D4E2E8"
+                            BorderThickness="1" CornerRadius="10">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Label Grid.Column="0" Content="Add" />
-                            <Image Grid.Column="1" Source="/images/add.png" />
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F3F3F3" BorderBrush="#D4E2E8"
+                                    BorderThickness="0,0,0,1" CornerRadius="9,9,0,0" Padding="14,8">
+                                <DockPanel>
+                                    <Button x:Name="btnAddLabHistory" DockPanel.Dock="Right"
+                                            Background="#0F8B8D" Foreground="White" Padding="14,6" MinHeight="34"
+                                            Click="btnAddLabHistory_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="+" FontSize="20" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Add lab history" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Text="Lab History Records" Foreground="#152E3E"
+                                               FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+
+                            <Syncfusion:SfDataGrid x:Name="dgLabHistory" Grid.Row="1" Margin="10" ItemsSource="{Binding LabHistories}"
+                                                   MouseDoubleClick="dgLabHistory_MouseDoubleClick" RecordDeleted="dgLabHistory_RecordDeleted" AllowResizingColumns="True"
+                                                   SelectionMode="Single" SelectionUnit="Row" AllowDeleting="True" AutoGenerateColumns="False" ColumnSizer="Star" AllowSorting="True">
+                                <Syncfusion:SfDataGrid.CellStyle>
+                                    <Style TargetType="Syncfusion:GridCell">
+                                        <Setter Property="Foreground" Value="#152E3E"/>
+                                    </Style>
+                                </Syncfusion:SfDataGrid.CellStyle>
+                                <Syncfusion:SfDataGrid.SortColumnDescriptions>
+                                    <Syncfusion:SortColumnDescription ColumnName="ResultDt" SortDirection="Descending" />
+                                </Syncfusion:SfDataGrid.SortColumnDescriptions>
+                                <Syncfusion:SfDataGrid.Columns>
+                                    <Syncfusion:GridTextColumn MappingName="TestCategory" HeaderText="Test Category" />
+                                    <Syncfusion:GridTextColumn MappingName="TestName" HeaderText="Test Name" />
+                                    <Syncfusion:GridTextColumn MappingName="Result" HeaderText="Result" />
+                                    <Syncfusion:GridTextColumn MappingName="Unit" HeaderText="Unit" />
+                                    <Syncfusion:GridDateTimeColumn MappingName="ResultDt" HeaderText="Result Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
+
+                                    <Syncfusion:GridTextColumn MappingName="TestingPlace" HeaderText="Testing Place" />
+                                    <Syncfusion:GridTextColumn MappingName="Remark" HeaderText="Remark" />
+
+                                </Syncfusion:SfDataGrid.Columns>
+                            </Syncfusion:SfDataGrid>
                         </Grid>
-                    </Button>
-
-                    <Syncfusion:SfDataGrid x:Name="dgLabHistory" Grid.Column="1" Grid.ColumnSpan="5" Grid.Row="1" ItemsSource="{Binding LabHistories}" 
-                                           MouseDoubleClick="dgLabHistory_MouseDoubleClick" RecordDeleted="dgLabHistory_RecordDeleted" AllowResizingColumns="True"
-                                           SelectionMode="Single" SelectionUnit="Row" AllowDeleting="True" AutoGenerateColumns="False" ColumnSizer="Auto" AllowSorting="True">
-                        <Syncfusion:SfDataGrid.SortColumnDescriptions>
-                            <Syncfusion:SortColumnDescription ColumnName="ResultDt" SortDirection="Descending" />
-                        </Syncfusion:SfDataGrid.SortColumnDescriptions>
-                        <Syncfusion:SfDataGrid.Columns>
-                            <Syncfusion:GridTextColumn MappingName="TestCategory" HeaderText="Test Category" />
-                            <Syncfusion:GridTextColumn MappingName="TestName" HeaderText="Test Name" />
-                            <Syncfusion:GridTextColumn MappingName="Result" HeaderText="Result" />
-                            <Syncfusion:GridTextColumn MappingName="Unit" HeaderText="Unit" />
-                            <Syncfusion:GridDateTimeColumn MappingName="ResultDt" HeaderText="Result Date" CustomPattern="dd-MMM-yyyy" Pattern="CustomPattern" />
-
-                            <Syncfusion:GridTextColumn MappingName="TestingPlace" HeaderText="Testing Place" />
-                            <Syncfusion:GridTextColumn MappingName="Remark" HeaderText="Remark" />
-
-                        </Syncfusion:SfDataGrid.Columns>
-                    </Syncfusion:SfDataGrid>
+                    </Border>
                 </Grid>
             </TabItem>
             <!--#endregion-->
@@ -864,30 +892,34 @@
                         <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
                             <Grid >
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="20" />
-                                    <ColumnDefinition Width="1.5*" />
-                                    <ColumnDefinition Width="1.2*" />
-                                    <ColumnDefinition Width="1.2*" />
-                                    <ColumnDefinition Width="10*" />
-                                </Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
-                                <Label Content="HepC Enroll Date" FontSize="14" Grid.Column="1" Grid.Row="0" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
-                                <DatePicker x:Name="dpHepCVisitDate" Style="{StaticResource RequiredStyle}" 
-                                            Grid.Column="2" Grid.ColumnSpan="2" Grid.Row="0" FontSize="13" SelectedDate="{Binding HepCPatient.HepCVisitDate}"/>
+                                        <Label Content="HepC Registraion No." FontSize="14" Grid.Column="0" Grid.Row="0" Foreground="DarkBlue" HorizontalContentAlignment="left"/>
+                                        <TextBox x:Name="txtTreatRegNo" Grid.Column="1" Grid.Row="0"  TextChanged="txtHepCRegNo_TextChanged" Text="{Binding CurrentPatient.HepCTreatRegNo}"/>
 
-                                <Label Content="HepC Types" FontSize="14" Grid.Column="1" Grid.ColumnSpan="1" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
-                                <RadioButton x:Name="CoHepC" FontSize="14" Grid.Column="2" Grid.Row="1" Content="Co" IsChecked="{Binding HepCPatient.CoHepC}"/>
-                                <RadioButton x:Name="MonoHepC" FontSize="14" Grid.Column="3" Grid.Row="1" Content="Mono" IsChecked="{Binding HepCPatient.MonoHepC}"/>
-                            </Grid>
+                                   <Label Content="HepC Enroll Date" FontSize="14" Grid.Column="2" Grid.Row="0" Foreground="DarkBlue" HorizontalContentAlignment="Center"/>
+                                <DatePicker x:Name="dpHepCVisitDate" Style="{StaticResource RequiredStyle}" 
+                                            Grid.Column="4"  Grid.Row="0" FontSize="13" SelectedDate="{Binding HepCPatient.HepCVisitDate}"/>
+
+                                        <Label Content="HepC Types" FontSize="14" Grid.Column="0" Grid.Row="1" Foreground="DarkBlue" HorizontalContentAlignment="left"/>
+                                        <RadioButton x:Name="CoHepC" FontSize="14" Grid.Column="1"   Grid.Row="1" Content="Co" IsChecked="{Binding HepCPatient.CoHepC}"/>
+                                <RadioButton x:Name="MonoHepC" FontSize="14" Grid.Column="2" Grid.Row="1" Content="Mono" IsChecked="{Binding HepCPatient.MonoHepC}"/>
+                                        
+                                       
+                                    </Grid>
                         </Border>
 
                         <!-- Risk Factor -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid >
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                             <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="2*" />
                                     <ColumnDefinition Width="2*" />
@@ -938,9 +970,9 @@
                             </Grid>
                         </Border>
                         <!-- Comorbidities (if any)  -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid >
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                                    <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="2*" />
                                     <ColumnDefinition Width="2*" />
@@ -972,9 +1004,9 @@
                             </Grid>
                         </Border>
                         <!-- Testing and Diagnosis  -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid >
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                             <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*" />
                                     <ColumnDefinition Width="2*" />
                                     <ColumnDefinition Width="2*" />
@@ -1040,9 +1072,9 @@
                             </Grid>
                         </Border>
                         <!-- Treatment Assessment -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                             <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="5*" />
                                     <ColumnDefinition Width="5*" />
                                     <ColumnDefinition Width="5*" />
@@ -1096,9 +1128,9 @@
                             </Grid>
                         </Border>
                         <!-- Previous Treatment History -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                             <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -1164,9 +1196,9 @@
                             </Grid>
                         </Border>
                         <!-- Treatment Initiation -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                              <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -1224,9 +1256,9 @@
                             </Grid>
                         </Border>
                         <!-- HCV Treatment Outcome -->
-                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
+                        <Border BorderBrush="Gray" BorderThickness="0" Margin="5">
+                                    <Grid Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -1309,7 +1341,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Label Grid.Column="0" Content="Add (F12)" />
+                            <Label Grid.Column="0" Content="Add" />
                             <Image Grid.Column="1" Source="/images/add.png" />
                         </Grid>
                     </Button>
@@ -1380,6 +1412,11 @@
                         <RowDefinition Height="8*" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3"
+                               Text="9. End of Follow-up for Antiretroviral Therapy"
+                               Style="{StaticResource IdentificationSectionTitle}"
+                               VerticalAlignment="Center" />
 
                     <Button x:Name="btnAddOutcome" Grid.Column="4" Grid.Row="0" Width="290" Height="42" HorizontalAlignment="Right" Click="btnAddOutcome_Click" Grid.ColumnSpan="2">
                         <Grid>

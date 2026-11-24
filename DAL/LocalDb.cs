@@ -279,6 +279,58 @@ namespace OpenMRSLite.DAL
                     ConfigurationModel.generateGuidForSeparatedDb();
                 }
                 GlobalConst.MultipleSite = ConfigurationModel.getMultipleSite();
+
+                var siteList = db.Table<LocationModel>().ToList();
+                //LogManager.GetCurrentClassLogger().Debug(
+                //    "Location initialization found {0} row(s) in {1}.",
+                //    siteList.Count, System.IO.Path.GetFullPath(db.DatabasePath));
+                if (siteList.Count == 0)
+                {
+                    db.Insert(new LocationModel
+                    {
+                        Name = ConfigurationModel.getCurrentSiteName(),
+                        SiteCode = ConfigurationModel.getCurrentSiteCode(),
+                        State = GlobalConst.SiteState,
+                        Township = GlobalConst.SiteTownship,
+                        date_created = DateTime.Now
+                    });
+                }
+            });
+
+
+            db.RunInTransaction(() =>
+            {
+                ConfigurationModel config = ConfigurationModel.getCurrentSiteGuid();
+                if (config != null)
+                {
+                    GlobalConst.DbId = config.ConfigValue;
+                }
+                else
+                {
+                    ConfigurationModel.generateGuidForSeparatedDb();
+                }
+                GlobalConst.MultipleSite = ConfigurationModel.getMultipleSite();
+
+               
+            });
+
+
+            db.RunInTransaction(() =>
+            {               
+
+                var siteList = db.Table<LocationModel>().ToList();
+
+                if (siteList.Count == 0)
+                {
+                    db.Insert(new LocationModel
+                    {
+                        Name = ConfigurationModel.getCurrentSiteName(),
+                        SiteCode = ConfigurationModel.getCurrentSiteCode(),
+                        State = GlobalConst.SiteState,
+                        Township = GlobalConst.SiteTownship,
+                        date_created = DateTime.Now
+                    });
+                }
             });
 
             if (GlobalVars.AutoLfuFlag)

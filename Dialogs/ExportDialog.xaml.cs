@@ -117,7 +117,7 @@ namespace OpenMRSLite.Dialogs
         {
             var dialog = new SaveFileDialog();
             dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            dialog.FileName = string.Format("OpenMRSLite_backup_{0}",DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            dialog.FileName = string.Format("ReachCare_backup_{0}",DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             dialog.DefaultExt = ".db3";
             dialog.Filter = "OpenMRS Lite Data Files|*.db3";
 
@@ -264,6 +264,32 @@ namespace OpenMRSLite.Dialogs
             }
         }
 
+        private async void btnPreviewAppointmentList_Click(object sender, RoutedEventArgs e)
+        {
+            var start = dpAppointment.SelectedDate;
+            var end = dpAppointmentEnd.SelectedDate ?? start;
+            if (!start.HasValue || end < start)
+            {
+                MessageBox.Show(this, "Select a start date and an end date on or after it.", "Appointment Preview");
+                return;
+            }
+
+            var exporter = new AppointmentExporter(null, start.Value, end.Value,
+                Convert.ToString(comboReportSite.SelectedValue));
+            await ShowReportPreviewAsync(btnPreviewAppointmentList,
+                $"Next Appointment Patient List – {start:dd MMM yyyy} to {end:dd MMM yyyy}", () =>
+                {
+                    var patients = exporter.GetAppointments(out _, out var appointments);
+                    return patients.Select(patient => new
+                    {
+                        patient.Name,
+                        ARTNumber = patient.ArtId,
+                        Site = patient.SiteName,
+                        NextAppointment = appointments[patient.PatientId.Value].NextVisitDt.ToString("dd MMM yyyy")
+                    }).ToList();
+                });
+        }
+
         private void btnAppointmentList_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -329,6 +355,58 @@ namespace OpenMRSLite.Dialogs
             }
         }
         
+        private async void btnPreviewMonthlyReport_Click(object sender, RoutedEventArgs e)
+        {
+            if (!int.TryParse(Convert.ToString(comboNAPReportMonth.SelectedValue), out int month) ||
+                !int.TryParse(Convert.ToString(comboNAPReportYear.SelectedValue), out int year))
+            {
+                MessageBox.Show(this, "Select a month and year first.", "NAP Monthly Report");
+                return;
+            }
+
+            string siteName = Convert.ToString(comboReportSite.SelectedValue);
+            btnPreviewMonthlyReport.IsEnabled = false;
+            try
+            {
+                var report = new NAPMonthlyReport(null, month, year, siteName);
+                var table = await Task.Run(report.GetReportTable);
+                var rows = new[]
+                {
+                    new { Indicator = "Newly enrolled", Male = table.ptEnroll_M.Count, Female = table.ptEnroll_F.Count },
+                    new { Indicator = "Waiting for ART", Male = table.ptWaiting_M.Count, Female = table.ptWaiting_F.Count },
+                    new { Indicator = "On ART at start of month", Male = table.ptOnART_StartOfMonth_M.Count, Female = table.ptOnART_StartOfMonth_F.Count },
+                    new { Indicator = "Started ART", Male = table.ptInitiate_ART_M.Count, Female = table.ptInitiate_ART_F.Count },
+                    new { Indicator = "Transferred in", Male = table.ptTransferIn_M.Count, Female = table.ptTransferIn_F.Count },
+                    new { Indicator = "Re-entered care", Male = table.ptReEntry_M.Count, Female = table.ptReEntry_F.Count }
+                };
+                var preview = new Window
+                {
+                    Owner = this,
+                    Title = $"NAP Monthly Report Summary – {new DateTime(year, month, 1):MMMM yyyy}",
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    Width = 560,
+                    SizeToContent = SizeToContent.Height,
+                    Content = new System.Windows.Controls.DataGrid
+                    {
+                        Margin = new Thickness(16),
+                        ItemsSource = rows.Select(row => new { row.Indicator, row.Male, row.Female, Total = row.Male + row.Female }),
+                        ColumnWidth = new System.Windows.Controls.DataGridLength(1, System.Windows.Controls.DataGridLengthUnitType.Star),
+                        IsReadOnly = true,
+                        CanUserAddRows = false
+                    }
+                };
+                preview.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Monthly Report Preview Error");
+            }
+            finally
+            {
+                btnPreviewMonthlyReport.IsEnabled = true;
+            }
+        }
+
         private void btnMonthlyReport_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -382,8 +460,72 @@ namespace OpenMRSLite.Dialogs
                 Task.Run(() =>
                 {
                     var openmrs = new OpenMRSImporter(this);
-                    openmrs.ImportVisitsOnly(dialog.FileName);
+                    //TTS
+                   //openmrs.ImportVisitsOnly(dialog.FileName);
                 });
+            }
+        }
+
+        private async void btnPreviewHivTbReport_Click(object sender, RoutedEventArgs e)
+        {
+            if (!int.TryParse(Convert.ToString(comboHivTBReportQr.SelectedValue), out int quarter) ||
+                !int.TryParse(Convert.ToString(comboHivTBReportYear.SelectedValue), out int year))
+            {
+                MessageBox.Show(this, "Select a quarter and year first.", "TB-HIV Report");
+                return;
+            }
+
+            var report = new HivTbReport(null, quarter, year, Convert.ToString(comboReportSite.SelectedValue));
+            await ShowReportPreviewAsync(btnPreviewHivTbReport, $"TB-HIV Report Summary – Q{quarter} {year}", () =>
+            {
+                var table = report.getPatients();
+                var rows = new[]
+                {
+                    new { Indicator = "People living with HIV", Male = table.PLHIV_QR_M_14.Count + table.PLHIV_QR_M_15.Count, Female = table.PLHIV_QR_F_14.Count + table.PLHIV_QR_F_15.Count },
+                    new { Indicator = "Screened for TB", Male = table.TBScreen_QR_M_14.Count + table.TBScreen_QR_M_15.Count, Female = table.TBScreen_QR_F_14.Count + table.TBScreen_QR_F_15.Count },
+                    new { Indicator = "Evaluated for TB", Male = table.TBEval_QR_M_14.Count + table.TBEval_QR_M_15.Count, Female = table.TBEval_QR_F_14.Count + table.TBEval_QR_F_15.Count },
+                    new { Indicator = "Evaluated for TPT", Male = table.TptEval_QR_M_14.Count + table.TptEval_QR_M_15.Count, Female = table.TptEval_QR_F_14.Count + table.TptEval_QR_F_15.Count },
+                    new { Indicator = "Eligible for TPT", Male = table.TptElig_QR_M_14.Count + table.TptElig_QR_M_15.Count, Female = table.TptElig_QR_F_14.Count + table.TptElig_QR_F_15.Count }
+                };
+                return rows.Select(row => new { row.Indicator, row.Male, row.Female, Total = row.Male + row.Female }).ToList();
+            });
+        }
+
+        private async Task ShowReportPreviewAsync(System.Windows.Controls.Button button, string title,
+            Func<System.Collections.IEnumerable> getRows)
+        {
+            button.IsEnabled = false;
+            try
+            {
+                var rows = await Task.Run(getRows);
+                if (!IsLoaded)
+                    return;
+
+                new Window
+                {
+                    Owner = this,
+                    Title = title,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    Width = 700,
+                    Height = 400,
+                    Content = new System.Windows.Controls.DataGrid
+                    {
+                        Margin = new Thickness(16),
+                        ItemsSource = rows,
+                        ColumnWidth = new System.Windows.Controls.DataGridLength(1, System.Windows.Controls.DataGridLengthUnitType.Star),
+                        IsReadOnly = true,
+                        CanUserAddRows = false
+                    }
+                }.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                if (IsLoaded)
+                    MessageBox.Show(this, ex.Message, "Report Preview Error");
+            }
+            finally
+            {
+                button.IsEnabled = true;
             }
         }
 
@@ -419,6 +561,16 @@ namespace OpenMRSLite.Dialogs
             }
         }
 
+        
+        private void btnSelectedExport_Click(object sender, RoutedEventArgs e)
+        {
+            var exportWindow = new PatientTransferDialog();
+            exportWindow.Show();
+            this.Close();
+        }
+
+        #region cohortreport
+        /*
         private void btnCohortReport_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -449,6 +601,11 @@ namespace OpenMRSLite.Dialogs
             }
         }
 
+        */
+        #endregion
+
+        #region HepCReport
+        /*
         private void btnHepCReport_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -519,7 +676,12 @@ namespace OpenMRSLite.Dialogs
                 MessageBox.Show(ex.ToString(), "Export Error");
             }
         }
+        */
 
+        #endregion
+
+        #region ewi Report
+        /*
         private void btnEwiReport_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -549,13 +711,13 @@ namespace OpenMRSLite.Dialogs
             }
         }
 
-        private void btnSelectedExport_Click(object sender, RoutedEventArgs e)
-        {
-            var exportWindow = new PatientTransferDialog();
-            exportWindow.Show();
-            this.Close();
-        }
 
+        */
+
+        #endregion
+
+        #region psi report
+        /*
         private void btnPsiExport_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -584,6 +746,8 @@ namespace OpenMRSLite.Dialogs
             }
 
         }
+
+
 
         private void btnVlReport_Click(object sender, RoutedEventArgs e)
         {
@@ -653,6 +817,9 @@ namespace OpenMRSLite.Dialogs
                 MessageBox.Show(ex.ToString(), "Export Error");
             }
         }
+        */
+
+        #endregion
 
     }
 }

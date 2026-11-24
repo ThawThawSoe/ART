@@ -647,10 +647,7 @@
     <EmbeddedResource Include="Helpers\Fonts\pyidaungsu.ttf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
-    <None Include="hiv_white_card.pdf">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="hiv_white_card_template.pdf">
+    <None Include="artwhitecard.pdf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="OIExcel.xlsx">

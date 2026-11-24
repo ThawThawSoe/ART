@@ -151,9 +151,17 @@ namespace OpenMRSLite.Models.Local
         public Decimal? RBS { get; set; }
         public string Gene_Xpert { get; set; }
         public string Sputum { get; set; }
-        
+
         #endregion
 
+
+        #region creator and changed_by
+        public int creator { get; set; }
+        public DateTime date_created { get; set; }
+        public int? changed_by { get; set; }
+        public DateTime? date_changed { get; set; }
+
+        #endregion
         public VisitModel()
         {
             VisitDt = DateTime.Now;

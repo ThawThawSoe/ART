@@ -34,6 +34,9 @@ namespace OpenMRSLite.Models.Local
         [Column("state")]
         public string State { get; set; } = string.Empty;
 
+        [Column("township")]
+        public string Township { get; set; } = string.Empty;
+
         [Column("postal_code")]
         public string PostalCode { get; set; } = string.Empty;
 
