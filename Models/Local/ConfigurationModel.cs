@@ -20,6 +20,9 @@ namespace OpenMRSLite.Models.Local
         static string MultipleSite = "MULTI_SITE";
         public static string DbId = "DB_ID";
 
+
+
+
         public static string PropertySiteName = "SITE_NAME";
         #endregion
 
@@ -54,13 +57,19 @@ namespace OpenMRSLite.Models.Local
         }
         public static string getCurrentSiteName()
         {
-            
-            var dbPath = LocalDb.Instance.db.Table<ConfigurationModel>().FirstOrDefault(x => x.ConfigSiteName == PropertySiteName);
+
+            //var dbPath = LocalDb.Instance.db.Table<ConfigurationModel>().FirstOrDefault(x => x.ConfigSiteName == PropertySiteName);
+            //if (dbPath != null)
+            //{               
+            //    GlobalConst.SiteName = dbPath.ConfigSiteName;
+            //}          
+
+
+            //return GlobalConst.SiteName;
+
+            var dbPath = LocalDb.Instance.db.Table<ConfigurationModel>().FirstOrDefault(x => x.ConfigName == SiteName);
             if (dbPath != null)
-            {               
-                GlobalConst.SiteName = dbPath.ConfigSiteName;
-            }          
-               
+                GlobalConst.SiteName = dbPath.ConfigValue;
 
             return GlobalConst.SiteName;
         }

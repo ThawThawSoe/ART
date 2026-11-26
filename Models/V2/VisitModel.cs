@@ -38,6 +38,7 @@ namespace OpenMRSLite.Models.V2
         public Decimal? TLC { get; set; }
         public Decimal? Cr { get; set; }
         public int? CD4 { get; set; }
+        public int VLResult { get; set; }
         public int? VL { get; set; }
         #endregion
 

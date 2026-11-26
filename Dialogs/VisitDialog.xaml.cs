@@ -101,13 +101,7 @@ namespace OpenMRSLite.Dialogs
                     break;
             }
 
-            if (data.ArtDrugCombined != null && data.ArtDrugCombined.Length > 0)
-            {
-                btnVisitDrug.Content = string.Concat(data.ArtDrugCombined, " ", data.ArtDosageCombined);
-            }
-
-            if (data.OI != null && data.OI.Length > 0)
-                btnOI.Content = data.OI;
+            UpdateTreatmentSummaries();
 
             if (data.TbStopDt.HasValue)
             {
@@ -126,13 +120,25 @@ namespace OpenMRSLite.Dialogs
 
         private void btnVisitDrug_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new AdultRegimenDialog(data);
+            var selectedRegimen = (VisitModel)data.Clone();
+            var dialog = new AdultRegimenDialog(selectedRegimen);
             if (dialog.ShowDialog() == true)
             {
-                if (data.ArtDrugCombined.Length > 0)
-                    btnVisitDrug.Content = string.Concat(data.ArtDrugCombined, " ", data.ArtDosageCombined);
-                else
-                    btnVisitDrug.Content = "Select ART Drug";
+                data.clearArt();
+                data.ArtDrugCount = selectedRegimen.ArtDrugCount;
+                data.ArtDrugCombined = selectedRegimen.ArtDrugCombined;
+                data.ArtDosageCombined = selectedRegimen.ArtDosageCombined;
+                data.ArtDrugName1 = selectedRegimen.ArtDrugName1;
+                data.ArtDrugName2 = selectedRegimen.ArtDrugName2;
+                data.ArtDrugName3 = selectedRegimen.ArtDrugName3;
+                data.ArtDrugName4 = selectedRegimen.ArtDrugName4;
+                data.ArtDrugName5 = selectedRegimen.ArtDrugName5;
+                data.ArtDrugDose1 = selectedRegimen.ArtDrugDose1;
+                data.ArtDrugDose2 = selectedRegimen.ArtDrugDose2;
+                data.ArtDrugDose3 = selectedRegimen.ArtDrugDose3;
+                data.ArtDrugDose4 = selectedRegimen.ArtDrugDose4;
+                data.ArtDrugDose5 = selectedRegimen.ArtDrugDose5;
+                UpdateTreatmentSummaries();
             }
         }
 
@@ -143,12 +149,7 @@ namespace OpenMRSLite.Dialogs
             {
                 data.OI = dialog.selectedOIs;
                 data.OiOther = dialog.OiOther;
-                if(data.OI.Length > 0)
-                    btnOI.Content = dialog.selectedOIs;
-                else if (data.OiOther.Length > 0)
-                    btnOI.Content = dialog.OiOther;
-                else
-                    btnOI.Content = "Opportunistic Infections";
+                UpdateTreatmentSummaries();
             }
         }
 
@@ -158,7 +159,39 @@ namespace OpenMRSLite.Dialogs
             if (dialog.ShowDialog() == true)
             {
                 data.ARTSideEffects = dialog.sideEffects;
+                UpdateTreatmentSummaries();
             }
+        }
+
+        private void UpdateTreatmentSummaries()
+        {
+            var oiSummary = FormatTreatmentSelection(data.OI, GlobalVars.oiDcit);
+            oiSummary = string.Join("; ", new[] { oiSummary, data.OiOther }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
+            txtOiSummary.Text = string.IsNullOrWhiteSpace(oiSummary)
+                ? "No selection recorded"
+                : oiSummary;
+
+            var sideEffectNames = GlobalVars.sideEffectsDict.ToDictionary(
+                effect => effect.Value, effect => effect.Key, StringComparer.InvariantCultureIgnoreCase);
+            var sideEffects = FormatTreatmentSelection(data.ARTSideEffects, sideEffectNames);
+            txtSideEffectsSummary.Text = string.IsNullOrWhiteSpace(sideEffects)
+                ? "No selection recorded"
+                : sideEffects;
+
+            txtArtRegimenSummary.Text = string.IsNullOrWhiteSpace(data.ArtDrugCombined)
+                ? "No selection recorded"
+                : string.Join(" ", new[] { data.ArtDrugCombined, data.ArtDosageCombined }
+                    .Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
+
+        private static string FormatTreatmentSelection(string selection, IDictionary<string, string> names)
+        {
+            return string.Join(", ", (selection ?? string.Empty)
+                .Split(new[] { ',', '|' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(value => value.Trim())
+                .Where(value => value.Length > 0)
+                .Select(value => names.TryGetValue(value, out var name) ? name : value));
         }
 
         private void dpVisitDt_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
@@ -408,6 +441,26 @@ namespace OpenMRSLite.Dialogs
         }
         #endregion
         
+        private void vlResult_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Preserve a saved result while the dialog's bindings initialize.
+            if (vlResult.IsLoaded && vlResult.SelectedValue?.ToString() == "2")
+                ClearVlResult();
+        }
+
+        private void Detected_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Selecting the same item again does not raise SelectionChanged.
+            if (sender is ComboBoxItem item && item.IsSelected)
+                ClearVlResult();
+        }
+
+        private void ClearVlResult()
+        {
+            txtVlResult.Clear();
+            txtVlResult.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        }
+
         #region Text Input Validation
         private void PreviewTextInput_NumberOnly(object sender, TextChangedEventArgs e)
         {

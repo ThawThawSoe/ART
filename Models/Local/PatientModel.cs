@@ -38,9 +38,12 @@ namespace OpenMRSLite.Models.Local
         public string NRCNumber { get; set; }
         public DateTime DOB { get; set; } = DateTime.Now;
         public int Gender { get; set; }
+        public int Disability { get; set; }
+        public int InternallyDisplaced { get; set; }
         public string PatientPhoneNo { get; set; }
         public string Address { get; set; }
         public string Township { get; set; }
+        public string LocalTownshipName { get; set; }
         public string Region { get; set; }
         #endregion
 

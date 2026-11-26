@@ -109,6 +109,7 @@ namespace OpenMRSLite.Models.Local
         public int? CD4 { get; set; }
         public DateTime? CD4SampleCollectDt { get; set; }
         public DateTime? CD4ResultDt { get; set; }
+        public int VLResult { get; set; }
         public int? VL { get; set; }
         public int? VLReason { get; set; }
         private string _vLReasonOther;

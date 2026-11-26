@@ -22,9 +22,12 @@ namespace OpenMRSLite.Models.V2
         public string Name { get; set; }
         public string DOB { get; set; }
         public int Sex { get; set; }
+        public int Disability { get; set; }
+        public int InternallyDisplaced { get; set; }
         public string PatientPhoneNo { get; set; }
         public string Address { get; set; }
         public string Township { get; set; }
+        public string LocalTownshipName { get; set; }
         public string Region { get; set; }
         public string SupporterName { get; set; }
         public string SupporterAddress { get; set; }

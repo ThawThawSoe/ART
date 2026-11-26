@@ -13,10 +13,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -30,6 +32,8 @@ namespace OpenMRSLite
     {
         #region Data Models
         public WhiteCardViewModel data { get; set; } = new WhiteCardViewModel();
+        private readonly Dictionary<DatePicker, string> patientDateInputTexts = new Dictionary<DatePicker, string>();
+        private bool loadingPatientAge;
         #endregion
 
         public WhiteCardWindow() : this(false)
@@ -51,10 +55,117 @@ namespace OpenMRSLite
         private void btnSavePatient_Click(object sender, RoutedEventArgs e)
         {
             btnSavePatient.Focus();
+            if (!ValidateRequiredPatientFields())
+                return;
+
             if (data.SavePatient())            
                 MessageBox.Show("Patient record saved successfully.", "Patient Saved");   
             else
-                MessageBox.Show("Duplication in ART Number or INGO ID.", "ARTCare");
+                MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
+        }
+
+        private bool ValidateRequiredPatientFields()
+        {
+            var validationError = GetPatientValidationError();
+            if (!validationError.HasValue)
+                return true;
+
+            var invalidField = validationError.Value;
+            MessageBox.Show(this, invalidField.Value,
+                "Patient Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            var firstField = invalidField.Key;
+            for (DependencyObject parent = firstField; parent != null;
+                parent = LogicalTreeHelper.GetParent(parent))
+            {
+                if (parent is TabItem tab)
+                    tab.IsSelected = true;
+            }
+
+            UpdateLayout();
+            firstField.BringIntoView();
+            firstField.Focus();
+            if (firstField is TextBox textBox)
+                textBox.SelectAll();
+
+            return false;
+        }
+
+        private KeyValuePair<Control, string>? GetPatientValidationError()
+        {
+            if (string.IsNullOrWhiteSpace(txtNAPRTRegNo.Text))
+                return new KeyValuePair<Control, string>(txtNAPRTRegNo, "Registration Number is required.");
+            if (string.IsNullOrWhiteSpace(txtPatientName.Text))
+                return new KeyValuePair<Control, string>(txtPatientName, "Patient Name is required.");
+            if (string.IsNullOrWhiteSpace(txtAge.Text))
+                return new KeyValuePair<Control, string>(txtAge, "Age is required.");
+            if (!int.TryParse(txtAge.Text.Trim(), out var age) || age <= 1)
+                return new KeyValuePair<Control, string>(txtAge, "Age must be a whole number greater than 1.");
+
+            var dateError = GetPatientDateValidationError(dpDOB, "Date of Birth", true);
+            if (dateError != null)
+                return new KeyValuePair<Control, string>(dpDOB, dateError);
+            if (comboGender.SelectedItem == null || comboGender.SelectedValue == null)
+                return new KeyValuePair<Control, string>(comboGender, "Gender is required.");
+            if (comboPtRegion.SelectedItem == null ||
+                string.IsNullOrWhiteSpace(Convert.ToString(comboPtRegion.SelectedValue)))
+                return new KeyValuePair<Control, string>(comboPtRegion, "State Or Region is required.");
+            if (comboPtTownship.SelectedItem == null ||
+                string.IsNullOrWhiteSpace(Convert.ToString(comboPtTownship.SelectedValue)))
+                return new KeyValuePair<Control, string>(comboPtTownship, "Township is required.");
+
+            dateError = GetPatientDateValidationError(dpHivPosDt, "HIV Test Date");
+            if (dateError != null)
+                return new KeyValuePair<Control, string>(dpHivPosDt, dateError);
+            if (comboEntryPoint.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboEntryPoint.SelectedValue), out var entryPoint) ||
+                entryPoint <= 0)
+                return new KeyValuePair<Control, string>(comboEntryPoint, "Entry Point is required.");
+
+            if (entryPoint == GlobalVars.PRE_ART_TIN || entryPoint == GlobalVars.ART_TIN)
+            {
+                dateError = GetPatientDateValidationError(dpTransferIn, "Transfer-In Date");
+                if (dateError != null)
+                    return new KeyValuePair<Control, string>(dpTransferIn, dateError);
+            }
+
+            if (comboRiskFactor.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboRiskFactor.SelectedValue), out var riskFactor) ||
+                riskFactor <= 0)
+                return new KeyValuePair<Control, string>(comboRiskFactor, "Risk Factor for HIV is required.");
+            if (cbIDUTherapy.IsChecked == true &&
+                (comboIDUType.SelectedItem == null ||
+                 string.IsNullOrWhiteSpace(Convert.ToString(comboIDUType.SelectedValue))))
+                return new KeyValuePair<Control, string>(comboIDUType,
+                    "Type of Opioid Substitution Therapy (OST) is required.");
+
+            if (cbArtHistory.IsChecked == true &&
+                (comboArtType.SelectedItem == null ||
+                 !int.TryParse(Convert.ToString(comboArtType.SelectedValue), out var artType) ||
+                 artType <= 0))
+                return new KeyValuePair<Control, string>(comboArtType, "ART Type is required.");
+
+            return null;
+        }
+
+        private string GetPatientDateValidationError(DatePicker picker, string fieldName,
+            bool mustBeBeforeToday = false)
+        {
+            var dateText = patientDateInputTexts.TryGetValue(picker, out var inputText)
+                ? inputText
+                : picker.Text;
+            if (string.IsNullOrWhiteSpace(dateText))
+                return fieldName + " is required.";
+
+            var culture = picker.Language.GetSpecificCulture();
+            if (!DateTime.TryParseExact(dateText.Trim(), "d", culture, DateTimeStyles.None, out var date))
+                return "Enter " + fieldName + " in " + culture.DateTimeFormat.ShortDatePattern + " format.";
+            if (mustBeBeforeToday && date.Date >= DateTime.Today)
+                return fieldName + " must be earlier than today.";
+            if (!picker.SelectedDate.HasValue || picker.SelectedDate.Value.Date != date.Date)
+                return "Choose a " + fieldName + " within the allowed date range.";
+
+            return null;
         }
 
         private void btnWhiteCardPDF_Click(object sender, RoutedEventArgs e)
@@ -137,7 +248,7 @@ namespace OpenMRSLite
             }
 
             if (data.CurrentPatient != null)
-                txtAge.Text = (DateTime.Now.Year - data.CurrentPatient.DOB.Year).ToString();
+                UpdatePatientAgeFromBirthDate();
 
         }
         #endregion
@@ -208,10 +319,59 @@ namespace OpenMRSLite
         }
         private void txtAge_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (txtAge.Text.Trim().Length > 0)
+            if (loadingPatientAge || !int.TryParse(txtAge.Text.Trim(), out var age) ||
+                age <= 1 || age >= DateTime.Today.Year)
+                return;
+
+            var birthDate = DateTime.Today.AddYears(-age);
+            if (dpDOB.DisplayDateStart.HasValue && birthDate < dpDOB.DisplayDateStart.Value.Date)
+                return;
+
+            dpDOB.SelectedDate = birthDate;
+            patientDateInputTexts[dpDOB] = birthDate.ToString("d", dpDOB.Language.GetSpecificCulture());
+        }
+
+        private void PatientDate_PreviewLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            var picker = (DatePicker)sender;
+            var editor = picker.Template?.FindName("PART_TextBox", picker) as DatePickerTextBox;
+            patientDateInputTexts[picker] = editor?.Text ?? picker.Text;
+        }
+
+        private void PatientDate_DateValidationError(object sender, DatePickerDateValidationErrorEventArgs e)
+        {
+            patientDateInputTexts[(DatePicker)sender] = e.Text;
+            e.ThrowException = false;
+        }
+
+        private void dpDOB_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            patientDateInputTexts[dpDOB] = dpDOB.SelectedDate?.ToString("d", dpDOB.Language.GetSpecificCulture())
+                ?? string.Empty;
+            UpdatePatientAgeFromBirthDate();
+        }
+
+        private void UpdatePatientAgeFromBirthDate()
+        {
+            loadingPatientAge = true;
+            try
             {
-                int age = int.Parse(txtAge.Text);
-                dpDOB.SelectedDate = DateTime.Now.AddYears(age * -1);
+                if (!dpDOB.SelectedDate.HasValue || dpDOB.SelectedDate.Value.Date > DateTime.Today)
+                {
+                    txtAge.Clear();
+                    return;
+                }
+
+                var birthDate = dpDOB.SelectedDate.Value.Date;
+                var age = DateTime.Today.Year - birthDate.Year;
+                if (birthDate > DateTime.Today.AddYears(-age))
+                    age--;
+
+                txtAge.Text = age.ToString();
+            }
+            finally
+            {
+                loadingPatientAge = false;
             }
         }
         private void txtAST_TextChanged(object sender, TextChangedEventArgs e)
@@ -251,12 +411,15 @@ namespace OpenMRSLite
         }
         private void comboPtRegion_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var towns = GlobalVars.Townships.ElementAt(comboPtRegion.SelectedIndex).Value;
-            towns.Sort();
-            comboPtTownship.ItemsSource = towns;
+            if (comboPtRegion.SelectedItem is KeyValuePair<string, List<string>> region)
+                comboPtTownship.ItemsSource = region.Value.OrderBy(town => town).ToList();
+            else
+                comboPtTownship.ItemsSource = null;
         }
         private void dpHivPosDt_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
         {
+            patientDateInputTexts[dpHivPosDt] = dpHivPosDt.SelectedDate?.ToString(
+                "d", dpHivPosDt.Language.GetSpecificCulture()) ?? string.Empty;
             if (dpHivPosDt.SelectedDate != null)
             {
                 txtHivPosPlace.BorderBrush = System.Windows.Media.Brushes.Red;
@@ -265,6 +428,8 @@ namespace OpenMRSLite
         }
         private void dpTransferIn_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
         {
+            patientDateInputTexts[dpTransferIn] = dpTransferIn.SelectedDate?.ToString(
+                "d", dpTransferIn.Language.GetSpecificCulture()) ?? string.Empty;
             if (dpTransferIn.SelectedDate != null)
             {
                 txtPrevClinic.BorderBrush = System.Windows.Media.Brushes.Red;
@@ -276,6 +441,15 @@ namespace OpenMRSLite
 
         }
         #endregion
+
+        private void cbArtHistory_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded || comboArtType == null)
+                return;
+
+            data.CurrentPatient.ArtHistoryType = 0;
+            comboArtType.SetCurrentValue(ComboBox.SelectedValueProperty, "0");
+        }
 
         #region Personal History Events
         private void cbIDUTherapy_Checked(object sender, RoutedEventArgs e)

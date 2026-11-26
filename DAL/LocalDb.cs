@@ -280,21 +280,19 @@ namespace OpenMRSLite.DAL
                 }
                 GlobalConst.MultipleSite = ConfigurationModel.getMultipleSite();
 
-                var siteList = db.Table<LocationModel>().ToList();
-                //LogManager.GetCurrentClassLogger().Debug(
-                //    "Location initialization found {0} row(s) in {1}.",
-                //    siteList.Count, System.IO.Path.GetFullPath(db.DatabasePath));
-                if (siteList.Count == 0)
-                {
-                    db.Insert(new LocationModel
-                    {
-                        Name = ConfigurationModel.getCurrentSiteName(),
-                        SiteCode = ConfigurationModel.getCurrentSiteCode(),
-                        State = GlobalConst.SiteState,
-                        Township = GlobalConst.SiteTownship,
-                        date_created = DateTime.Now
-                    });
-                }
+                //var siteList = db.Table<LocationModel>().ToList();
+                
+                //if (siteList.Count == 0)
+                //{
+                //    db.Insert(new LocationModel
+                //    {
+                //        Name = ConfigurationModel.getCurrentSiteName(),
+                //        SiteCode = ConfigurationModel.getCurrentSiteCode(),
+                //        State = GlobalConst.SiteState,
+                //        Township = GlobalConst.SiteTownship,
+                //        date_created = DateTime.Now
+                //    });
+                //}
             });
 
 

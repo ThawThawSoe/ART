@@ -68,6 +68,7 @@ namespace OpenMRSLite.ViewModels
         }
 
         public string GraphHeader { get; set; }
+        public double PatientCountInterval { get; private set; } = 1;
         public string GraphFooter { get; set; }
         public ObservableCollection<AttendanceGraphModel> PatientsAttendance { get; set; } = new ObservableCollection<AttendanceGraphModel>();
         public ObservableCollection<AppointmentGraphModel> PatientsAppointment { get; set; } = new ObservableCollection<AppointmentGraphModel>();
@@ -113,11 +114,17 @@ namespace OpenMRSLite.ViewModels
                 .GroupBy(x => x.NextVisitDt.Day).Select(x => new AppointmentGraphModel { DateAxis = x.Key, PatientCount = x.Count() }).ToList();
 
             var totalDays = DateTime.DaysInMonth(SelYear, SelMonth);
+            var largestCount = atts.Select(x => x.PatientCount)
+                .Concat(apps.Select(x => x.PatientCount))
+                .DefaultIfEmpty(0)
+                .Max();
+            PatientCountInterval = Math.Max(1, Math.Ceiling(largestCount / 5.0));
+            OnPropertyChanged(nameof(PatientCountInterval));
 
             PatientsAttendance.Clear();
             PatientsAppointment.Clear();
             
-            GraphHeader = string.Format("Attendance Vs Appointment ({0})", startDt.ToString("MMM yyyy"));
+            GraphHeader = startDt.ToString("MMMM yyyy");
             GraphFooter = $"OpenMRS Lite v{GlobalConst.AppVersion}";
 
             OnPropertyChanged(nameof(GraphHeader));

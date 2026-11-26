@@ -184,12 +184,11 @@
                                  Padding="9,0"
                                  VerticalContentAlignment="Center"
                                  BorderThickness="0"
-                                 Background="Transparent"
-                                 ToolTip="Search by ART ID, Patient Name or Black Book ID"
+                                 Background="Transparent"                                 
                                  KeyDown="txtSearch_KeyDown"/>
 
                     </Border>
-
+                    <!--ToolTip="Search by ART ID, Patient Name or Black Book ID"-->
                     <CheckBox x:Name="chkShortTermPatients"
                               Grid.Column="2"
                               Content="Short Term Patients Only"
@@ -297,19 +296,13 @@
 
                         <Syncfusion:GridTextColumn
                             MappingName="ArtId"
-                            HeaderText="ART Registration ID"/>
-
-                        <Syncfusion:GridTextColumn
-                            MappingName="BlackBookId"
-                            HeaderText="Black Book ID"/>
+                            HeaderText="ART Registration No."/>
+                        
 
                         <Syncfusion:GridTextColumn
                             MappingName="HepCTreatRegNo"
-                            HeaderText="HCV ID"/>
-
-                        <Syncfusion:GridTextColumn
-                            MappingName="IngoId"
-                            HeaderText="INGO ART ID"/>
+                            HeaderText="HCV Registration No."/>
+                       
 
                         <Syncfusion:GridTextColumn
                             MappingName="Name"

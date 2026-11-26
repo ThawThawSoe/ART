@@ -97,7 +97,7 @@
                 <StackPanel DockPanel.Dock="Left"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
-                    <TextBlock Text="ARTCare Programme"
+                    <TextBlock Text="REACH Care Programme"
                                Foreground="#606565"
                                FontSize="14"
                                FontWeight="Bold" />
