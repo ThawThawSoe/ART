@@ -992,7 +992,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                                     var drugFullName = org_Visit.ArtDrugCombined;
                                     var drugFullDosage = org_Visit.ArtDosageCombined;
 
-                                    var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", drugFullDosage + " mg",
+                                    var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", DoseWithUnit(drugFullDosage),
                                         1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                         GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId.Value);
                                     if (org_Visit.ArtLine == 2)
@@ -1005,7 +1005,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                     if (prevDrugOrderId2 > 0)
                                     {
-                                        var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", drugFullDosage + " mg",
+                                        var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", DoseWithUnit(drugFullDosage),
                                             1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                         GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId.Value);
                                         if (org_Visit.ArtLine == 2)
@@ -1019,7 +1019,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                     if (prevDrugOrderId3 > 0)
                                     {
-                                        var doProcess3 = new DrugOrderProcessedModel(personId, prevDrugOrderId3, org_Visit.ArtDrugDose3 + " mg", drugFullDosage + " mg",
+                                        var doProcess3 = new DrugOrderProcessedModel(personId, prevDrugOrderId3, org_Visit.ArtDrugDose3 + " mg", DoseWithUnit(drugFullDosage),
                                             1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                         GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId.Value);
                                         if (org_Visit.ArtLine == 2)
@@ -1033,7 +1033,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                     if (prevDrugOrderId4 > 0)
                                     {
-                                        var doProcess4 = new DrugOrderProcessedModel(personId, prevDrugOrderId4, org_Visit.ArtDrugDose4 + " mg", drugFullDosage + " mg",
+                                        var doProcess4 = new DrugOrderProcessedModel(personId, prevDrugOrderId4, org_Visit.ArtDrugDose4 + " mg", DoseWithUnit(drugFullDosage),
                                             1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                         GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId.Value);
                                         if (org_Visit.ArtLine == 2)
@@ -1047,7 +1047,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                     if (prevDrugOrderId5 > 0)
                                     {
-                                        var doProcess5 = new DrugOrderProcessedModel(personId, prevDrugOrderId5, org_Visit.ArtDrugDose5 + " mg", drugFullDosage + " mg",
+                                        var doProcess5 = new DrugOrderProcessedModel(personId, prevDrugOrderId5, org_Visit.ArtDrugDose5 + " mg", DoseWithUnit(drugFullDosage),
                                             1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                         GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId.Value);
                                         if (org_Visit.ArtLine == 2)
@@ -1899,7 +1899,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                                                 var drugFullName = org_Visit.ArtDrugCombined;
                                                 var drugFullDosage = org_Visit.ArtDosageCombined;
 
-                                                var doProcess = new DrugOrderProcessedModel(ptId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", drugFullDosage + " mg",
+                                                var doProcess = new DrugOrderProcessedModel(ptId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", DoseWithUnit(drugFullDosage),
                                                     1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                                     GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
                                                 if (org_Visit.ArtLine == 2)
@@ -1912,7 +1912,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                                 if (prevDrugOrderId2 > 0)
                                                 {
-                                                    var doProcess2 = new DrugOrderProcessedModel(ptId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", drugFullDosage + " mg",
+                                                    var doProcess2 = new DrugOrderProcessedModel(ptId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", DoseWithUnit(drugFullDosage),
                                                         1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                                     GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
                                                     if (org_Visit.ArtLine == 2)
@@ -1926,7 +1926,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                                 if (prevDrugOrderId3 > 0)
                                                 {
-                                                    var doProcess3 = new DrugOrderProcessedModel(ptId, prevDrugOrderId3, org_Visit.ArtDrugDose3 + " mg", drugFullDosage + " mg",
+                                                    var doProcess3 = new DrugOrderProcessedModel(ptId, prevDrugOrderId3, org_Visit.ArtDrugDose3 + " mg", DoseWithUnit(drugFullDosage),
                                                         1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                                     GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
                                                     if (org_Visit.ArtLine == 2)
@@ -1940,7 +1940,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                                 if (prevDrugOrderId4 > 0)
                                                 {
-                                                    var doProcess4 = new DrugOrderProcessedModel(ptId, prevDrugOrderId4, org_Visit.ArtDrugDose4 + " mg", drugFullDosage + " mg",
+                                                    var doProcess4 = new DrugOrderProcessedModel(ptId, prevDrugOrderId4, org_Visit.ArtDrugDose4 + " mg", DoseWithUnit(drugFullDosage),
                                                         1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                                     GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
                                                     if (org_Visit.ArtLine == 2)
@@ -1954,7 +1954,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                                                 if (prevDrugOrderId5 > 0)
                                                 {
-                                                    var doProcess5 = new DrugOrderProcessedModel(ptId, prevDrugOrderId5, org_Visit.ArtDrugDose5 + " mg", drugFullDosage + " mg",
+                                                    var doProcess5 = new DrugOrderProcessedModel(ptId, prevDrugOrderId5, org_Visit.ArtDrugDose5 + " mg", DoseWithUnit(drugFullDosage),
                                                         1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                                                     GlobalVars.CONTINUE, GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
                                                     if (org_Visit.ArtLine == 2)
@@ -3113,7 +3113,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                 }
 
                 // Give every time for Legacy Data
-                var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", drugFullDosage + " mg",
+                var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", DoseWithUnit(drugFullDosage),
                     1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                     "Start", GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
 
@@ -3132,7 +3132,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                 // If there is second drug
                 if (org_Visit.ArtDrugName2 != null && org_Visit.ArtDrugName2.Length > 0)
                 {
-                    var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", drugFullDosage + " mg",
+                    var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", DoseWithUnit(drugFullDosage),
                     1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                     "Start", GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
 
@@ -3164,7 +3164,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                     drugFullDosage += "+" + org_Visit.ArtDrugDose2;
                 }
 
-                var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", drugFullDosage + " mg",
+                var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", DoseWithUnit(drugFullDosage),
                     1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                     "Continue", "First line Anti-retoviral drugs", entryDt, entryDt, true, totalDays, visitId);
                 if (org_Visit.ArtLine > 0)
@@ -3175,7 +3175,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
 
                 if (prevDrugOrderId2 > 0)
                 {
-                    var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", drugFullDosage + " mg",
+                    var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", DoseWithUnit(drugFullDosage),
                         1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                     "Continue", "First line Anti-retoviral drugs", entryDt, entryDt, true, totalDays, visitId);
                     if (org_Visit.ArtLine > 0)
@@ -3303,7 +3303,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                 }
 
                 // Give every time for Legacy Data
-                var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", drugFullDosage + " mg",
+                var doProcess = new DrugOrderProcessedModel(personId, prevDrugOrderId, org_Visit.ArtDrugDose1 + " mg", DoseWithUnit(drugFullDosage),
                     1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                     "Start", GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
 
@@ -3321,7 +3321,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
                 // If there is second drug
                 if (org_Visit.ArtDrugName2 != null && org_Visit.ArtDrugName2.Length > 0)
                 {
-                    var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", drugFullDosage + " mg",
+                    var doProcess2 = new DrugOrderProcessedModel(personId, prevDrugOrderId2, org_Visit.ArtDrugDose2 + " mg", DoseWithUnit(drugFullDosage),
                     1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                     "Start", GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
 
@@ -3368,6 +3368,14 @@ namespace OpenMRSLite.Helpers.OpenMRS
             od.VisitDetails.Add(vd);
             od.SaveChanges();
         }
+
+        // Combined dose with its unit once: newer visits already end in "mg" ("300+300+400 mg"), older ones don't.
+        private static string DoseWithUnit(string dose)
+        {
+            if (string.IsNullOrEmpty(dose)) return " mg"; // same text as before for a missing dose
+            return dose.TrimEnd().EndsWith("mg", StringComparison.OrdinalIgnoreCase) ? dose : dose + " mg";
+        }
+
         private int GiveARTDrug(OpenMRSContext od, int personId, int PrevDrugEntId, DateTime entryDt, string ArtDrugName, string ArtDrugDose, string drugFullName, string drugFullDosage, int totalDays, int visitId, int artLine, int artChangeType, bool isArtHistory)
         {
             var regimenOrder = new OrderModel(personId, OpenMRSCodes.OT_Drug_Order, PrevDrugEntId, entryDt);
@@ -3382,7 +3390,7 @@ namespace OpenMRSLite.Helpers.OpenMRS
             od.SaveChanges();
 
             // Give every time for Legacy Data
-            var doProcess = new DrugOrderProcessedModel(personId, orderId, ArtDrugDose + " mg", drugFullDosage + " mg",
+            var doProcess = new DrugOrderProcessedModel(personId, orderId, ArtDrugDose + " mg", DoseWithUnit(drugFullDosage),
                 1, OpenMRSCodes.DO_Oral, totalDays, drugFullName,
                 "Start", GlobalVars.FirstLineART, entryDt, entryDt, true, totalDays, visitId);
 

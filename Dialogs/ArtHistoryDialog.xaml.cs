@@ -35,8 +35,15 @@ namespace OpenMRSLite.Dialogs
         
         private void btnArtHistoryRegimen_Click(object sender, RoutedEventArgs e)
         {
-            ARTRegimenHelper.loadAdultRegimenPropertiesFile();
+            ARTRegimenHelper.loadRegimenPropertiesFile();
             var v = new VisitModel();
+            if (!string.IsNullOrEmpty(data.ArtDrug))
+            {
+                // Show the previously chosen regimen again.
+                v.ArtDrugCombined = data.ArtDrug;
+                v.ArtDosageCombined = data.ArtDosage;
+                v.ArtLine = data.ArtLine;
+            }
             var dialog = new AdultRegimenDialog(v);
             if (dialog.ShowDialog() ==  true)
             {

@@ -138,6 +138,7 @@ namespace OpenMRSLite.Dialogs
                 data.ArtDrugDose3 = selectedRegimen.ArtDrugDose3;
                 data.ArtDrugDose4 = selectedRegimen.ArtDrugDose4;
                 data.ArtDrugDose5 = selectedRegimen.ArtDrugDose5;
+                data.ArtLine = selectedRegimen.ArtLine;
                 UpdateTreatmentSummaries();
             }
         }

@@ -101,8 +101,9 @@ namespace OpenMRSLite.Models.OpenMRS
             appointment_date = v.NextVisitDt;
             prison = v.Prison ? "Yes" : null;
             art_regimen = v.ArtDrugCombined;
-            if(!string.IsNullOrEmpty(v.ArtDosageCombined) && !v.ArtDosageCombined.Contains("mg")) 
-                doses = string.Concat(v.ArtDosageCombined," mg");
+            // Newer visits already end in "mg" ("300+300+400 mg"); older ones get the unit added.
+            if (!string.IsNullOrEmpty(v.ArtDosageCombined))
+                doses = v.ArtDosageCombined.Contains("mg") ? v.ArtDosageCombined : string.Concat(v.ArtDosageCombined, " mg");
             if (v.ArtLine > 0)
                 art_line = GlobalVars.ArtLineDict[v.ArtLine];
             
