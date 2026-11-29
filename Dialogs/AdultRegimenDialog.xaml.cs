@@ -1,16 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using OpenMRSLite.Helpers;
 using OpenMRSLite.Models.Local;
 
@@ -24,9 +18,6 @@ namespace OpenMRSLite.Dialogs
         #region Variables
         public VisitModel visit { get; set; }
         public int ArtLine { get; set; }
-        private Int32 ArtDrug = 0;
-        private bool IsChildArt = false;
-        private Dictionary<string, string> selectedList = new Dictionary<string, string>();
         
         /*private Dictionary<string, Int32> drugsDict = new Dictionary<string, Int32>
         {
@@ -83,183 +74,408 @@ namespace OpenMRSLite.Dialogs
         #endregion
         private AdultRegimenDialog()
         {
-            InitializeComponent();            
+            InitializeComponent();
+            loadDrugColumns();
         }
 
         public AdultRegimenDialog(VisitModel v) : this()
         {
+            // Remember what was saved before clearArt() wipes it, so it can be shown again.
+            var savedDrugs = v.ArtDrugCombined;
+            var savedDoses = v.ArtDosageCombined;
+            var savedLine = v.ArtLine;
+
             v.clearArt();
             this.visit = v;
             DataContext = this.visit;
+
+            RestoreSavedDrugs(savedDrugs, savedDoses);
+
+            // Pre-tick the saved line. Stopped ART also saves as 0, so it can't be told
+            // apart from "not started" and is never pre-ticked.
+            var current = RegimenTypeChecks().FirstOrDefault(cb => (string)cb.Tag == savedLine.ToString());
+            if (current != null && current != cbStoppedArt) current.IsChecked = true;
         }
 
-        private void loadAdultDrugs()
+        #region Restore saved selection
+        /// <summary>
+        /// Re-selects the strengths of a saved regimen, e.g. drugs "TDF/3TC+LPV/r" with
+        /// doses "300/300+200/50": '+' separates tablets, '/' separates drugs in a tablet.
+        /// </summary>
+        private void RestoreSavedDrugs(string drugCombined, string doseCombined)
         {
-            wpDrugs.Children.Clear();
-            foreach (var effect in ARTRegimenHelper.ArtSingleDrugDic)
+            if (string.IsNullOrWhiteSpace(drugCombined)) return;
+
+            var tablets = drugCombined.Split('+');
+            // The unit is written once at the end ("300+300+400 mg"); drop it before matching strengths.
+            var doses = (doseCombined ?? "").Trim();
+            if (doses.EndsWith("mg", StringComparison.OrdinalIgnoreCase))
+                doses = doses.Substring(0, doses.Length - 2).TrimEnd();
+            var tabletDoses = doses.Split('+');
+            for (int t = 0; t < tablets.Length; t++)
             {
-                var cb = new CheckBox
+                var remainingDose = t < tabletDoses.Length ? tabletDoses[t].Trim() : "";
+                foreach (var drug in SplitTabletDrugs(tablets[t]))
                 {
-                    Content = effect.Key,
-                    Tag = effect.Key,
-                    Width = 160,
-                    Height = 50
-                };
-                cb.Checked += new RoutedEventHandler(checkboxChecked);
-                cb.Unchecked += new RoutedEventHandler(checkboxUnChecked);
-                wpDrugs.Children.Add(cb);
+                    var item = FindSavedStrength(drug, ref remainingDose);
+                    var combo = item == null ? null : ItemsControl.ItemsControlFromItemContainer(item) as ComboBox;
+                    if (combo != null) combo.SelectedItem = item;
+                }
             }
         }
 
-        private void loadChildDrugs()
+        // "TDF/3TC/EFV" -> TDF, 3TC, EFV; keeps boosted drugs such as "LPV/r" whole.
+        private static IEnumerable<string> SplitTabletDrugs(string tablet)
         {
-            wpChildDrugs.Children.Clear();
-            //foreach(var effect in drugsDict)
-            foreach (var effect in ARTRegimenHelper.ArtChildSingleDrugDic)
-            {
-                var cb = new CheckBox
+            return tablet.Replace("LPV/r", "LPV_r").Replace("ATV/r", "ATV_r").Replace("DRV/r", "DRV_r")
+                         .Split('/')
+                         .Select(d => d.Replace("LPV_r", "LPV/r").Replace("ATV_r", "ATV/r").Replace("DRV_r", "DRV/r").Trim())
+                         .Where(d => d.Length > 0);
+        }
+
+        /// <summary>
+        /// Finds the dropdown item for <paramref name="drug"/> whose strength starts the
+        /// remaining tablet dose (e.g. "200/50/300" -> LPV/r 200/50), and consumes it.
+        /// </summary>
+        private ComboBoxItem FindSavedStrength(string drug, ref string remainingDose)
+        {
+            var items = AllDrugCombos()
+                .Where(c => c.SelectedIndex < 0) // only free dropdowns (a group may already hold another drug)
+                .SelectMany(c => c.Items.OfType<ComboBoxItem>())
+                .Where(i => i.Tag is DrugStrength && ((DrugStrength)i.Tag).Drug.Equals(drug, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (items.Count == 0) return null;
+
+            var dose = remainingDose;
+            var match = items
+                .Where(i =>
                 {
-                    Content = effect.Key,
-                    Tag = effect.Key,
-                    Width = 160,
-                    Height = 50
+                    var d = ((DrugStrength)i.Tag).Dose;
+                    return d.Length > 0 && (dose == d || dose.StartsWith(d + "/", StringComparison.Ordinal));
+                })
+                .OrderByDescending(i => ((DrugStrength)i.Tag).Dose.Length)
+                .FirstOrDefault();
+
+            if (match != null)
+            {
+                var used = ((DrugStrength)match.Tag).Dose.Length;
+                remainingDose = remainingDose.Length > used ? remainingDose.Substring(used + 1) : "";
+                return match;
+            }
+
+            // No dose was saved: only safe to pick when the drug has a single strength.
+            return remainingDose.Length == 0 && items.Count == 1 ? items[0] : null;
+        }
+        #endregion
+
+        #region Type of regimen
+        private bool updatingRegimenType;
+
+        private CheckBox[] RegimenTypeChecks()
+        {
+            return new[] { cbFirstLine, cbSecondLine, cbThirdLine, cbStoppedArt };
+        }
+
+        private void RegimenType_Checked(object sender, RoutedEventArgs e)
+        {
+            if (updatingRegimenType) return;
+
+            // Only one regimen type may be ticked at a time.
+            updatingRegimenType = true;
+            foreach (var other in RegimenTypeChecks())
+            {
+                if (other != sender) other.IsChecked = false;
+            }
+            updatingRegimenType = false;
+
+            ApplyRegimenType();
+        }
+
+        private void RegimenType_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (updatingRegimenType) return;
+            ApplyRegimenType();
+        }
+
+        /// <summary>
+        /// Writes the ticked line to visit.ArtLine: 1-3 = 1st-3rd line,
+        /// 0 = Stopped ART or nothing ticked
+        /// and, for Stopped ART, clears and locks the drug section.
+        /// </summary>
+        private void ApplyRegimenType()
+        {
+            var ticked = RegimenTypeChecks().FirstOrDefault(cb => cb.IsChecked == true);
+            bool stopped = ticked == cbStoppedArt;
+
+            if (visit != null)
+                visit.ArtLine = ticked == null ? 0 : Convert.ToInt32(ticked.Tag);
+
+            if (stopped)
+            {
+                foreach (var combo in AllDrugCombos().ToList()) combo.SelectedIndex = -1;
+            }
+
+            svDrugs.IsEnabled = !stopped;
+            svDrugs.Opacity = stopped ? 0.45 : 1.0;
+            spSelectedArt.Opacity = stopped ? 0.45 : 1.0;
+            txtStoppedNote.Visibility = stopped ? Visibility.Visible : Visibility.Collapsed;
+        }
+        #endregion
+
+        #region Drug columns
+        // Column placement comes from RegimenProperties.xml (column / group attributes).
+
+        /// <summary>One strength of one drug, keyed like ARTRegimenHelper's dictionaries, e.g. "ABC (300mg)".</summary>
+        private class DrugStrength
+        {
+            public string Drug;
+            public string Dose;
+            public string Key;
+            public override string ToString() => $"{Drug} ({Dose} mg)";
+        }
+
+        private void loadDrugColumns()
+        {
+            var panels = new[] { spColumn1, spColumn2, spColumn3, spColumn4 };
+
+            // A drug with no valid column goes to the last column, in the "Other" dropdown.
+            var placed = ARTRegimenHelper.RegimenDrugs.Select(d => new
+            {
+                Drug = d,
+                Column = d.Column >= 1 && d.Column <= panels.Length ? d.Column : panels.Length,
+                Group = d.Column >= 1 && d.Column <= panels.Length ? d.Group : (string.IsNullOrWhiteSpace(d.Group) ? "Other" : d.Group)
+            });
+
+            foreach (var column in placed.GroupBy(x => x.Column))
+            {
+                var panel = panels[column.Key - 1];
+
+                // Keep XML order. Drugs sharing a group become one dropdown, placed where the first of them is listed.
+                foreach (var dropdown in column.GroupBy(x => string.IsNullOrWhiteSpace(x.Group) ? "drug:" + x.Drug.Id : "group:" + x.Group))
+                {
+                    var first = dropdown.First();
+                    var placeholder = string.IsNullOrWhiteSpace(first.Group) ? first.Drug.Id : first.Group;
+                    var items = dropdown.SelectMany(x => x.Drug.Doses.Select(dose => new DrugStrength
+                    {
+                        Drug = x.Drug.Id,
+                        Dose = dose,
+                        Key = string.Concat(x.Drug.Id, " (", dose, "mg)")
+                    })).ToList();
+
+                    if (items.Count == 0) continue;
+
+                    var combo = CreateDrugCombo(placeholder, items);
+                    if (!string.IsNullOrWhiteSpace(first.Group))
+                        groupSources[combo] = new GroupSource { Name = placeholder, Items = items };
+                    panel.Children.Add(combo);
+                }
+            }
+        }
+
+        private ComboBox CreateDrugCombo(string placeholder, IEnumerable<DrugStrength> items)
+        {
+            var combo = new ComboBox
+            {
+                Tag = placeholder,
+                Style = (Style)FindResource("DrugCombo")
+            };
+            // "None" entry to deselect; only shown while a strength is selected (see RefreshSelectedArt).
+            combo.Items.Add(new ComboBoxItem
+            {
+                Content = "None",
+                Tag = NoneTag,
+                FontStyle = FontStyles.Italic,
+                Foreground = (Brush)FindResource("MutedInkBrush"),
+                Visibility = Visibility.Collapsed
+            });
+
+            foreach (var item in items)
+            {
+                var comboItem = new ComboBoxItem { Content = item.ToString(), Tag = item };
+                comboItem.PreviewMouseLeftButtonUp += DrugItem_PreviewMouseLeftButtonUp;
+                combo.Items.Add(comboItem);
+            }
+            combo.SelectionChanged += DrugCombo_SelectionChanged;
+            return combo;
+        }
+
+        // Marks the "None" entry at the top of each drug dropdown.
+        private static readonly object NoneTag = new object();
+
+        private static bool IsNoneItem(object item) => (item as ComboBoxItem)?.Tag == NoneTag;
+
+        // Clicking the strength that is already selected deselects it.
+        private void DrugItem_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            var item = (ComboBoxItem)sender;
+            if (!item.IsSelected) return;
+
+            var combo = ItemsControl.ItemsControlFromItemContainer(item) as ComboBox;
+            if (combo == null) return;
+
+            combo.SelectedIndex = -1;
+            combo.IsDropDownOpen = false;
+            e.Handled = true;
+        }
+
+        private IEnumerable<ComboBox> AllDrugCombos()
+        {
+            return new[] { spColumn1, spColumn2, spColumn3, spColumn4 }
+                .SelectMany(col => col.Children.OfType<ComboBox>());
+        }
+
+        private List<DrugStrength> SelectedStrengths()
+        {
+            return AllDrugCombos()
+                .Select(c => (c.SelectedItem as ComboBoxItem)?.Tag as DrugStrength)
+                .Where(s => s != null)
+                .ToList();
+        }
+
+        private void DrugCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var combo = (ComboBox)sender;
+
+            // Picking "None" deselects the dropdown (this re-raises SelectionChanged with index -1).
+            if (IsNoneItem(combo.SelectedItem))
+            {
+                combo.SelectedIndex = -1;
+                return;
+            }
+
+            // Several drugs per column are allowed, but not the same drug twice:
+            // picking a drug replaces it wherever else it is selected (possible in shared group dropdowns).
+            var picked = (combo.SelectedItem as ComboBoxItem)?.Tag as DrugStrength;
+            if (picked != null)
+            {
+                foreach (var other in AllDrugCombos().ToList())
+                {
+                    var otherPick = (other.SelectedItem as ComboBoxItem)?.Tag as DrugStrength;
+                    if (other != combo && otherPick != null && otherPick.Drug.Equals(picked.Drug, StringComparison.OrdinalIgnoreCase))
+                        other.SelectedIndex = -1;
+                }
+            }
+
+            UpdateGroupDropdowns();
+            RefreshSelectedArt();
+        }
+
+        #region Shared group dropdowns
+        /// <summary>Drugs that share one dropdown (XML group attribute), e.g. "Other".</summary>
+        private class GroupSource
+        {
+            public string Name;
+            public List<DrugStrength> Items;
+        }
+
+        private readonly Dictionary<ComboBox, GroupSource> groupSources = new Dictionary<ComboBox, GroupSource>();
+        private bool updatingGroups;
+
+        /// <summary>
+        /// Keeps exactly one empty dropdown per group in each column, so more than one drug can be
+        /// picked from a group: adds a new empty one when all are used, removes spare empty ones.
+        /// </summary>
+        private void UpdateGroupDropdowns()
+        {
+            if (updatingGroups) return;
+            updatingGroups = true;
+            try
+            {
+                foreach (var panel in new[] { spColumn1, spColumn2, spColumn3, spColumn4 })
+                {
+                    var sources = panel.Children.OfType<ComboBox>()
+                        .Where(c => groupSources.ContainsKey(c))
+                        .Select(c => groupSources[c])
+                        .Distinct()
+                        .ToList();
+
+                    foreach (var source in sources)
+                    {
+                        GroupSource s;
+                        var combos = panel.Children.OfType<ComboBox>()
+                            .Where(c => groupSources.TryGetValue(c, out s) && s == source)
+                            .ToList();
+                        // The one empty dropdown always sits last; other empty ones are removed.
+                        var last = combos.Last();
+                        var keep = last.SelectedIndex < 0 ? last : null;
+                        foreach (var extra in combos.Where(c => c.SelectedIndex < 0 && c != keep))
+                        {
+                            panel.Children.Remove(extra);
+                            groupSources.Remove(extra);
+                        }
+
+                        if (keep == null)
+                        {
+                            var added = CreateDrugCombo(source.Name, source.Items);
+                            groupSources[added] = source;
+                            panel.Children.Insert(panel.Children.IndexOf(last) + 1, added);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                updatingGroups = false;
+            }
+        }
+        #endregion
+
+        private void RefreshSelectedArt()
+        {
+            if (wpSelected == null) return; // during InitializeComponent
+
+            // Show each dropdown's "None" entry only while it has a strength selected.
+            foreach (var combo in AllDrugCombos())
+            {
+                var none = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag == NoneTag);
+                if (none != null)
+                    none.Visibility = combo.SelectedIndex >= 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            wpSelected.Children.Clear();
+            foreach (var combo in AllDrugCombos().Where(c => c.SelectedItem is ComboBoxItem && !IsNoneItem(c.SelectedItem)))
+            {
+                var chip = new Button
+                {
+                    Content = ((ComboBoxItem)combo.SelectedItem).Content,
+                    Tag = combo,
+                    Style = (Style)FindResource("SelectedChip")
                 };
-                cb.Checked += new RoutedEventHandler(checkboxCheckedForChildArt);
-                cb.Unchecked += new RoutedEventHandler(checkboxCheckedForChildArt);
-                wpChildDrugs.Children.Add(cb);
+                chip.Click += (s, args) => ((ComboBox)((Button)s).Tag).SelectedIndex = -1;
+                wpSelected.Children.Add(chip);
             }
+
+            txtNoSelection.Visibility = wpSelected.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private void checkboxChecked(object sender, RoutedEventArgs e)
+        private void btnClear_Click(object sender, RoutedEventArgs e)
         {
-            var cb = (CheckBox)sender;
-            var name = cb.Tag.ToString();
-            //var drugCode = drugsDict[name];
-            var drugCode = ARTRegimenHelper.ArtSingleDrugDic[name];
-            if ((ArtDrug ^ drugCode) > 0)   // XOR 
-            {
-                ArtDrug = ArtDrug ^ drugCode;
-                //selectedList.Add(name, dosageDict[name]);
-                selectedList.Add(name, ARTRegimenHelper.ArtSingleDoseDic[name]);
-            }
-            else
-            {
-                cb.Unchecked -= checkboxUnChecked;
-                cb.IsChecked = false;
-                cb.Unchecked += checkboxUnChecked;
-            }                        
+            // Clears the regimen type too; unticking also unlocks the drugs if Stopped ART was ticked.
+            foreach (var cb in RegimenTypeChecks()) cb.IsChecked = false;
+            foreach (var combo in AllDrugCombos().ToList()) combo.SelectedIndex = -1;
         }
 
-        private void checkboxUnChecked(object sender, RoutedEventArgs e)
-        {
-            var cb = (CheckBox)sender;
-            var name = cb.Tag.ToString();
-            //var drugCode = drugsDict[name];
-            var drugCode = ARTRegimenHelper.ArtSingleDrugDic[name];
-            ArtDrug = ArtDrug ^ drugCode;
-            if (selectedList.ContainsKey(name))
-                selectedList.Remove(name);
-        }
-
-        private void checkboxCheckedForChildArt(object sender, RoutedEventArgs e)
-        {
-            var cb = (CheckBox)sender;
-            var name = cb.Tag.ToString();
-            //var drugCode = drugsDict[name];
-            var drugCode = ARTRegimenHelper.ArtChildSingleDrugDic[name];
-            if ((ArtDrug ^ drugCode) > 0)   // XOR 
-            {
-                ArtDrug = ArtDrug ^ drugCode;
-                //selectedList.Add(name, dosageDict[name]);
-                selectedList.Add(name, ARTRegimenHelper.ArtChildSingleDoseDic[name]);
-            }
-            else
-            {
-                cb.Unchecked -= checkboxUnCheckedForChildArt;
-                cb.IsChecked = false;
-                cb.Unchecked += checkboxUnCheckedForChildArt;
-            }
-        }
-
-        private void checkboxUnCheckedForChildArt(object sender, RoutedEventArgs e)
-        {
-            var cb = (CheckBox)sender;
-            var name = cb.Tag.ToString();
-            //var drugCode = drugsDict[name];
-            var drugCode = ARTRegimenHelper.ArtChildSingleDrugDic[name];
-            ArtDrug = ArtDrug ^ drugCode;
-            if (selectedList.ContainsKey(name))
-                selectedList.Remove(name);
-        }
+        #endregion
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
-            var data = new ArtRegimenModel();
-            data = ARTRegimenHelper.checkArtRegimen(ArtDrug, IsChildArt, selectedList);
+            // One drug per column, in column order, joined with '+':
+            // e.g. drugs "TDF+3TC+DTG" and doses "300+300+50".
+            var picks = SelectedStrengths();
+            string DrugAt(int i) => i < picks.Count ? picks[i].Drug : null;
+            string DoseAt(int i) => i < picks.Count ? picks[i].Dose : null;
 
-            visit.ArtDrugCount = data.Tab;
-            if (data.Tab > 0)
-            {
-                StringBuilder combinedDrug = new StringBuilder();
-                StringBuilder combinedDose = new StringBuilder();
+            visit.ArtDrugCount = picks.Count;
+            visit.ArtDrugCombined = string.Join("+", picks.Select(p => p.Drug));
+            // e.g. "300+300+400 mg" (unit once, at the end); empty when no drug is chosen.
+            visit.ArtDosageCombined = picks.Count == 0 ? "" : string.Join("+", picks.Select(p => p.Dose)) + " mg";
 
-                visit.ArtDrugName1 = data.Art1;
-                visit.ArtDrugDose1 = data.Dose1;
+            visit.ArtDrugName1 = DrugAt(0); visit.ArtDrugDose1 = DoseAt(0);
+            visit.ArtDrugName2 = DrugAt(1); visit.ArtDrugDose2 = DoseAt(1);
+            visit.ArtDrugName3 = DrugAt(2); visit.ArtDrugDose3 = DoseAt(2);
+            visit.ArtDrugName4 = DrugAt(3); visit.ArtDrugDose4 = DoseAt(3);
+            visit.ArtDrugName5 = DrugAt(4); visit.ArtDrugDose5 = DoseAt(4);
 
-                combinedDrug.Append(data.Art1);
-                combinedDose.Append(data.Dose1);
-
-                if (data.Tab > 1)
-                {
-                    visit.ArtDrugName2 = data.Art2;
-                    visit.ArtDrugDose2 = data.Dose2;
-
-                    combinedDrug.Append('+');
-                    combinedDose.Append('+');
-
-                    combinedDrug.Append(data.Art2);
-                    combinedDose.Append(data.Dose2);
-                }
-
-                if (data.Tab > 2)
-                {
-                    visit.ArtDrugName3 = data.Art3;
-                    visit.ArtDrugDose3 = data.Dose3;
-
-                    combinedDrug.Append('+');
-                    combinedDose.Append('+');
-
-                    combinedDrug.Append(data.Art3);
-                    combinedDose.Append(data.Dose3);
-                }
-
-                if (data.Tab > 3)
-                {
-                    visit.ArtDrugName4 = data.Art4;
-                    visit.ArtDrugDose4 = data.Dose4;
-
-                    combinedDrug.Append('+');
-                    combinedDose.Append('+');
-
-                    combinedDrug.Append(data.Art4);
-                    combinedDose.Append(data.Dose4);
-                }
-
-                if (data.Tab > 4)
-                {
-                    visit.ArtDrugName5 = data.Art5;
-                    visit.ArtDrugDose5 = data.Dose5;
-
-                    combinedDrug.Append('+');
-                    combinedDose.Append('+');
-
-                    combinedDrug.Append(data.Art5);
-                    combinedDose.Append(data.Dose5);
-                }
-
-                visit.ArtDrugCombined = combinedDrug.ToString();
-                visit.ArtDosageCombined = combinedDose.ToString();
-            }
             DialogResult = true;
         }
 
@@ -268,24 +484,5 @@ namespace OpenMRSLite.Dialogs
             DialogResult = false;
         }
 
-        private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            string tabItem = ((sender as TabControl).SelectedItem as TabItem).Header as string;
-            switch (tabItem)
-            {
-                case "Adult Art":
-                    IsChildArt = false;
-                    loadAdultDrugs();
-                    break;
-
-                case "Child Art":
-                    IsChildArt = true;
-                    loadChildDrugs();
-                    break;
-
-                default:
-                    return;
-            }
-        }
     }
 }

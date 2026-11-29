@@ -55,13 +55,31 @@ namespace OpenMRSLite
         private void btnSavePatient_Click(object sender, RoutedEventArgs e)
         {
             btnSavePatient.Focus();
-            if (!ValidateRequiredPatientFields())
-                return;
+            if (SavePatientRecord())
+                MessageBox.Show("Patient record saved successfully.", "Patient Saved");
+        }
 
-            if (data.SavePatient())            
-                MessageBox.Show("Patient record saved successfully.", "Patient Saved");   
-            else
-                MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
+        /// <summary>
+        /// Validates and saves the patient with everything on the white card (visits included).
+        /// Shows the validation / duplicate message itself and returns false if it could not save.
+        /// </summary>
+        private bool SavePatientRecord()
+        {
+            if (!ValidateRequiredPatientFields())
+                return false;
+
+            if (data.SavePatient())
+                return true;
+
+            MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
+            return false;
+        }
+
+        // Called after a visit is added or changed from the visit dialog, so it is stored straight away.
+        private void SaveAfterVisitChange()
+        {
+            if (SavePatientRecord())
+                MessageBox.Show("Visit saved.", "Visit Saved");
         }
 
         private bool ValidateRequiredPatientFields()
@@ -727,11 +745,12 @@ namespace OpenMRSLite
                         data.Visits.Add(dialog.data);
                         refreshVisits();
                         checkArtInitDateFromVisit(dialog.data);
+                        SaveAfterVisitChange();
                     }
                     else
                         MessageBox.Show("You need to fill up the reason!", "ART Check");
-                }                    
-            }                
+                }
+            }
         }
         private void dgVisits_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelVisits.Add(e.Items.First() as VisitModel);
         private void dgVisits_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -753,6 +772,7 @@ namespace OpenMRSLite
                             data.Visits.Add(dialog.data);
                             refreshVisits();
                             checkArtInitDateFromVisit(dialog.data);
+                            SaveAfterVisitChange();
                         }
                         else
                         {

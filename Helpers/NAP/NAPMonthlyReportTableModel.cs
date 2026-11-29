@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace OpenMRSLite.Helpers.NAP
 {
@@ -491,13 +493,51 @@ namespace OpenMRSLite.Helpers.NAP
             }
         }
 
+        // Regimen names the switch in groupDrugs recognises (keep in sync with its cases).
+        private static readonly string[] KnownRegimens =
+        {
+            "TDF/3TC/EFV", "TDF/3TC+EFV", "TDF/3TC/DTG", "TDF/3TC+DTG", "3TC+DTG+TAF",
+            "ABC/3TC/EFV", "ABC/3TC+EFV", "ABC/3TC/DTG", "ABC/3TC+DTG", "AZT/3TC/EFV", "AZT/3TC+EFV",
+            "ABC+3TC+TDF+EFV", "AZT+3TC+EFV+TDF", "AZT/3TC/ABC", "AZT/3TC+ABC", "TDF+AZT+3TC",
+            "AZT/3TC/DTG", "AZT/3TC+DTG",
+            "TDF/3TC/LPV/r", "AZT/3TC/LPV/r", "ABC/3TC/LPV/r", "TDF/3TC/ATV/r", "AZT/3TC/ATV/r", "ABC/3TC/ATV/r",
+            "TDF/3TC+LPV/r", "AZT/3TC+LPV/r", "ABC/3TC+LPV/r", "TDF/3TC+ATV/r", "AZT/3TC+ATV/r", "ABC/3TC+ATV/r",
+            "TDF+AZT+3TC+LPV/r", "ABC+AZT+3TC+LPV/r", "TDF+AZT+3TC+ATV/r", "TDF+ABC+3TC+LPV/r",
+        };
+
+        // Drug-set key -> first known name with those drugs, e.g. "3TC+DTG+TDF" -> "TDF/3TC/DTG".
+        private static readonly Dictionary<string, string> KnownRegimenByDrugs =
+            KnownRegimens.GroupBy(RegimenDrugKey).ToDictionary(g => g.Key, g => g.First());
+
+        // Order-independent key for a regimen; '/' and '+' both separate drugs, boosted drugs like "LPV/r" stay whole.
+        private static string RegimenDrugKey(string regimen)
+        {
+            var drugs = regimen.Replace("LPV/r", "LPV_r").Replace("ATV/r", "ATV_r").Replace("DRV/r", "DRV_r")
+                               .Split('+', '/')
+                               .Select(d => d.Trim().ToUpperInvariant())
+                               .Where(d => d.Length > 0)
+                               .OrderBy(d => d, StringComparer.Ordinal);
+            return string.Join("+", drugs);
+        }
+
+        /// <summary>
+        /// Maps a regimen saved one drug per column (e.g. "TDF+3TC+DTG") to the name
+        /// groupDrugs recognises (e.g. "TDF/3TC/DTG"). Unknown regimens are returned unchanged.
+        /// </summary>
+        private static string NormalizeRegimen(string regimen)
+        {
+            if (KnownRegimens.Contains(regimen)) return regimen;
+            string known;
+            return KnownRegimenByDrugs.TryGetValue(RegimenDrugKey(regimen), out known) ? known : regimen;
+        }
+
         // Group By Drugs
         public void groupDrugs(NAPReportDataModel pt)
         {
             if (pt.currentRegimen.Length == 0)
                 return;
-            
-            var regimen = pt.currentRegimen;
+
+            var regimen = NormalizeRegimen(pt.currentRegimen);
             switch(regimen)
             {
                 // First Line

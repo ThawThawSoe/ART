@@ -40,11 +40,17 @@ namespace OpenMRSLite.Helpers
         public static Dictionary<string, Int32> ArtSingleDrugDic = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public static Dictionary<string, string> ArtSingleDoseDic = new Dictionary<string, string>();
 
-        public static Dictionary<string, Int32> ArtChildSingleDrugDic = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        public static Dictionary<string, string> ArtChildSingleDoseDic = new Dictionary<string, string>();
-
         public static List<string> MultiDoseList = new List<string>();
-        public static List<string> ChildMultiDoseList = new List<string>();
+
+        /// <summary>One drug from RegimenProperties.xml with its dialog placement and doses, in file order.</summary>
+        public class RegimenDrugInfo
+        {
+            public string Id;
+            public int Column;   // 1-4; 0 when the XML has no valid column
+            public string Group; // drugs with the same group in a column share one dropdown; "" = own dropdown
+            public List<string> Doses = new List<string>();
+        }
+        public static List<RegimenDrugInfo> RegimenDrugs = new List<RegimenDrugInfo>();
         public static void InitData()
         {
             loadArtCommentMap();
@@ -55,20 +61,20 @@ namespace OpenMRSLite.Helpers
             loadPsiArtCommentMap();
             loadPsiRevArtCommentMap();
             loadPsiArtLineMap();
-            loadAdultRegimenPropertiesFile();
-            loadChildRegimenPropertiesFile();
+            loadRegimenPropertiesFile();
         }
 
         #region Init Functions
 
-        public static void loadAdultRegimenPropertiesFile()
+        public static void loadRegimenPropertiesFile()
         {
             ArtSingleDrugDic = new Dictionary<string, int>();
             ArtSingleDoseDic = new Dictionary<string, string>();
             MultiDoseList = new List<string>();
+            RegimenDrugs = new List<RegimenDrugInfo>();
             XmlDocument doc = new XmlDocument();
-            doc.Load("RegimenAdultProperties.xml");
-            
+            doc.Load("RegimenProperties.xml");
+
             if(doc.DocumentElement.Name == "regimens")
             {
                 foreach (XmlNode artNode in doc.DocumentElement.ChildNodes)
@@ -80,8 +86,20 @@ namespace OpenMRSLite.Helpers
                         var flag = Convert.ToInt32(artNode.Attributes["multidose"].Value);
                         if (flag == 1) MultiDoseList.Add(art);
 
+                        // Placement in the Current ART dialog (column 1-4, optional shared-dropdown group).
+                        int column;
+                        var drugInfo = new RegimenDrugInfo
+                        {
+                            Id = art,
+                            Column = int.TryParse(artNode.Attributes["column"]?.Value, out column) ? column : 0,
+                            Group = artNode.Attributes["group"]?.Value ?? ""
+                        };
+                        RegimenDrugs.Add(drugInfo);
+
                         foreach (XmlNode doseNode in artNode.ChildNodes)
                         {
+                            if (doseNode.Name != "dose") continue; // skip comments etc.
+                            drugInfo.Doses.Add(doseNode.InnerText);
                             var name = string.Concat(art, " (", doseNode.InnerText, "mg)");
                             if (val == 1) ArtSingleDrugDic.Add(name, 1);
                             else ArtSingleDrugDic.Add(name, 1 << val);
@@ -141,91 +159,6 @@ namespace OpenMRSLite.Helpers
                             { "TAF", "25" },
                             { "RTV", "100" }
                         };*/
-                    #endregion
-                }
-            }
-        }
-        public static void loadChildRegimenPropertiesFile()
-        {
-            ArtChildSingleDrugDic = new Dictionary<string, int>();
-            ArtChildSingleDoseDic = new Dictionary<string, string>();
-            ChildMultiDoseList = new List<string>();
-            XmlDocument doc = new XmlDocument();
-            doc.Load("RegimenChildProperties.xml");
-
-            if (doc.DocumentElement.Name == "regimens")
-            {
-                foreach (XmlNode artNode in doc.DocumentElement.ChildNodes)
-                {
-                    if (artNode.Name == "regimen")
-                    {
-                        var art = artNode.Attributes["id"].Value;
-                        var val = Convert.ToInt32(artNode.Attributes["value"].Value);
-                        var flag = Convert.ToInt32(artNode.Attributes["multidose"].Value);
-
-                        foreach (XmlNode doseNode in artNode.ChildNodes)
-                        {
-                            var name = string.Concat(art, " (", doseNode.InnerText, "mg)");
-                            if (flag == 1) ChildMultiDoseList.Add(name);
-
-                            if (val == 1) ArtChildSingleDrugDic.Add(name, 1);
-                            else ArtChildSingleDrugDic.Add(name, 1 << val);
-                            ArtChildSingleDoseDic.Add(name, doseNode.InnerText);
-                        }
-                    }
-
-                    #region Default Regimen
-                    /*ChildMultiDoseList = new List<string> { "EFV", "DRV/r" };
-                    ArtChildSingleDrugDic = new Dictionary<string, Int32>
-                    {
-                        { "TDF", 1 << 10 },
-                        { "3TC", 1 },
-                        { "EFV (400mg)", 1 << 7 },
-                        { "DTG", 1 << 4 },
-
-                        { "ABC", 1 << 2 },
-                        { "TAF", 1 << 17 },
-                        { "EFV (600mg)", 1 << 7 },
-                        { "AZT", 1 << 3 },
-
-                        { "LPV/r", 1 << 15 },
-                        { "ATV/r", 1 << 14 },
-                        { "DRV/r (600mg)", 1 << 13 },
-                        { "RTV", 1 << 12 },
-
-                        { "d4T", 1 << 5 },
-                        { "ddi", 1 << 6 },
-                        { "DRV/r (800mg)", 1 << 13 },
-                        { "NVP", 1 << 9 },
-
-                        { "ETR", 1 << 16 }, // new
-                        { "ETV", 1 << 16 }, // new
-                        { "FTC", 1 << 8 },
-                        { "RAL", 1 << 11 }
-                    };
-                    ArtChildSingleDoseDic = new Dictionary<string, string>
-                    {
-                        { "3TC", "300" },
-                        { "ABC", "600" },
-                        { "ATV/r", "300/50" },
-                        { "AZT", "300" },
-                        { "d4T", "300" },
-                        { "ddi", "300" },
-                        { "DRV/r (600mg)", "600/50" },
-                        { "DRV/r (800mg)", "800/50" },
-                        { "DTG", "50" },
-                        { "EFV (400mg)", "400" },
-                        { "EFV (600mg)", "600" },
-                        { "ETR", "300" },
-                        { "ETV", "200" },
-                        { "FTC", "200" },
-                        { "LPV/r", "400/50" },
-                        { "NVP", "200" },
-                        { "RAL", "400" },
-                        { "TDF", "300" },
-                        { "TAF", "25" },
-                        { "RTV", "100" }
-                    };*/
                     #endregion
                 }
             }
@@ -667,17 +600,9 @@ namespace OpenMRSLite.Helpers
         }
         #endregion
 
-        public static ArtRegimenModel checkArtRegimen(Int32 ArtDrug, bool isChildArt, Dictionary<string,string> selectedList)
+        public static ArtRegimenModel checkArtRegimen(Int32 ArtDrug, Dictionary<string,string> selectedList)
         {
-            Dictionary<string, string> doseDic = new Dictionary<string, string>();
-            if (isChildArt)
-            {
-                doseDic = ArtChildSingleDoseDic;
-            }
-            else
-            {
-                doseDic = ArtSingleDoseDic;
-            }
+            var doseDic = ArtSingleDoseDic;
 
             var data = new ArtRegimenModel();
             if (ArtCommentMap.ContainsKey(ArtDrug))
