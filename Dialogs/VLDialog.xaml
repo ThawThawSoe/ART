@@ -1,64 +1,202 @@
-﻿<Window x:Class="OpenMRSLite.Dialogs.VLDialog"
+<Window x:Class="OpenMRSLite.Dialogs.VLDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:OpenMRSLite.Dialogs"
-        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"        
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:helper="clr-namespace:OpenMRSLite.Helpers"
-        mc:Ignorable="d"
-        Title="HIV Viral Load Requisition Form" Height="500" Width="900" WindowStartupLocation="CenterScreen">
-    <Grid Margin="50">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="10" />
-            <ColumnDefinition Width="90*" />
-            <ColumnDefinition Width="75*" />
-            <ColumnDefinition Width="110*" />
-            <ColumnDefinition Width="120*" />
-            <ColumnDefinition Width="120*" />
-            <ColumnDefinition Width="110*" />
-            <ColumnDefinition Width="10" />
-        </Grid.ColumnDefinitions>
+        Title="HIV Viral Load Requisition Form" Width="860" Height="700"
+        MinWidth="760" MinHeight="580" WindowStartupLocation="CenterScreen"
+        Background="#F1F6F7" Foreground="#152E3E" FontFamily="Segoe UI"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D4E2E8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+        <Style x:Key="CardHeader" TargetType="Border">
+            <Setter Property="Background" Value="#EAF3F5"/>
+            <Setter Property="BorderBrush" Value="#D4E2E8"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="CornerRadius" Value="9,9,0,0"/>
+            <Setter Property="Padding" Value="16,12"/>
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#496171"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#152E3E"/>
+            <Setter Property="Margin" Value="0,7,0,10"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Field" TargetType="Control">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#152E3E"/>
+            <Setter Property="BorderBrush" Value="#BFCFD8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="#0F8B8D"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.55"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource Field}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DatePicker" BasedOn="{StaticResource Field}">
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+        <Style TargetType="xctk:TimePicker" BasedOn="{StaticResource Field}"/>
+        <Style TargetType="Button">
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="18,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#0B7779"/>
+            <Setter Property="BorderBrush" Value="#0F8B8D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="surface" CornerRadius="6" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="surface" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="surface" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="surface" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="24">
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
-            <RowDefinition Height="1*" />
-            <RowDefinition Height="1*" />
-            <RowDefinition Height="1*" />
-            <RowDefinition Height="1*" />
-            <RowDefinition Height="1*" />
-            <RowDefinition Height="1*" />
-            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Label Style="{StaticResource SmallLabel}" Content="Reason for Test" Grid.Column="1" Grid.Row="1" Height="28" />
-        <CheckBox x:Name="cbRoutine" Grid.Column="2" Grid.Row="1" Content="Routine" Click="Reason_Checked"
-                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163629}" Style="{StaticResource SmallCheckBox}"/>
-        <CheckBox x:Name="cbTargeted" Grid.Column="3" Grid.Row="1" Content="Targeted   ----" Click="Reason_Checked" 
-                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163630}" Style="{StaticResource SmallCheckBox}"/> <!--163628-->
-        <CheckBox x:Name="cbClFailure" Grid.Column="4" Grid.Row="1" Content="Clinical Failure" Click="Targeted_Checked" IsEnabled="False"
-                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163631}" Style="{StaticResource SmallCheckBox}"/>
-        <CheckBox x:Name="cbImFailure" Grid.Column="5" Grid.Row="1" Content="Immunological Failure" Click="Targeted_Checked"  IsEnabled="False"
-                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163632}" Style="{StaticResource SmallCheckBox}"/>
-        <CheckBox x:Name="cbRepeated" Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="2" Content="Repeated after enhanced adherence" Click="Reason_Checked"
-                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163633}" Style="{StaticResource SmallCheckBox}"/>
-        <CheckBox x:Name="cbOther" Grid.Column="4" Grid.Row="2" Content="others(Please specify)" Click="Reason_Checked" 
-                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163634}" Style="{StaticResource SmallCheckBox}"/>
-        <TextBox Style="{StaticResource SmallTextBox}" x:Name="txtResonOthers" IsEnabled="False" Grid.Column="5" Grid.Row="2" Grid.ColumnSpan="2" 
-                 Text="{Binding VLReasonOther, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/> <!-- 163634 -->
-        <Label Style="{StaticResource SmallLabel}" Content="Specimen Type" Grid.Column="1" Grid.Row="3" Height="27" Margin="4.6,15.4,5.2,14.4" />
-        <CheckBox x:Name="cbPlasma" Content="Plasma**" Grid.Column="2" Grid.Row="3" Checked="Specimen_Checked"
-                  IsChecked="{Binding Specimentype, Mode=TwoWay, Converter={helper:SpecimenTypeConverter}, ConverterParameter=163636}" Style="{StaticResource SmallCheckBox}"/>
-        <CheckBox x:Name="cbWholeBd" Content="Whole Blood**" Grid.Column="3" Grid.Row="3" Checked="Specimen_Checked"
-                  IsChecked="{Binding Specimentype, Mode=TwoWay, Converter={helper:SpecimenTypeConverter}, ConverterParameter=163637}"  Style="{StaticResource SmallCheckBox}"/>
-        <CheckBox x:Name="cbDbs" Content="DBS" Grid.Column="4" Grid.Row="3" Checked="Specimen_Checked" 
-                  IsChecked="{Binding Specimentype, Mode=TwoWay, Converter={helper:SpecimenTypeConverter}, ConverterParameter=163638}"  Style="{StaticResource SmallCheckBox}"/>
-        <Label Style="{StaticResource SmallLabel}" Content="Specimen Date" Grid.Column="1" Grid.Row="4" Height="27" Margin="4.6,15.4,5.2,14.4" />
-        <Label Style="{StaticResource SmallLabel}" Content="Specimen Time" Grid.Column="1" Grid.Row="5" Height="27" Margin="4.6,15.4,5.2,14.4" />
-        <DatePicker x:Name="dpSpecimenDt" Style="{StaticResource RequiredStyle}" FontSize="12" Grid.Column="2" Grid.ColumnSpan="2" Grid.Row="4" SelectedDate="{Binding VLSampleCollectDt, Mode=TwoWay}" SelectedDateChanged="DPSpecimenDt_SelectedDateChanged"/>
-        <xctk:TimePicker x:Name="tpSpecimenTime" Grid.Column="2" Grid.ColumnSpan="2" Grid.Row="5" Height="25" ValueChanged="TPSpecimenTime_ValueChanged" Format="Custom" FormatString="HH:mm" Margin="5,0,5,0"/>
-        <StackPanel Orientation="Horizontal" Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="6" HorizontalAlignment="Center">
-            <Button Content="OK" Width="80" Height="30" Margin="5" Click="BtnOk_Click"/>
-            <Button Content="Print" Width="80" Height="30" Margin="5" Click="BtnPrint_Click"/>
-            <Button Content="Cancel" Width="80" Height="30" Margin="5" Click="BtnCancle_Click"/>
+        <StackPanel Margin="0,0,0,20">
+            <TextBlock Text="HIV Viral Load" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="Requisition Form" FontSize="14" Foreground="#496171" Margin="0,4,0,0"/>
         </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,10,0">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardHeader}">
+                            <TextBlock Text="Reason for Test" FontSize="16" FontWeight="SemiBold"/>
+                        </Border>
+                        <Grid Margin="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <CheckBox x:Name="cbRoutine" Content="Routine" Click="Reason_Checked"
+                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163629}"/>
+                                <CheckBox x:Name="cbRepeated" Content="Repeated after enhanced adherence" Click="Reason_Checked"
+                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163633}"/>
+                                <CheckBox x:Name="cbOther" Content="Other (please specify)" Click="Reason_Checked" 
+                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163634}"/>
+                                <Label Content="Specify other reason" Target="{Binding ElementName=txtResonOthers}" Margin="0,4,0,7"/>
+                                <TextBox x:Name="txtResonOthers" IsEnabled="False" 
+                 Text="{Binding VLReasonOther, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <CheckBox x:Name="cbTargeted" Content="Targeted" Click="Reason_Checked" 
+                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163630}"/>
+                                <Border Background="#F5F8FA" BorderBrush="#D4E2E8" BorderThickness="1"
+                                        CornerRadius="6" Padding="12,6" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <CheckBox x:Name="cbClFailure" Content="Clinical Failure" Click="Targeted_Checked" IsEnabled="False"
+                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163631}"/>
+                                        <CheckBox x:Name="cbImFailure" Content="Immunological Failure" Click="Targeted_Checked"  IsEnabled="False"
+                  IsChecked="{Binding VLReason, Mode=TwoWay, Converter={helper:VlReasonConverter}, ConverterParameter=163632}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardHeader}">
+                            <TextBlock Text="Specimen Details" FontSize="16" FontWeight="SemiBold"/>
+                        </Border>
+                        <StackPanel Margin="16">
+                            <Label Content="Specimen Type"/>
+                            <WrapPanel Margin="0,0,0,12">
+                                <Border Margin="0,0,28,0"><CheckBox x:Name="cbPlasma" Content="Plasma**" Checked="Specimen_Checked"
+                  IsChecked="{Binding Specimentype, Mode=TwoWay, Converter={helper:SpecimenTypeConverter}, ConverterParameter=163636}"/></Border>
+                                <Border Margin="0,0,28,0"><CheckBox x:Name="cbWholeBd" Content="Whole Blood**" Checked="Specimen_Checked"
+                  IsChecked="{Binding Specimentype, Mode=TwoWay, Converter={helper:SpecimenTypeConverter}, ConverterParameter=163637}"/></Border>
+                                <CheckBox x:Name="cbDbs" Content="DBS" Checked="Specimen_Checked" 
+                  IsChecked="{Binding Specimentype, Mode=TwoWay, Converter={helper:SpecimenTypeConverter}, ConverterParameter=163638}"/>
+                            </WrapPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <Label Target="{Binding ElementName=dpSpecimenDt}">
+                                        <TextBlock><Run Text="Specimen Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                    </Label>
+                                    <DatePicker x:Name="dpSpecimenDt" SelectedDate="{Binding VLSampleCollectDt, Mode=TwoWay}" SelectedDateChanged="DPSpecimenDt_SelectedDateChanged"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="Specimen Time" Target="{Binding ElementName=tpSpecimenTime}"/>
+                                    <xctk:TimePicker x:Name="tpSpecimenTime" ValueChanged="TPSpecimenTime_ValueChanged" Format="Custom" FormatString="HH:mm"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="#D4E2E8" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,4,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Click="BtnCancle_Click" Foreground="#496171" BorderBrush="#BFCFD8" Margin="0,0,10,0"/>
+                <!--<Button Content="Print" Click="BtnPrint_Click" Margin="0,0,10,0"/>-->
+                <Button Content="OK" Click="BtnOk_Click" Background="#0F8B8D" Foreground="White"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

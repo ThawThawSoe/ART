@@ -263,7 +263,7 @@
         </Border>
 
         <TabControl Grid.Row="1" Style="{StaticResource VisitTabControlStyle}">
-            <TabItem Header="Current Visit" Style="{StaticResource VisitTabItemStyle}">
+            <TabItem Header="Enrollment information" Style="{StaticResource VisitTabItemStyle}">
                 <TabControl>
             <!--#region Patient Identification Tab-->
             <TabItem Header="1. Identification">
@@ -366,7 +366,7 @@
                                         </StackPanel>
                                   </Grid>
                                     <StackPanel Grid.Row="2" Grid.Column="2">
-                                        <Label><TextBlock><Run Text="Gender"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                        <Label><TextBlock><Run Text="Sex"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
                                                 <ComboBox x:Name="comboGender" SelectedValuePath="Tag"  SelectionChanged="comboGender_SelectionChanged" SelectedValue="{Binding CurrentPatient.Gender}">
                                                     <ComboBoxItem Tag="1" Content="Male"/>
                                                     <ComboBoxItem Tag="2" Content="Female"/>
@@ -509,7 +509,18 @@
                                         <Label Content="Previous Clinic Name"/>
                                         <TextBox x:Name="txtPrevClinic" Text="{Binding CurrentPatient.NameOfPrevClinic, UpdateSourceTrigger=PropertyChanged}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Row="3" Grid.Column="0" Visibility="Collapsed">
+                                    <StackPanel Grid.Row="3" Style="{StaticResource TransferInFieldsStyle}">
+                                                <Label>
+                                                    <TextBlock><Run Text="Previous Clinic Type"/></TextBlock>
+                                                </Label>
+                                        <Grid>
+                                                    <ComboBox x:Name="comboPrevClinicType" SelectedValuePath="Tag"   SelectedValue="{Binding CurrentPatient.PrevClinicType}">
+                                                        <ComboBoxItem Tag="1" Content="Internal"/>
+                                                        <ComboBoxItem Tag="2" Content="External"/>
+                                                    </ComboBox>
+                                         </Grid>
+                                    </StackPanel>
+                                                <StackPanel Grid.Row="3" Grid.Column="0" Visibility="Collapsed">
                                         <Label x:Name="lblMultiSite" Content="Current Site Name" />
                                         <DockPanel>
                                             <Border DockPanel.Dock="Right">

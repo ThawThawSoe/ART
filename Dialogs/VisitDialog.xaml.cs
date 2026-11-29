@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using OpenMRSLite.Models.Local;
+using OpenMRSLite.DAL;
 using OpenMRSLite.Helpers;
 using System.Text.RegularExpressions;
 using System.Diagnostics.Eventing.Reader;
@@ -26,6 +27,7 @@ namespace OpenMRSLite.Dialogs
     public partial class VisitDialog : Window
     {
         public VisitModel data { get; set; } = new VisitModel();
+        public PatientModel CurrentPatient { get; private set; }
         
         public VisitDialog()
         {
@@ -37,15 +39,38 @@ namespace OpenMRSLite.Dialogs
 
         public VisitDialog(VisitModel visit)
         {
+            //InitializeComponent();
+            //InitForm();
+            //this.data = visit;
+            //DataContext = this.data;
+            //InitData();
+            this.data = visit ?? throw new ArgumentNullException(nameof(visit));
             InitializeComponent();
             InitForm();
             this.data = visit;
             DataContext = this.data;
             InitData();
+
+
         }
 
         private void InitForm()
         {
+            CurrentPatient = data.PatientId > 0
+                ? LocalDb.Instance.db.Table<PatientModel>()
+                    .FirstOrDefault(patient => patient.PatientId == data.PatientId)
+                : null;
+            
+            
+                
+                Console.WriteLine("entry point " + CurrentPatient.TransferInDt);
+                if((CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && (CurrentPatient.TransferInDt.HasValue))
+                {
+                  dpVisitDt.DisplayDateStart = CurrentPatient.TransferInDt.Value.Date;
+                }
+               
+            
+
             comboTbClassification.ItemsSource = GlobalVars.TbClassificationDict;
             comboTbClassification.DisplayMemberPath = "Value";
             comboTbClassification.SelectedValuePath = "Key";
@@ -86,6 +111,7 @@ namespace OpenMRSLite.Dialogs
             townships = townships.OrderBy(x => x).ToList();
             comboTbTownship.ItemsSource = townships;
             dpVisitDt.DisplayDateEnd = DateTime.Now;
+
         }
 
         // Init According to data
@@ -354,12 +380,15 @@ namespace OpenMRSLite.Dialogs
             {
                data.IPTEligible = true;
                lblIptEligible.Content = "TPT is eligible";
-               comboIptDecision.IsEnabled = true;           
+                lblIptEligible.Foreground = Brushes.Blue;
+
+                comboIptDecision.IsEnabled = true;           
             }
             else
             {
                 data.IPTEligible = false;
                 lblIptEligible.Content = "TPT is not eligible";
+                lblIptEligible.Foreground = Brushes.Red;
 
                 comboIptDecision.IsEnabled = false;
                 comboIptDecision.SelectedValue = null;
@@ -499,6 +528,32 @@ namespace OpenMRSLite.Dialogs
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
+            // CurrentPatient = data.PatientId > 0
+            //     ? LocalDb.Instance.db.Table<PatientModel>()
+            //       .FirstOrDefault(patient => patient.PatientId == data.PatientId)
+            //    : null;
+
+            
+                var visitList = LocalDb.Instance.db.Table<VisitModel>()
+                            .Where(v => v.PatientId == data.PatientId)
+                            .OrderByDescending(v => v.VisitDt)
+                            .ToList();             
+
+                if (visitList.Count == 0 && (CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && 
+                   (dpVisitDt.SelectedDate.HasValue && CurrentPatient?.TransferInDt != null) )
+                {
+
+
+                    if(dpVisitDt.SelectedDate.Value != CurrentPatient.TransferInDt.Value)
+                    {
+                        MessageBox.Show("Visit date must be the same as the transfer-in date.");
+                        return;
+                    }
+
+
+                }
+         
+
             if (data.IPTDecision.HasValue)
             {
                 data.IPT = data.IPTDecision.Value;

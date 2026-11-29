@@ -160,10 +160,14 @@ namespace OpenMRSLite.Helpers
         public static Dictionary<int, string> ArtSwitchReasonDict = new Dictionary<int, string>();
         public static Dictionary<int, string> ArtStopReasonDict = new Dictionary<int, string>();
 
+        public static Dictionary<int, string> PrevClinicTypeDict = new Dictionary<int, string>();
+
+
+
         public static Dictionary<string, string> oiDcit = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase)
         {
             { "CMV", "Cytomegalovirus" },
-            { "D", "Diarrhoea" },
+            { "D", "Chronic Diarrhoea" },
             { "ETB", "Extrapulmonary Tuberculosis" },
             { "H", "Genital herpes" },
             { "HIS", "Histoplasmosis" },
@@ -174,7 +178,7 @@ namespace OpenMRSLite.Helpers
             { "OesC", "Oesophageal Candidiasis" },
             { "P", "Penicilliosis" },
             { "PCP", "Pneumocystis jerovici pneumonia" },
-            { "PGL", "Progressive Generalized Lymphadenopathy" },
+            { "PGL", "Persistent Generalized Lymphadenopathy" },
             { "PPE", "Pruritic papular eruptions" },
             { "S", "Scabies" },
             { "SD", "Seborrhoeic Pruritic" },
@@ -795,6 +799,12 @@ namespace OpenMRSLite.Helpers
             EntryPointsDict.Add(11, "Others");
             EntryPointsDict.Add(12, "Transfer in Pre ART from another clinic");
             EntryPointsDict.Add(13, "Transfer in ART from another clinic");
+        }
+
+        private static void loadPrevClinicType()
+        {
+            PrevClinicTypeDict.Add(1, "Internal");
+            PrevClinicTypeDict.Add(2, "External");
         }
         private static void loadEnrollment()
         {

@@ -226,7 +226,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpVisitDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Date of visit" />
+                                                                <Run Text="Visit Date" />
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
@@ -237,7 +237,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpNextApptDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Date of next visit" />
+                                                                <Run Text="Next Appointment Date" />
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
@@ -259,7 +259,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=txtHeight}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Height" />
+                                                                <Run Text="Height (cm)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <TextBox x:Name="txtHeight" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding Height}" />
@@ -445,8 +445,8 @@
                                         <Border Style="{StaticResource VisitCardHeader}">
                                             <TextBlock Text="Viral Load" Style="{StaticResource VisitCardTitle}" />
                                         </Border>
-                                        <StackPanel Margin="16">
-                                            <Button x:Name="btnVL" Content="Open viral-load form" Click="btnVL_Click" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                                        <StackPanel Margin="16">                                            
+                                            <Button x:Name="btnVL" Content="Open viral-load form" Background="#0F8B8D" BorderBrush="#0F8B8D" Foreground="White" Click="btnVL_Click" HorizontalAlignment="Left" Margin="0,0,0,12" />
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -949,7 +949,7 @@
                                         </Border>
                                         <StackPanel Margin="16">
                                             <CheckBox x:Name="cbReferTB" Content="Refer to TB Center" IsChecked="{Binding ReferTB}" Checked="cbReferTB_Checked" Unchecked="cbReferTB_Unchecked" />
-                                            <Label x:Name="lblIptEligible" Content="{Binding IPTEligible}" Foreground="Red" />
+                                            <Label x:Name="lblIptEligible" Content="{Binding IPTEligible}"  />
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -1069,7 +1069,7 @@
         </TabControl>
         <Border Grid.Row="2" BorderBrush="#D4E2E8" BorderThickness="0,1,0,0" Padding="0,16,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="btnCancel" Content="Cancel" Click="btnCancel_Click" MinWidth="120" Foreground="#152E3E" BorderBrush="#A3B3BD" />
+                <Button x:Name="btnCancel" Content="Cancel" Click="btnCancel_Click" MinWidth="145" Margin="12,0,0,0" Foreground="#152E3E" BorderBrush="#A3B3BD" />
                 <Button x:Name="btnOK" Content="Save Visit" Click="btnOK_Click" Background="#0F8B8D" BorderBrush="#0F8B8D" Foreground="White" MinWidth="145" Margin="12,0,0,0" />
             </StackPanel>
         </Border>

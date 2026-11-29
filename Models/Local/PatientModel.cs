@@ -78,6 +78,8 @@ namespace OpenMRSLite.Models.Local
         public string EntryPointOther { get; set; }
         public string NameOfPrevClinic { get; set; }
         public DateTime? TransferInDt { get; set; }
+
+        public int PrevClinicType { get; set; }
         #endregion
 
         #region Family History

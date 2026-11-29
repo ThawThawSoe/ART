@@ -398,11 +398,11 @@
                         </syncfusion:ColumnSeries>
                     </syncfusion:SfChart>
                     <!-- GRAPH FOOTER -->
-                    <Label x:Name="lblGrapFooter" Grid.Row="2" Content="ARTCare eHealth System" HorizontalContentAlignment="Center" FontSize="11" Foreground="#8193A5" Padding="0" Margin="0,8,0,0" />
+                    <Label x:Name="lblGrapFooter" Grid.Row="2" Content="" HorizontalContentAlignment="Center" FontSize="11" Foreground="#8193A5" Padding="0" Margin="0,8,0,0" />
                 </Grid>
             </Border>
             <!-- FOOTER -->
-            <TextBlock Grid.Row="3" Text="Healthcare Management System" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="10" />
+            <TextBlock Grid.Row="3" Text="REACH Care eHealth Management System" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="10" />
         </Grid>
     </Grid>
 </Window>

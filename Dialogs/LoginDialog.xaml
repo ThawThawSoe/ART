@@ -117,11 +117,18 @@
                         Background="#E0F2EE"
                         CornerRadius="12"
                         Padding="13,8">
+                    <StackPanel HorizontalAlignment="Right">
                     <TextBlock x:Name="versionText"
                                Text="{Binding Title}"
                                Foreground="#086458"
                                FontSize="13"
                                FontWeight="Bold" />
+                    <TextBlock x:Name="tomorrowText"
+                               HorizontalAlignment="Right"
+                               Margin="0,4,0,0"
+                               Foreground="#496171"
+                               FontSize="12" />
+                    </StackPanel>
                 </Border>
             </DockPanel>
         </Border>

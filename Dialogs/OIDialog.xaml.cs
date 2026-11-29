@@ -39,9 +39,7 @@ namespace OpenMRSLite.Dialogs
                 var cb = new CheckBox
                 {
                     Content = effect.Value,
-                    Tag = effect.Key,
-                    Width = 300,
-                    Height = 50
+                    Tag = effect.Key
                 };
                 cb.Checked += new RoutedEventHandler(checkboxChecked);
                 cb.Unchecked += new RoutedEventHandler(checkboxUnChecked);

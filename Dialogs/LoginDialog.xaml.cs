@@ -26,7 +26,10 @@ namespace OpenMRSLite.Dialogs
             this.DataContext = this;
             var version = Version.Parse(GlobalConst.AppVersion);
             int versionFields = version.Revision > 0 ? 4 : version.Build > 0 ? 3 : 2;
-            Title = $"System Version v{version.ToString(versionFields)}";            
+            Title = $"Beta Version v2.0";
+            string tomorrow = DateTime.Today.AddDays(1).ToString("dd/MMM/yyyy");
+            tomorrowText.Text =  tomorrow;
+            //Title = $"System Version v{version.ToString(versionFields)}";            
             //Title = $"System Version v1.0";
             Site = ConfigurationModel.getCurrentSiteName();
 #if DEBUG

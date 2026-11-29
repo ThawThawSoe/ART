@@ -30,6 +30,7 @@ namespace OpenMRSLite.Models.Local
         public DateTime? OutcomeDt { get; set; }
         public DateTime? OutcomeReportDt { get; set; }
         public string NewClinic { get; set; }
+        public string NewClinicType { get; set; }
 
 
         #region creator and changed_by
