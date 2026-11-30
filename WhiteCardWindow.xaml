@@ -1,4 +1,4 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -249,8 +249,7 @@
                     </StackPanel>
                     <StackPanel Visibility="Collapsed">
                         <TextBox x:Name="txtBlackBookNo" Text="{Binding CurrentPatient.BlackBookId}"/>
-                        <TextBox x:Name="txtINGOARTRegNo" TextChanged="txtINGOARTRegNo_TextChanged" Text="{Binding CurrentPatient.IngoId}"/>
-                        <ComboBox x:Name="comboINGOName" IsEnabled="False" SelectedValue="{Binding CurrentPatient.IngoName}"/>
+                       
                     </StackPanel>
                 </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -315,6 +314,7 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
                                     <StackPanel>
@@ -346,8 +346,21 @@
                                         <TextBox x:Name="txtPatientName" 
                                 Text="{Binding CurrentPatient.Name, UpdateSourceTrigger=PropertyChanged}"/>
                                     </StackPanel>
+                                    <StackPanel Grid.Row="2">
+                                            <Label><TextBlock><Run Text="Previous ART Number"/></TextBlock></Label>
+                                            <TextBox x:Name="txtINGOARTRegNo" TextChanged="txtINGOARTRegNo_TextChanged" Text="{Binding CurrentPatient.IngoId}"/>                                           
+                                       
+                                    </StackPanel>
 
-                                  <Grid Grid.Row="2">
+                                    <StackPanel Grid.Row="2" Grid.Column="2">
+                                                    <Label>
+                                                    <Run Text="Previous ART Place"/>
+                                                    </Label>
+                                                    <ComboBox x:Name="comboINGOName" IsEnabled="False" SelectedValue="{Binding CurrentPatient.IngoName}"/>
+                                                
+                                    </StackPanel>
+
+                                  <Grid Grid.Row="3">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="120"/>
                                             <ColumnDefinition Width="12"/>
@@ -365,7 +378,7 @@
                                                                 SelectedDateChanged="dpDOB_SelectedDateChanged"/>
                                         </StackPanel>
                                   </Grid>
-                                    <StackPanel Grid.Row="2" Grid.Column="2">
+                                    <StackPanel Grid.Row="3" Grid.Column="2">
                                         <Label><TextBlock><Run Text="Sex"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
                                                 <ComboBox x:Name="comboGender" SelectedValuePath="Tag"  SelectionChanged="comboGender_SelectionChanged" SelectedValue="{Binding CurrentPatient.Gender}">
                                                     <ComboBoxItem Tag="1" Content="Male"/>
@@ -373,7 +386,7 @@
                                                 </ComboBox>
                                     </StackPanel>
                                     
-                                    <StackPanel Grid.Row="3">
+                                    <StackPanel Grid.Row="4">
                                                 <Label>
                                                     <TextBlock><Run Text="Disability"/></TextBlock>
                                                 </Label>
@@ -382,7 +395,7 @@
                                                         <ComboBoxItem Tag="2" Content="No"/>
                                                 </ComboBox>
                                     </StackPanel>
-                                   <StackPanel Grid.Row="3" Grid.Column="2">
+                                   <StackPanel Grid.Row="4" Grid.Column="2">
                                                 <Label>
                                                     <TextBlock><Run Text="Internally Displaced Person (IDP)"/></TextBlock>
                                                 </Label>
@@ -392,22 +405,22 @@
                                                 </ComboBox>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="4">
+                                    <StackPanel Grid.Row="5">
                                         <Label Content="Patient's Phone No."/>
                                         <TextBox x:Name="txtPtPhNo" Text="{Binding CurrentPatient.PatientPhoneNo}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Row="4" Grid.Column="2">
+                                    <StackPanel Grid.Row="5" Grid.Column="2">
                                         <Label Content="Patient's Address"/>
                                         <TextBox x:Name="txtPtAddress" Text="{Binding CurrentPatient.Address}"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="5">
+                                    <StackPanel Grid.Row="6">
                                                 <Label>
                                                     <TextBlock><Run Text="State Or Region"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                                 </Label>
                                                 <ComboBox x:Name="comboPtRegion" SelectionChanged="comboPtRegion_SelectionChanged" SelectedValue="{Binding CurrentPatient.Region}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Row="5" Grid.Column="2">
+                                    <StackPanel Grid.Row="6" Grid.Column="2">
                                                 <Label>
                                                     <TextBlock><Run Text="Township"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                                 </Label>
@@ -493,8 +506,24 @@
                                                 </Label>
                                         <Grid>
                                             <ComboBox x:Name="comboEntryPoint" SelectionChanged="comboEntryPoint_SelectionChanged" SelectedValue="{Binding CurrentPatient.EntryPoint}"/>
-                                            <TextBox Visibility="Hidden" x:Name="txtEntryOther" Text="{Binding CurrentPatient.EntryPointOther}"/>
-                                        </Grid>
+                                         </Grid>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2">
+                                        <Label>
+                                           <TextBlock><Run Text="Entry Point Detail"/></TextBlock>
+                                        </Label>
+                                        <TextBox x:Name="txtEntryOther" Text="{Binding CurrentPatient.EntryPointOther, UpdateSourceTrigger=PropertyChanged}">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedValue, ElementName=comboEntryPoint}" Value="11">
+                                                            <Setter Property="IsEnabled" Value="True"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource TransferInFieldsStyle}">                                                
                                                 <Label>
@@ -511,7 +540,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="3" Style="{StaticResource TransferInFieldsStyle}">
                                                 <Label>
-                                                    <TextBlock><Run Text="Previous Clinic Type"/></TextBlock>
+                                                    <TextBlock><Run Text="Transfer-In Type"/></TextBlock>
                                                 </Label>
                                         <Grid>
                                                     <ComboBox x:Name="comboPrevClinicType" SelectedValuePath="Tag"   SelectedValue="{Binding CurrentPatient.PrevClinicType}">
@@ -544,113 +573,148 @@
 
             <!--#region Personal History Tab-->
             <TabItem Header="2. Personal History">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="12">
                         <Border Style="{StaticResource IdentificationSection}">
                             <StackPanel>
                                 <Border Style="{StaticResource IdentificationSectionHeader}">
-                                    <TextBlock Text="Risk Factors"
-                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                    <TextBlock Text="Risk Factors" Style="{StaticResource IdentificationSectionTitle}" />
                                 </Border>
                                 <Grid Margin="12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                                <Label>
-                                                    <TextBlock><Run Text="Risk Factor For HIV"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
-                                                </Label>
-                                                <ComboBox x:Name="comboRiskFactor" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor}" SelectionChanged="comboRiskFactor_SelectionChanged"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <Label Content="Secondary Risk Factor"/>
-                                        <ComboBox x:Name="comboRiskFactor2" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor2}" SelectionChanged="comboRiskFactor2_SelectionChanged" IsEnabled="False" />
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource IdentificationSection}">
-                            <StackPanel>
-                                <Border Style="{StaticResource IdentificationSectionHeader}">
-                                    <TextBlock Text="IDU Substitution Therapy"
-                                               Style="{StaticResource IdentificationSectionTitle}"/>
-                                </Border>
-                                <Grid Margin="12,-1,12,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-
-                                    <Border VerticalAlignment="Center">
-                                        <CheckBox x:Name="cbIDUTherapy" Content="For IDUs Substitution therapy" Checked="cbIDUTherapy_Checked" Unchecked="cbIDUTherapy_Unchecked" IsChecked="{Binding CurrentPatient.SubTherapy}"/>
-                                    </Border>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <Label>
+                                            <TextBlock>
+                                                <Run Text="Risk Factor For HIV" />
+                                                <Run Text=" *" Foreground="#D64545" />
+                                            </TextBlock>
+                                        </Label>
+                                        <ComboBox x:Name="comboRiskFactor" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor}" SelectionChanged="comboRiskFactor_SelectionChanged" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                    </StackPanel>
                                     <StackPanel Grid.Column="2" Margin="0,0,0,12">
-                                                <Label>
-                                                    <TextBlock><Run Text="Type of Opioid Substitution Therapy (OST)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
-                                                </Label>
-                                        <ComboBox x:Name="comboIDUType" VerticalAlignment="Center" SelectedValuePath="Content" SelectedValue="{Binding CurrentPatient.TypeOfSub}">
-                        <ComboBoxItem Content="Methadone" />
-                        <ComboBoxItem Content="Buprenorphine" />
-                        <ComboBoxItem Content="Other" />
-                    </ComboBox>
+                                        <Label>
+                                            <TextBlock>
+                                                <Run Text="Risk Factor Detail" />
+                                            </TextBlock>
+                                        </Label>
+                                        <TextBox x:Name="txtRiskFactorOther" Text="{Binding CurrentPatient.RiskFactorOther}">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedValue, ElementName=comboRiskFactor}" Value="16">
+                                                            <Setter Property="IsEnabled" Value="True"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
                                     </StackPanel>
-
-                                    <StackPanel Grid.Row="1">
-                                        <Label Content="Start"/>
-                                        <DatePicker x:Name="dpIDUTxStart" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.Column="2">
-                                        <Label Content="Stop"/>
-                                        <DatePicker x:Name="dpIDUTxStop" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}"/>
+                                    <StackPanel Grid.Column="0" Grid.Row="1" >
+                                        <Label Content="Secondary Risk Factor" />
+                                        <ComboBox x:Name="comboRiskFactor2" VerticalAlignment="Center" SelectedValue="{Binding CurrentPatient.RiskFactor2}" SelectionChanged="comboRiskFactor2_SelectionChanged" IsEnabled="False" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
                         </Border>
-
                         <Border Style="{StaticResource IdentificationSection}">
                             <StackPanel>
                                 <Border Style="{StaticResource IdentificationSectionHeader}">
-                                    <TextBlock Text="Social History"
-                                               Style="{StaticResource IdentificationSectionTitle}"/>
+                                    <TextBlock Text="IDU Substitution Therapy" Style="{StaticResource IdentificationSectionTitle}" />
                                 </Border>
                                 <Grid Margin="12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-
+                                    <Border VerticalAlignment="Center">
+                                        <CheckBox x:Name="cbIDUTherapy" Content="For IDUs Substitution therapy" Checked="cbIDUTherapy_Checked" Unchecked="cbIDUTherapy_Unchecked" IsChecked="{Binding CurrentPatient.SubTherapy}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                    </Border>
+                                    <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                                        <Label>
+                                            <TextBlock>
+                                                <Run Text="Type of Opioid Substitution Therapy (OST)" />
+                                                <Run Text=" *" Foreground="#D64545" />
+                                            </TextBlock>
+                                        </Label>
+                                        <ComboBox x:Name="comboIDUType" VerticalAlignment="Center" SelectedValuePath="Content" SelectedValue="{Binding CurrentPatient.TypeOfSub}" SelectionChanged="comboIDUType_SelectionChanged" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                                            <ComboBoxItem Content="Methadone" />
+                                            <ComboBoxItem Content="Buprenorphine" />
+                                            <ComboBoxItem Content="Other" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                                        <Label Content="Opioid Substitution Therapy (OST) Detail" />
+                                        <TextBox x:Name="txtOSTOther" Text="{Binding CurrentPatient.OSTOther}">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedValue, ElementName=comboIDUType}" Value="Other">
+                                                            <Setter Property="IsEnabled" Value="True"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                                        <Label Content="Start" />
+                                        <DatePicker x:Name="dpIDUTxStart" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                                        <Label Content="Stop" />
+                                        <DatePicker x:Name="dpIDUTxStop" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource IdentificationSection}">
+                            <StackPanel>
+                                <Border Style="{StaticResource IdentificationSectionHeader}">
+                                    <TextBlock Text="Social History" Style="{StaticResource IdentificationSectionTitle}" />
+                                </Border>
+                                <Grid Margin="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
                                     <Border Margin="0,0,0,12">
-                                        <CheckBox x:Name="cbLiterate" Content="Literate" IsChecked="{Binding CurrentPatient.Literate}" />
+                                        <CheckBox x:Name="cbLiterate" Content="Literate" IsChecked="{Binding CurrentPatient.Literate}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </Border>
                                     <Border Grid.Column="2" Margin="0,0,0,12">
-                                        <CheckBox x:Name="cbEmployed" Content="Employed" IsChecked="{Binding CurrentPatient.Employed}" />
+                                        <CheckBox x:Name="cbEmployed" Content="Employed" IsChecked="{Binding CurrentPatient.Employed}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </Border>
-
-                                    <StackPanel Grid.Row="1">
-                                        <Label Content="Alcoholism"/>
-                                        <ComboBox x:Name="comboAlcoholism" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.Alcoholism}">
-                        <ComboBoxItem Content="Habitual" Tag="1" />
-                        <ComboBoxItem Content="Social" Tag="2" />
-                        <ComboBoxItem Content="Never" Tag="3" />
-                    </ComboBox>
+                                    <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                                        <Label Content="Alcoholism" />
+                                        <ComboBox x:Name="comboAlcoholism" VerticalAlignment="Center" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPatient.Alcoholism}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                                            <ComboBoxItem Content="Habitual" Tag="1" />
+                                            <ComboBoxItem Content="Social" Tag="2" />
+                                            <ComboBoxItem Content="Never" Tag="3" />
+                                        </ComboBox>
                                     </StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.Column="2">
-                                        <Label Content="Estimated monthly Household income"/>
-                                        <TextBox x:Name="txtMonthlyIncome" VerticalAlignment="Center" PreviewTextInput="PreviewTextInput_NumberOnly" Text="{Binding CurrentPatient.MonthlyIncome}" />
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                                        <Label Content="Estimated monthly Household income" />
+                                        <TextBox x:Name="txtMonthlyIncome" VerticalAlignment="Center" PreviewTextInput="PreviewTextInput_NumberOnly" Text="{Binding CurrentPatient.MonthlyIncome}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -713,7 +777,10 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Margin="0,0,0,16" HorizontalAlignment="Left">
-                        <Label Content="Marital Status" Target="{Binding ElementName=comboMaritalStatus}"/>
+                                <Label>
+                                    <TextBlock><Run Text="Marital Status"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                </Label>
+                                
                         <ComboBox x:Name="comboMaritalStatus" Width="260"
                                   SelectedValue="{Binding CurrentPatient.MaritalStatus}"/>
                     </StackPanel>

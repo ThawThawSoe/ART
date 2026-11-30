@@ -90,9 +90,11 @@ namespace OpenMRSLite.Models.Local
 
         #region Personal History
         public int RiskFactor { get; set; }
+        public string RiskFactorOther { get; set; }
         public int RiskFactor2 { get; set; }
         public bool SubTherapy { get; set; }
         public string TypeOfSub { get; set; }
+        public string OSTOther { get; set; }
         public DateTime? SubStartDt { get; set; }
         public DateTime? SubStopDt { get; set; }
         public bool Literate { get; set; }

@@ -55,8 +55,22 @@ namespace OpenMRSLite
         private void btnSavePatient_Click(object sender, RoutedEventArgs e)
         {
             btnSavePatient.Focus();
-            if (SavePatientRecord())
+            if (!ValidateRequiredPatientFields())
+                return;
+            if (data.SavePatient())
+            {
+
                 MessageBox.Show("Patient record saved successfully.", "Patient Saved");
+                //GlobalVars.CurrentPatientID = data.CurrentPatient.
+                Console.WriteLine("patient Id in main page " + data.CurrentPatient.PatientId);
+                btnAddVisit.IsEnabled = true;
+                btnAddOutcome.IsEnabled = true;
+
+
+            }
+
+            else
+                MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
         }
 
         /// <summary>
@@ -71,8 +85,11 @@ namespace OpenMRSLite
             if (data.SavePatient())
                 return true;
 
-            MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
-            return false;
+            else
+            {
+                MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
+                return false;
+            }
         }
 
         // Called after a visit is added or changed from the visit dialog, so it is stored straight away.
@@ -157,11 +174,20 @@ namespace OpenMRSLite
                 return new KeyValuePair<Control, string>(comboIDUType,
                     "Type of Opioid Substitution Therapy (OST) is required.");
 
+            if (comboMaritalStatus.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboMaritalStatus.SelectedValue), out var maritalStatus) ||
+                !GlobalVars.MaritalDict.ContainsKey(maritalStatus))
+                return new KeyValuePair<Control, string>(comboMaritalStatus, "Marital Status is required.");
+
             if (cbArtHistory.IsChecked == true &&
                 (comboArtType.SelectedItem == null ||
                  !int.TryParse(Convert.ToString(comboArtType.SelectedValue), out var artType) ||
                  artType <= 0))
                 return new KeyValuePair<Control, string>(comboArtType, "ART Type is required.");
+
+            if (cbArtHistory.IsChecked == true && !data.ArtHistories.Any())
+                return new KeyValuePair<Control, string>(btnAddARTHistoryTab,
+                    "Please add at least one ART history record because 'Was ART received before?' is checked.");
 
             return null;
         }
@@ -215,6 +241,13 @@ namespace OpenMRSLite
         {
             if (data.CurrentPatient.is_shorterm_patient)
                 Title = "Short Term Patient Registration";
+            if (!data.CurrentPatient.PatientId.HasValue)
+            {
+                btnAddVisit.IsEnabled = false;
+                btnAddOutcome.IsEnabled = false;
+            }
+
+
 
             comboINGOName.ItemsSource = GlobalVars.IngoDict;
             comboINGOName.DisplayMemberPath = "Key";
@@ -248,14 +281,18 @@ namespace OpenMRSLite
             dpDOB.DisplayDateStart = new DateTime(1900, 1, 1);
             txtHivPosPlace.IsEnabled = true;
             txtPrevClinic.IsEnabled = true;
+            //txtEntryOther.IsEnabled = false;
 
             comboIDUType.IsEnabled = false;
             dpIDUTxStart.IsEnabled = false;
             dpIDUTxStop.IsEnabled = false;
             comboRiskFactor2.IsEnabled = data.CurrentPatient.RiskFactor2 > 0 ? true : false;
+            //txtEntryOther.IsEnabled = data.CurrentPatient.EntryPoint == 11 ? true : false;
+
             this.DataContext = data;
-           
-            txtComo_Other.Visibility = Visibility.Hidden;
+
+            //txtComo_Other.Visibility = Visibility.Hidden;
+                   
 
 
             if (!GlobalConst.MultipleSite)
@@ -315,25 +352,34 @@ namespace OpenMRSLite
 
         private void comboEntryPoint_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (comboEntryPoint.SelectedValue is int entryPoint && entryPoint == 11)
+            
+            if (IsLoaded && !(comboEntryPoint.SelectedValue is int entryPoint && entryPoint == 11))
             {
-                txtEntryOther.IsEnabled = true;
-            }
-            else
-            {
-                txtEntryOther.IsEnabled = false;
                 txtEntryOther.Text = "";
             }
 
-            if (IsLoaded && comboEntryPoint.SelectedValue is int selectedEntryPoint &&
-                selectedEntryPoint != GlobalVars.PRE_ART_TIN && selectedEntryPoint != GlobalVars.ART_TIN)
-            {
-                data.CurrentPatient.TransferInDt = null;
-                data.CurrentPatient.NameOfPrevClinic = null;
-                dpTransferIn.GetBindingExpression(DatePicker.SelectedDateProperty).UpdateTarget();
-                txtPrevClinic.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
-                txtPrevClinic.ClearValue(TextBox.BorderBrushProperty);
-            }
+            //if (IsLoaded && comboEntryPoint.SelectedValue is int selectedEntryPoint &&
+            //    selectedEntryPoint != GlobalVars.PRE_ART_TIN && selectedEntryPoint != GlobalVars.ART_TIN)
+            //{
+            //    data.CurrentPatient.TransferInDt = null;
+            //    data.CurrentPatient.NameOfPrevClinic = null;
+            //    data.CurrentPatient.PrevClinicType = 0;
+            //    dpTransferIn.GetBindingExpression(DatePicker.SelectedDateProperty).UpdateTarget();
+            //    txtPrevClinic.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
+            //    txtPrevClinic.ClearValue(TextBox.BorderBrushProperty);
+            //}
+
+            if (IsLoaded && !(comboEntryPoint.SelectedValue is int selectedEntryPoint &&
+                (selectedEntryPoint == GlobalVars.PRE_ART_TIN || selectedEntryPoint == GlobalVars.ART_TIN)))
+                        {
+                            data.CurrentPatient.TransferInDt = null;
+                            data.CurrentPatient.NameOfPrevClinic = null;
+                            data.CurrentPatient.PrevClinicType = 0;
+                            dpTransferIn.GetBindingExpression(DatePicker.SelectedDateProperty).UpdateTarget();
+                            txtPrevClinic.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
+                            comboPrevClinicType.GetBindingExpression(ComboBox.SelectedValueProperty).UpdateTarget();
+                            txtPrevClinic.ClearValue(TextBox.BorderBrushProperty);
+                        }
         }
         private void txtAge_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -440,7 +486,7 @@ namespace OpenMRSLite
                 "d", dpHivPosDt.Language.GetSpecificCulture()) ?? string.Empty;
             if (dpHivPosDt.SelectedDate != null)
             {
-                txtHivPosPlace.BorderBrush = System.Windows.Media.Brushes.Red;
+                //txtHivPosPlace.BorderBrush = System.Windows.Media.Brushes.Red;
                 txtHivPosPlace.IsEnabled = true;
             }
         }
@@ -450,7 +496,7 @@ namespace OpenMRSLite
                 "d", dpTransferIn.Language.GetSpecificCulture()) ?? string.Empty;
             if (dpTransferIn.SelectedDate != null)
             {
-                txtPrevClinic.BorderBrush = System.Windows.Media.Brushes.Red;
+                //txtPrevClinic.BorderBrush = System.Windows.Media.Brushes.Red;
                 txtPrevClinic.IsEnabled = true;
             }
         }
@@ -487,11 +533,21 @@ namespace OpenMRSLite
             dpIDUTxStop.SelectedDate = null;
         }
 
+        private void comboIDUType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (IsLoaded && !string.Equals(Convert.ToString(comboIDUType.SelectedValue), "Other", StringComparison.Ordinal))
+            {
+                data.CurrentPatient.OSTOther = string.Empty;
+                txtOSTOther.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+            }
+        }
+
         private void comboRiskFactor_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // not empty and not others
-            if (comboRiskFactor.SelectedItem != null && ((KeyValuePair<int,string>) comboRiskFactor.SelectedItem).Key != 16)
-            {
+            
+                // not empty and not others
+                if (comboRiskFactor.SelectedItem != null && ((KeyValuePair<int,string>) comboRiskFactor.SelectedItem).Key != 16)
+                {
                 comboRiskFactor2.IsEnabled = true;
                 if (comboRiskFactor2.SelectedValue != null && comboRiskFactor2.SelectedValue.ToString() == comboRiskFactor.SelectedValue.ToString())
                 {
@@ -505,6 +561,12 @@ namespace OpenMRSLite
                 comboRiskFactor2.IsEnabled = false;
                 comboRiskFactor2.SelectedItem = null;
                 data.CurrentPatient.RiskFactor2 = 0;
+            }
+
+            if (IsLoaded && !(comboRiskFactor.SelectedValue is int riskFactor && riskFactor == 16))
+            {
+                data.CurrentPatient.RiskFactorOther = string.Empty;
+                txtRiskFactorOther.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
             }
         }
 
@@ -724,13 +786,22 @@ namespace OpenMRSLite
         #region Visits
         private void btnAddVisit_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new VisitDialog();          
+            if (!data.CurrentPatient.PatientId.HasValue)
+            {
+                MessageBox.Show("Save the patient record before adding a visit.", "Visit");
+                return;
+            }
 
+            var visit = new VisitModel();
             if (data.Visits.Count > 0)
             {
                 var lastVisit = data.Visits.OrderBy(x => x.VisitDt).Last();
-                dialog = new VisitDialog(lastVisit.guessNextVisit());
+                visit = lastVisit.guessNextVisit();
             }
+            visit.PatientId = data.CurrentPatient.PatientId.Value; // add TTS
+
+            Console.WriteLine("Patient Id " + data.CurrentPatient.PatientId);
+            var dialog = new VisitDialog(visit);
 
             if (dialog.ShowDialog() == true)
             {    
@@ -759,6 +830,8 @@ namespace OpenMRSLite
             {
                 var item = dgVisits.SelectedItem as VisitModel;
                 var newItem = (VisitModel)item.Clone();
+                if (data.CurrentPatient.PatientId.HasValue)
+                    newItem.PatientId = data.CurrentPatient.PatientId.Value;
                 var dialog = new VisitDialog(newItem);
                 if (dialog.ShowDialog() == true)
                 {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -47,7 +48,6 @@ namespace OpenMRSLite.Dialogs
             this.data = visit ?? throw new ArgumentNullException(nameof(visit));
             InitializeComponent();
             InitForm();
-            this.data = visit;
             DataContext = this.data;
             InitData();
 
@@ -60,14 +60,12 @@ namespace OpenMRSLite.Dialogs
                 ? LocalDb.Instance.db.Table<PatientModel>()
                     .FirstOrDefault(patient => patient.PatientId == data.PatientId)
                 : null;
+            Console.WriteLine("Patint Id " + data.PatientId  );
             
-            
-                
-                Console.WriteLine("entry point " + CurrentPatient.TransferInDt);
-                if((CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && (CurrentPatient.TransferInDt.HasValue))
-                {
-                  dpVisitDt.DisplayDateStart = CurrentPatient.TransferInDt.Value.Date;
-                }
+                //if((CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && (CurrentPatient.TransferInDt.HasValue))
+                //{
+                //  dpVisitDt.DisplayDateStart = CurrentPatient.TransferInDt.Value.Date;
+                //}
                
             
 
@@ -528,6 +526,10 @@ namespace OpenMRSLite.Dialogs
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
+            btnOK.Focus();
+            if (!ValidateRequiredVisitFields())
+                return;
+
             // CurrentPatient = data.PatientId > 0
             //     ? LocalDb.Instance.db.Table<PatientModel>()
             //       .FirstOrDefault(patient => patient.PatientId == data.PatientId)
@@ -539,12 +541,12 @@ namespace OpenMRSLite.Dialogs
                             .OrderByDescending(v => v.VisitDt)
                             .ToList();             
 
-                if (visitList.Count == 0 && (CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && 
+                if (visitList.Count == 0 && CurrentPatient != null && (CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && 
                    (dpVisitDt.SelectedDate.HasValue && CurrentPatient?.TransferInDt != null) )
                 {
 
 
-                    if(dpVisitDt.SelectedDate.Value != CurrentPatient.TransferInDt.Value)
+                    if(dpVisitDt.SelectedDate.Value.Date != CurrentPatient.TransferInDt.Value.Date)
                     {
                         MessageBox.Show("Visit date must be the same as the transfer-in date.");
                         return;
@@ -560,6 +562,58 @@ namespace OpenMRSLite.Dialogs
             }
             btnOK.Focus();
             DialogResult = true;
+        }
+
+        private bool ValidateRequiredVisitFields()
+        {
+            var error = GetRequiredVisitFieldError();
+            if (!error.HasValue)
+                return true;
+
+            MessageBox.Show(this, error.Value.Value, "Visit Validation",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            var field = error.Value.Key;
+            for (DependencyObject parent = field; parent != null;
+                parent = LogicalTreeHelper.GetParent(parent))
+            {
+                if (parent is TabItem tab)
+                    tab.IsSelected = true;
+            }
+            UpdateLayout();
+            field.BringIntoView();
+            field.Focus();
+            if (field is TextBox textBox)
+                textBox.SelectAll();
+            return false;
+        }
+
+        private KeyValuePair<Control, string>? GetRequiredVisitFieldError()
+        {
+            if (!dpVisitDt.SelectedDate.HasValue)
+                return new KeyValuePair<Control, string>(dpVisitDt, "Visit Date is required.");
+            if (!dpNextApptDt.SelectedDate.HasValue)
+                return new KeyValuePair<Control, string>(dpNextApptDt, "Next Appointment Date is required.");
+            if (string.IsNullOrWhiteSpace(txtWeight.Text))
+                return new KeyValuePair<Control, string>(txtWeight, "Weight (kg) is required.");
+            if (!decimal.TryParse(txtWeight.Text.Trim(), NumberStyles.AllowDecimalPoint,
+                CultureInfo.CurrentCulture, out var weight) || weight <= 0)
+                return new KeyValuePair<Control, string>(txtWeight, "Weight (kg) must be a number greater than 0.");
+            if (string.IsNullOrWhiteSpace(txtHeight.Text))
+                return new KeyValuePair<Control, string>(txtHeight, "Height is required.");
+            if (!int.TryParse(txtHeight.Text.Trim(), out var height) || height <= 0)
+                return new KeyValuePair<Control, string>(txtHeight, "Height must be a whole number greater than 0.");
+            if (comboWHOStage.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboWHOStage.SelectedValue), out var whoStage) || whoStage <= 0)
+                return new KeyValuePair<Control, string>(comboWHOStage, "WHO Stage is required.");
+            if (comboTBAssessment.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboTBAssessment.SelectedValue), out var tbAssessment) || tbAssessment <= 0)
+                return new KeyValuePair<Control, string>(comboTBAssessment, "TB Assessment is required.");
+            if (comboAdherence.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboAdherence.SelectedValue), out var adherence) || adherence <= 0)
+                return new KeyValuePair<Control, string>(comboAdherence, "Adherence is required.");
+
+            return null;
         }
 
         private void btnCancel_Click(object sender, RoutedEventArgs e)

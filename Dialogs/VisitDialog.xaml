@@ -260,6 +260,7 @@
                                                         <Label Target="{Binding ElementName=txtHeight}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="Height (cm)" />
+                                                                <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
                                                         <TextBox x:Name="txtHeight" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding Height}" />
@@ -270,6 +271,7 @@
                                                         <Label Target="{Binding ElementName=comboWHOStage}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="WHO Stage" />
+                                                                <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
                                                         <ComboBox x:Name="comboWHOStage" SelectedValuePath="Tag" SelectedValue="{Binding WHOStage}">
@@ -285,6 +287,7 @@
                                                         <Label Target="{Binding ElementName=comboTBAssessment}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="TB Assessment" />
+                                                                <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
                                                         <ComboBox x:Name="comboTBAssessment" SelectedValuePath="Tag" SelectionChanged="comboTBAssessment_SelectionChanged" SelectedValue="{Binding TBStatus}">
@@ -409,6 +412,7 @@
                                                     <Label Target="{Binding ElementName=comboAdherence}">
                                                         <TextBlock TextWrapping="Wrap">
                                                             <Run Text="Adherence" />
+                                                            <Run Text=" *" Foreground="#D64545" />
                                                         </TextBlock>
                                                     </Label>
                                                     <ComboBox x:Name="comboAdherence" SelectedValuePath="Tag" SelectedValue="{Binding ARTAdherence}">
@@ -435,18 +439,86 @@
                     <StackPanel Margin="0,0,10,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="400" />
                                 <ColumnDefinition Width="18" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource VisitCard}">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource VisitCardHeader}">
+                                            <TextBlock Text="Hepatitis Tests" Style="{StaticResource VisitCardTitle}" />
+                                        </Border>
+                                        <StackPanel Margin="16">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="20" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <Border Grid.Row="0" Grid.Column="0">
+                                                    <StackPanel Margin="0,0,0,12">
+                                                        <Label Target="{Binding ElementName=comboHBV}">
+                                                            <TextBlock TextWrapping="Wrap">
+                                                                <Run Text="HBV Result" />
+                                                            </TextBlock>
+                                                        </Label>
+                                                        <ComboBox x:Name="comboHBV" SelectedValuePath="Tag" SelectedValue="{Binding HBV}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                                                            <ComboBoxItem Content="" />
+                                                            <ComboBoxItem Tag="False" Content="-" />
+                                                            <ComboBoxItem Tag="True" Content="+" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Row="0" Grid.Column="2">
+                                                    <StackPanel Margin="0,0,0,12">
+                                                        <Label Target="{Binding ElementName=dpHbvResultDt}">
+                                                            <TextBlock TextWrapping="Wrap">
+                                                                <Run Text="HBV Result Date" />
+                                                            </TextBlock>
+                                                        </Label>
+                                                        <DatePicker x:Name="dpHbvResultDt" SelectedDate="{Binding HBVResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Row="1" Grid.Column="0">
+                                                    <StackPanel Margin="0,0,0,12">
+                                                        <Label Target="{Binding ElementName=comboHCV}">
+                                                            <TextBlock TextWrapping="Wrap">
+                                                                <Run Text="HCV Result" />
+                                                            </TextBlock>
+                                                        </Label>
+                                                        <ComboBox x:Name="comboHCV" SelectedValuePath="Tag" SelectedValue="{Binding HCV}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                                                            <ComboBoxItem Content="" />
+                                                            <ComboBoxItem Tag="False" Content="-" />
+                                                            <ComboBoxItem Tag="True" Content="+" />
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Row="1" Grid.Column="2">
+                                                    <StackPanel Margin="0,0,0,12">
+                                                        <Label Target="{Binding ElementName=dpHcvResultDt}">
+                                                            <TextBlock TextWrapping="Wrap">
+                                                                <Run Text="HCV Result Date" />
+                                                            </TextBlock>
+                                                        </Label>
+                                                        <DatePicker x:Name="dpHcvResultDt" SelectedDate="{Binding HCVResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
                                 <Border Style="{StaticResource VisitCard}">
                                     <StackPanel>
                                         <Border Style="{StaticResource VisitCardHeader}">
                                             <TextBlock Text="Viral Load" Style="{StaticResource VisitCardTitle}" />
                                         </Border>
-                                        <StackPanel Margin="16">                                            
-                                            <Button x:Name="btnVL" Content="Open viral-load form" Background="#0F8B8D" BorderBrush="#0F8B8D" Foreground="White" Click="btnVL_Click" HorizontalAlignment="Left" Margin="0,0,0,12" />
+                                        <StackPanel Margin="16">
+                                            <Button x:Name="btnVL" Content="Open viral-load form" Background="#0F8B8D" BorderBrush="#0F8B8D" Foreground="White" Click="btnVL_Click" HorizontalAlignment="Left" Margin="0,0,0,12" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -464,7 +536,7 @@
                                                                 <Run Text="Result" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <ComboBox x:Name="vlResult" SelectedValuePath="Tag" SelectedValue="{Binding VLResult}" SelectionChanged="vlResult_SelectionChanged">
+                                                        <ComboBox x:Name="vlResult" SelectedValuePath="Tag" SelectedValue="{Binding VLResult}" SelectionChanged="vlResult_SelectionChanged" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Tag="1" Content="Detected" PreviewMouseLeftButtonDown="Detected_PreviewMouseLeftButtonDown" />
                                                             <ComboBoxItem Tag="2" Content="Not Detected" />
                                                         </ComboBox>
@@ -477,7 +549,7 @@
                                                                 <Run Text="Result Value" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtVlResult" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding VL}">
+                                                        <TextBox x:Name="txtVlResult" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding VL}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <TextBox.Style>
                                                                 <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                                                     <Setter Property="IsReadOnly" Value="True" />
@@ -498,7 +570,7 @@
                                                                 <Run Text="Tested Date" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpVlTestedDt" SelectedDate="{Binding VLSampleCollectDt}" />
+                                                        <DatePicker x:Name="dpVlTestedDt" SelectedDate="{Binding VLSampleCollectDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="1" Grid.Column="2">
@@ -508,7 +580,7 @@
                                                                 <Run Text="Result Date" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpVlResultDt" SelectedDate="{Binding VLResultDt}" />
+                                                        <DatePicker x:Name="dpVlResultDt" SelectedDate="{Binding VLResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
@@ -538,7 +610,7 @@
                                                                 <Run Text="Result Value" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtCd4Result" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding CD4}" />
+                                                        <TextBox x:Name="txtCd4Result" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding CD4}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="0" Grid.Column="2">
@@ -548,7 +620,7 @@
                                                                 <Run Text="Tested Date" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpCd4TestedDt" SelectedDate="{Binding CD4SampleCollectDt}" />
+                                                        <DatePicker x:Name="dpCd4TestedDt" SelectedDate="{Binding CD4SampleCollectDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="1" Grid.Column="0">
@@ -558,7 +630,7 @@
                                                                 <Run Text="Result Date" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpCd4ResultDt" SelectedDate="{Binding CD4ResultDt}" />
+                                                        <DatePicker x:Name="dpCd4ResultDt" SelectedDate="{Binding CD4ResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
@@ -566,97 +638,86 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
+                            <StackPanel Grid.Column="0">
                                 <Border Style="{StaticResource VisitCard}">
                                     <StackPanel>
                                         <Border Style="{StaticResource VisitCardHeader}">
                                             <TextBlock Text="Laboratory Tests" Style="{StaticResource VisitCardTitle}" />
                                         </Border>
                                         <StackPanel Margin="16">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="20" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
-                                                <Border Grid.Row="0" Grid.Column="0">
+                                            <StackPanel>
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=txtCr}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="CR" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtCr" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding Cr}" />
+                                                        <TextBox x:Name="txtCr" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding Cr}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="0" Grid.Column="2">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=txtAlt}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="ALT" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtAlt" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding ALT}" />
+                                                        <TextBox x:Name="txtAlt" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding ALT}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="1" Grid.Column="0">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=txtAst}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="AST" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtAst" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding AST}" />
+                                                        <TextBox x:Name="txtAst" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding AST}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="1" Grid.Column="2">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=txtHgb}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="HGB" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtHgb" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding Hb}" />
+                                                        <TextBox x:Name="txtHgb" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding Hb}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="2" Grid.Column="0">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=txtRBS}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="RBS" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtRBS" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding RBS}" />
+                                                        <TextBox x:Name="txtRBS" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding RBS}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="2" Grid.Column="2">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboSputum}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="Sputum" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <ComboBox x:Name="comboSputum" SelectedValuePath="Tag" SelectedValue="{Binding Sputum}">
+                                                        <ComboBox x:Name="comboSputum" SelectedValuePath="Tag" SelectedValue="{Binding Sputum}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Content="" />
                                                             <ComboBoxItem Tag="False" Content="Sputum (+)" />
                                                             <ComboBoxItem Tag="True" Content="Sputum (-)" />
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="3" Grid.Column="0">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboCXR}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="CXR" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <ComboBox x:Name="comboCXR" SelectedValuePath="Tag" SelectedValue="{Binding CXR}">
+                                                        <ComboBox x:Name="comboCXR" SelectedValuePath="Tag" SelectedValue="{Binding CXR}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Content="" />
                                                             <ComboBoxItem Tag="1" Content="CXR (PTB)" />
                                                             <ComboBoxItem Tag="2" Content="CXR (EPTB)" />
@@ -664,14 +725,14 @@
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="3" Grid.Column="2">
+                                                <Border>
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboGeneXpert}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="Gene Xpert" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <ComboBox x:Name="comboGeneXpert" SelectedValuePath="Tag" SelectedValue="{Binding Gene_Xpert}">
+                                                        <ComboBox x:Name="comboGeneXpert" SelectedValuePath="Tag" SelectedValue="{Binding Gene_Xpert}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Content="" />
                                                             <ComboBoxItem Tag="1301" Content="No MTB (N)" />
                                                             <ComboBoxItem Tag="1302" Content="Invalid/No result (I)" />
@@ -681,75 +742,7 @@
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                            </Grid>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                                <Border Style="{StaticResource VisitCard}">
-                                    <StackPanel>
-                                        <Border Style="{StaticResource VisitCardHeader}">
-                                            <TextBlock Text="Hepatitis Tests" Style="{StaticResource VisitCardTitle}" />
-                                        </Border>
-                                        <StackPanel Margin="16">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="20" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
-                                                <Border Grid.Row="0" Grid.Column="0">
-                                                    <StackPanel Margin="0,0,0,12">
-                                                        <Label Target="{Binding ElementName=comboHBV}">
-                                                            <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HBV Result" />
-                                                            </TextBlock>
-                                                        </Label>
-                                                        <ComboBox x:Name="comboHBV" SelectedValuePath="Tag" SelectedValue="{Binding HBV}">
-                                                            <ComboBoxItem Content="" />
-                                                            <ComboBoxItem Tag="False" Content="-" />
-                                                            <ComboBoxItem Tag="True" Content="+" />
-                                                        </ComboBox>
-                                                    </StackPanel>
-                                                </Border>
-                                                <Border Grid.Row="0" Grid.Column="2">
-                                                    <StackPanel Margin="0,0,0,12">
-                                                        <Label Target="{Binding ElementName=dpHbvResultDt}">
-                                                            <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HBV Result Date" />
-                                                            </TextBlock>
-                                                        </Label>
-                                                        <DatePicker x:Name="dpHbvResultDt" SelectedDate="{Binding HBVResultDt}" />
-                                                    </StackPanel>
-                                                </Border>
-                                                <Border Grid.Row="1" Grid.Column="0">
-                                                    <StackPanel Margin="0,0,0,12">
-                                                        <Label Target="{Binding ElementName=comboHCV}">
-                                                            <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HCV Result" />
-                                                            </TextBlock>
-                                                        </Label>
-                                                        <ComboBox x:Name="comboHCV" SelectedValuePath="Tag" SelectedValue="{Binding HCV}">
-                                                            <ComboBoxItem Content="" />
-                                                            <ComboBoxItem Tag="False" Content="-" />
-                                                            <ComboBoxItem Tag="True" Content="+" />
-                                                        </ComboBox>
-                                                    </StackPanel>
-                                                </Border>
-                                                <Border Grid.Row="1" Grid.Column="2">
-                                                    <StackPanel Margin="0,0,0,12">
-                                                        <Label Target="{Binding ElementName=dpHcvResultDt}">
-                                                            <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HCV Result Date" />
-                                                            </TextBlock>
-                                                        </Label>
-                                                        <DatePicker x:Name="dpHcvResultDt" SelectedDate="{Binding HCVResultDt}" />
-                                                    </StackPanel>
-                                                </Border>
-                                            </Grid>
+                                            </StackPanel>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -949,7 +942,6 @@
                                         </Border>
                                         <StackPanel Margin="16">
                                             <CheckBox x:Name="cbReferTB" Content="Refer to TB Center" IsChecked="{Binding ReferTB}" Checked="cbReferTB_Checked" Unchecked="cbReferTB_Unchecked" />
-                                            <Label x:Name="lblIptEligible" Content="{Binding IPTEligible}"  />
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -957,6 +949,8 @@
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
                                                 <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="Auto" />
@@ -972,7 +966,7 @@
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="0" Grid.Column="2">
+                                                <Border Grid.Row="1" Grid.Column="0">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboIptBefore}">
                                                             <TextBlock TextWrapping="Wrap">
@@ -985,7 +979,7 @@
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="1" Grid.Column="0">
+                                                <Border Grid.Row="1" Grid.Column="2">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboLiverDiease}">
                                                             <TextBlock TextWrapping="Wrap">
@@ -998,7 +992,12 @@
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="1" Grid.Column="2">
+                                                <Border Grid.Row="2" >
+                                                    <StackPanel Margin="0,0,0,12">
+                                                        <Label x:Name="lblIptEligible" Content="{Binding IPTEligible}"  />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Row="3" Grid.Column="0">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboIptDecision}">
                                                             <TextBlock TextWrapping="Wrap">
@@ -1011,7 +1010,7 @@
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="2" Grid.Column="0">
+                                                <Border Grid.Row="4" Grid.Column="0">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboIptNo}">
                                                             <TextBlock TextWrapping="Wrap">
@@ -1021,7 +1020,7 @@
                                                         <ComboBox x:Name="comboIptNo" SelectedValue="{Binding IPTReason}" IsEnabled="{Binding IPTEligible}" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="2" Grid.Column="2">
+                                                <Border Grid.Row="5" Grid.Column="0">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboTptType}">
                                                             <TextBlock TextWrapping="Wrap">
@@ -1031,7 +1030,7 @@
                                                         <ComboBox x:Name="comboTptType" SelectedValue="{Binding TptType}" IsEnabled="{Binding IPTDecision}" SelectionChanged="comboTptType_SelectionChanged" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="3" Grid.Column="0">
+                                                <Border Grid.Row="5" Grid.Column="2">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpIptStartDt}">
                                                             <TextBlock TextWrapping="Wrap">
@@ -1041,13 +1040,13 @@
                                                         <DatePicker x:Name="dpIptStartDt" SelectedDate="{Binding IPTStartDt}" IsEnabled="{Binding IPTEligible}" SelectedDateChanged="dpIptStartDt_SelectedDateChanged" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="3" Grid.Column="2">
+                                                <Border Grid.Row="6" Grid.Column="0">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label x:Name="lblTptOutcome" Content="TPT Outcome" />
                                                         <ComboBox x:Name="comboTptOutcome" SelectedValue="{Binding IPTOutcome}" IsEnabled="{Binding IPTEligible}" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Row="4" Grid.Column="0">
+                                                <Border Grid.Row="6" Grid.Column="2">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpIptOutcomeDt}">
                                                             <TextBlock TextWrapping="Wrap">
