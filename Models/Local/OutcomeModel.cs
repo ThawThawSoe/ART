@@ -32,6 +32,8 @@ namespace OpenMRSLite.Models.Local
         public string NewClinic { get; set; }
         public string NewClinicType { get; set; }
 
+        public int TransferOutType { get; set; }
+
 
         #region creator and changed_by
         public int creator { get; set; }

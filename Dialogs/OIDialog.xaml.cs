@@ -25,10 +25,22 @@ namespace OpenMRSLite.Dialogs
         private List<string> selectedList = new List<string>();
         
 
-        public OIDialog()
+        public OIDialog() : this(null, null)
         {
+        }
+
+        public OIDialog(string existingOIs, string existingOther)
+        {
+            selectedList = (existingOIs ?? string.Empty)
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(code => code.Trim())
+                .Where(code => code.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            OiOther = existingOther ?? string.Empty;
             InitializeComponent();
             loadOIs();
+            cbOIOther.IsChecked = selectedList.Contains("Other", StringComparer.OrdinalIgnoreCase);
         }
 
         private void loadOIs()
@@ -36,6 +48,9 @@ namespace OpenMRSLite.Dialogs
             wpOI.Children.Clear();
             foreach (var effect in GlobalVars.oiDcit)
             {
+                if (effect.Key == "Other")
+                    continue;
+
                 var cb = new CheckBox
                 {
                     Content = effect.Value,
@@ -43,6 +58,7 @@ namespace OpenMRSLite.Dialogs
                 };
                 cb.Checked += new RoutedEventHandler(checkboxChecked);
                 cb.Unchecked += new RoutedEventHandler(checkboxUnChecked);
+                cb.IsChecked = selectedList.Contains(effect.Key, StringComparer.OrdinalIgnoreCase);
                 wpOI.Children.Add(cb);
             }
         }
@@ -50,17 +66,19 @@ namespace OpenMRSLite.Dialogs
         private void checkboxChecked(object sender, RoutedEventArgs e)
         {
             var cb = (CheckBox)sender;
-            selectedList.Add(cb.Tag.ToString());
+            if (!selectedList.Contains(cb.Tag.ToString(), StringComparer.OrdinalIgnoreCase))
+                selectedList.Add(cb.Tag.ToString());
         }
 
         private void checkboxUnChecked(object sender, RoutedEventArgs e)
         {
             var cb = (CheckBox)sender;
-            selectedList.Remove(cb.Tag.ToString());
+            selectedList.RemoveAll(code => string.Equals(code, cb.Tag.ToString(), StringComparison.OrdinalIgnoreCase));
         }
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
+            OiOther = cbOIOther.IsChecked == true ? txtOiOther.Text : string.Empty;
             selectedOIs = String.Join(",", selectedList);
             DialogResult = true;
         }

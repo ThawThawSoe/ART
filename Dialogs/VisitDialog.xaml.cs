@@ -60,7 +60,8 @@ namespace OpenMRSLite.Dialogs
                 ? LocalDb.Instance.db.Table<PatientModel>()
                     .FirstOrDefault(patient => patient.PatientId == data.PatientId)
                 : null;
-            Console.WriteLine("Patint Id " + data.PatientId  );
+            Console.WriteLine("Patint Id " + data.PatientId  + CurrentPatient.Gender);
+            
             
                 //if((CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && (CurrentPatient.TransferInDt.HasValue))
                 //{
@@ -169,7 +170,7 @@ namespace OpenMRSLite.Dialogs
 
         private void btnOI_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new OIDialog();
+            var dialog = new OIDialog(data.OI, data.OiOther) { Owner = this };
             if (dialog.ShowDialog() == true)
             {
                 data.OI = dialog.selectedOIs;
@@ -180,10 +181,11 @@ namespace OpenMRSLite.Dialogs
 
         private void btnSE_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ARTSideEffectsDialog();
+            var dialog = new ARTSideEffectsDialog(data.ARTSideEffects, data.ARTSideEffectsOther) { Owner = this };
             if (dialog.ShowDialog() == true)
             {
                 data.ARTSideEffects = dialog.sideEffects;
+                data.ARTSideEffectsOther = dialog.seOther;
                 UpdateTreatmentSummaries();
             }
         }
@@ -200,12 +202,14 @@ namespace OpenMRSLite.Dialogs
             var sideEffectNames = GlobalVars.sideEffectsDict.ToDictionary(
                 effect => effect.Value, effect => effect.Key, StringComparer.InvariantCultureIgnoreCase);
             var sideEffects = FormatTreatmentSelection(data.ARTSideEffects, sideEffectNames);
+            sideEffects = string.Join("; ", new[] { sideEffects, data.ARTSideEffectsOther }
+                .Where(value => !string.IsNullOrWhiteSpace(value)));
             txtSideEffectsSummary.Text = string.IsNullOrWhiteSpace(sideEffects)
                 ? "No selection recorded"
                 : sideEffects;
 
             txtArtRegimenSummary.Text = string.IsNullOrWhiteSpace(data.ArtDrugCombined)
-                ? "No selection recorded"
+                ? (data.ArtLine == 4 ? "Stopped ART" : data.ArtLine == 5 ? "Pre ART" : "No selection recorded")
                 : string.Join(" ", new[] { data.ArtDrugCombined, data.ArtDosageCombined }
                     .Where(value => !string.IsNullOrWhiteSpace(value)));
         }
@@ -247,9 +251,13 @@ namespace OpenMRSLite.Dialogs
         #region TB & IPT
         private void comboTBAssessment_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (!IsLoaded)
+                return;
+
             if (comboTBAssessment.SelectedValue != null)
             {
                 var tbType = int.Parse(comboTBAssessment.SelectedValue.ToString());
+                ClearTptAssessment();
                 if (tbType == GlobalVars.TB_TB)
                 {
                     TbTxTab.IsEnabled = true;
@@ -289,12 +297,46 @@ namespace OpenMRSLite.Dialogs
                 else
                 {
                     data.clearIPT(data);
-                    data.TBStatus = GlobalVars.TB_TB;
                     data.clearTBTx(data);
-                    data.TBStatus = GlobalVars.TB_NoTB;
+                    data.TBStatus = tbType;
+                    IptTab.IsEnabled = false;
+                    TbTxTab.IsEnabled = false;
 
                 }                   
             }
+        }
+
+        private void ClearTptAssessment()
+        {
+            data.IPT = false;
+            data.ReferTB = null;
+            data.IPTChildTBContact = null;
+            data.IPT2Years = null;
+            data.IPTLiverDisease = null;
+            data.IPTEligible = false;
+            data.IPTDecision = null;
+            data.IPTReason = 0;
+            data.TptType = 0;
+            data.IPTStartDt = null;
+            data.IPTOutcome = 0;
+            data.IPTOutcomeDt = null;
+
+            cbReferTB.IsChecked = false;
+            foreach (var combo in new[] { comboTbContact, comboIptBefore, comboLiverDiease,
+                comboIptDecision, comboIptNo, comboTptType, comboTptOutcome })
+                combo.SelectedIndex = -1;
+            dpIptStartDt.SelectedDate = null;
+            dpIptOutcomeDt.SelectedDate = null;
+            comboTbContact.IsEnabled = true;
+            comboIptBefore.IsEnabled = true;
+            comboLiverDiease.IsEnabled = true;
+            comboIptDecision.IsEnabled = false;
+            comboIptNo.IsEnabled = false;
+            comboTptType.IsEnabled = false;
+            comboTptOutcome.IsEnabled = false;
+            dpIptStartDt.IsEnabled = false;
+            dpIptOutcomeDt.IsEnabled = false;
+            lblIptEligible.Content = string.Empty;
         }
         
         private void cbNoTbSymptoms_Checked(object sender, RoutedEventArgs e)
@@ -545,7 +587,6 @@ namespace OpenMRSLite.Dialogs
                    (dpVisitDt.SelectedDate.HasValue && CurrentPatient?.TransferInDt != null) )
                 {
 
-
                     if(dpVisitDt.SelectedDate.Value.Date != CurrentPatient.TransferInDt.Value.Date)
                     {
                         MessageBox.Show("Visit date must be the same as the transfer-in date.");
@@ -554,7 +595,14 @@ namespace OpenMRSLite.Dialogs
 
 
                 }
-         
+            Console.WriteLine("Please Select ART Regimen "+ data.ArtLine);
+            if (data.ArtLine == 0)
+            {
+                MessageBox.Show("Please Select ART Regimen");
+                return;
+
+            }
+
 
             if (data.IPTDecision.HasValue)
             {
@@ -612,6 +660,44 @@ namespace OpenMRSLite.Dialogs
             if (comboAdherence.SelectedItem == null ||
                 !int.TryParse(Convert.ToString(comboAdherence.SelectedValue), out var adherence) || adherence <= 0)
                 return new KeyValuePair<Control, string>(comboAdherence, "Adherence is required.");
+
+            if (IptTab.IsEnabled && cbReferTB.IsChecked != true)
+            {
+                if (comboIptBefore.IsEnabled &&
+                    (comboIptBefore.SelectedItem == null ||
+                     !bool.TryParse(Convert.ToString(comboIptBefore.SelectedValue), out _)))
+                    return new KeyValuePair<Control, string>(comboIptBefore,
+                        "Please answer 'Have you received TPT?'.");
+
+                if (comboLiverDiease.IsEnabled &&
+                    (comboLiverDiease.SelectedItem == null ||
+                     !bool.TryParse(Convert.ToString(comboLiverDiease.SelectedValue), out _)))
+                    return new KeyValuePair<Control, string>(comboLiverDiease,
+                        "Please answer the chronic liver disease, active hepatitis or alcohol use question.");
+
+                if (comboIptDecision.IsEnabled)
+                {
+                    if (comboIptDecision.SelectedItem == null ||
+                        !bool.TryParse(Convert.ToString(comboIptDecision.SelectedValue), out var tptDecision))
+                        return new KeyValuePair<Control, string>(comboIptDecision, "TPT Decision is required.");
+
+                    if (tptDecision)
+                    {
+                        if (comboTptType.SelectedItem == null ||
+                            !int.TryParse(Convert.ToString(comboTptType.SelectedValue), out var tptType) || tptType <= 0)
+                            return new KeyValuePair<Control, string>(comboTptType,
+                                "TPT Type is required when TPT Decision is Yes.");
+                        if (!dpIptStartDt.SelectedDate.HasValue)
+                            return new KeyValuePair<Control, string>(dpIptStartDt,
+                                "TPT Start Date is required when TPT Decision is Yes.");
+                    }
+                }
+            }
+
+            //if ((vlResult.SelectedItem != null || !string.IsNullOrWhiteSpace(txtVlResult.Text)) &&
+            //    (!data.VLReason.HasValue || data.VLReason.Value <= 0))
+            //    return new KeyValuePair<Control, string>(btnVL,
+            //        "Please select a Reason for Test in the viral-load form.");
 
             return null;
         }

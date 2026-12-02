@@ -87,6 +87,7 @@ namespace OpenMRSLite.Models.Local
         public int ArtLine { get; set; }
         public int ARTAdherence { get; set; }
         public string ARTSideEffects { get; set; }
+        public string ARTSideEffectsOther { get; set; }
 
         public string ArtDrugName1 { get; set; }
         public string ArtDrugDose1 { get; set; }

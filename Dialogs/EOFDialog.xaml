@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:OpenMRSLite.Models.Local"
-        Title="End of Follow-up" Width="760" Height="500" MinWidth="640" MinHeight="420"
+        Title="End of Follow-up" Width="760" Height="600" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen" Background="#F1F6F7" Foreground="#152E3E"
         FontFamily="Segoe UI" UseLayoutRounding="True">
     <Window.DataContext>
@@ -72,7 +72,7 @@
         </Style>
         <Style TargetType="Button">
             <Setter Property="MinWidth" Value="100"/>
-            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="MinHeight" Value="28"/>
             <Setter Property="Padding" Value="18,8"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -130,6 +130,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,16">
                             <Label Content="Outcome" Target="{Binding ElementName=comboEndType}"/>
@@ -144,31 +145,31 @@
                             <Label Target="{Binding ElementName=dpEofReportedDt}">
                                 <TextBlock><Run Text="Outcome Reported Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                             </Label>
-                            <DatePicker x:Name="dpEofReportedDt" SelectedDate="{Binding OutcomeReportDt}" BorderBrush="#D64545" BorderThickness="1.5"/>
+                            <DatePicker x:Name="dpEofReportedDt" SelectedDate="{Binding OutcomeReportDt}" />
                         </StackPanel>
                         <StackPanel Grid.Row="1">
                             <Label Target="{Binding ElementName=dpEndDate}">
                                 <TextBlock><Run Text="Outcome Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                             </Label>
-                            <DatePicker x:Name="dpEndDate" SelectedDate="{Binding OutcomeDt}" BorderBrush="#D64545" BorderThickness="1.5"/>
+                            <DatePicker x:Name="dpEndDate" SelectedDate="{Binding OutcomeDt}" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="2">
                             <Label Content="New Clinic" Target="{Binding ElementName=txtNewClinic}"/>
                             <TextBox x:Name="txtNewClinic" Text="{Binding NewClinic}"/>
                         </StackPanel>
-                        <!--
+                        
                         <StackPanel Grid.Row="2" >
                             <Label>
-                                <TextBlock><Run Text="Previous Clinic Type"/></TextBlock>
+                                <TextBlock><Run Text="Transferred Out Type"/></TextBlock>
                             </Label>
                             <Grid>
-                                <ComboBox x:Name="comboPrevClinicType" SelectedValuePath="Tag"   SelectedValue="{Binding CurrentPatient.PrevClinicType}">
+                                <ComboBox x:Name="comboTransferOutType" SelectedValuePath="Tag"   SelectedValue="{Binding CurrentPatient.TransferOutType}">
                                     <ComboBoxItem Tag="1" Content="Internal"/>
                                     <ComboBoxItem Tag="2" Content="External"/>
                                 </ComboBox>
                             </Grid>
                         </StackPanel>
-                        -->
+                        
                     </Grid>
                 </StackPanel>
             </Border>
@@ -176,7 +177,7 @@
         <Border Grid.Row="2" BorderBrush="#D4E2E8" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,4,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="btnCancel" Content="Cancel" Click="btnCancel_Click" Foreground="#496171" BorderBrush="#BFCFD8" Margin="0,0,10,0"/>
-                <Button x:Name="btnOK" Content="OK" Click="btnOK_Click" Background="#0F8B8D" Foreground="White"/>
+                <Button x:Name="btnOK" Content="Save Outcome" Click="btnOK_Click" Background="#0F8B8D" Foreground="White"/>
             </StackPanel>
         </Border>
     </Grid>

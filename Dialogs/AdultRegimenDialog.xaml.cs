@@ -84,17 +84,22 @@ namespace OpenMRSLite.Dialogs
             var savedDrugs = v.ArtDrugCombined;
             var savedDoses = v.ArtDosageCombined;
             var savedLine = v.ArtLine;
+            bool hasSavedDrugs = !string.IsNullOrWhiteSpace(savedDrugs) || v.ArtDrugCount > 0;
 
             v.clearArt();
             this.visit = v;
             DataContext = this.visit;
 
             RestoreSavedDrugs(savedDrugs, savedDoses);
+            cbPreArt.Visibility = hasSavedDrugs ? Visibility.Collapsed : Visibility.Visible;
+           
 
-            // Pre-tick the saved line. Stopped ART also saves as 0, so it can't be told
-            // apart from "not started" and is never pre-ticked.
-            var current = RegimenTypeChecks().FirstOrDefault(cb => (string)cb.Tag == savedLine.ToString());
-            if (current != null && current != cbStoppedArt) current.IsChecked = true;
+            if (!hasSavedDrugs && savedLine == Convert.ToInt32(cbStoppedArt.Tag))
+                cbStoppedArt.IsChecked = true;
+            else if (!hasSavedDrugs && savedLine == Convert.ToInt32(cbPreArt.Tag))
+                cbPreArt.IsChecked = true;
+            else if (savedLine >= 1 && savedLine <= 3)
+                RegimenTypeChecks().First(cb => (string)cb.Tag == savedLine.ToString()).IsChecked = true;
         }
 
         #region Restore saved selection
@@ -173,7 +178,7 @@ namespace OpenMRSLite.Dialogs
 
         private CheckBox[] RegimenTypeChecks()
         {
-            return new[] { cbFirstLine, cbSecondLine, cbThirdLine, cbStoppedArt };
+            return new[] { cbFirstLine, cbSecondLine, cbThirdLine, cbStoppedArt, cbPreArt };
         }
 
         private void RegimenType_Checked(object sender, RoutedEventArgs e)
@@ -199,26 +204,33 @@ namespace OpenMRSLite.Dialogs
 
         /// <summary>
         /// Writes the ticked line to visit.ArtLine: 1-3 = 1st-3rd line,
-        /// 0 = Stopped ART or nothing ticked
-        /// and, for Stopped ART, clears and locks the drug section.
+        /// 4 = Stopped ART, 5 = Pre ART, 0 = nothing ticked,
+        /// and, for Stopped ART or Pre ART, clears and locks the drug section.
         /// </summary>
         private void ApplyRegimenType()
         {
             var ticked = RegimenTypeChecks().FirstOrDefault(cb => cb.IsChecked == true);
             bool stopped = ticked == cbStoppedArt;
+            bool preArt = ticked == cbPreArt;
+            bool noDrugs = stopped || preArt;
 
             if (visit != null)
+            {
                 visit.ArtLine = ticked == null ? 0 : Convert.ToInt32(ticked.Tag);
+            }
 
-            if (stopped)
+            if (noDrugs)
             {
                 foreach (var combo in AllDrugCombos().ToList()) combo.SelectedIndex = -1;
             }
 
-            svDrugs.IsEnabled = !stopped;
-            svDrugs.Opacity = stopped ? 0.45 : 1.0;
-            spSelectedArt.Opacity = stopped ? 0.45 : 1.0;
-            txtStoppedNote.Visibility = stopped ? Visibility.Visible : Visibility.Collapsed;
+            svDrugs.IsEnabled = !noDrugs;
+            svDrugs.Opacity = noDrugs ? 0.45 : 1.0;
+            spSelectedArt.Opacity = noDrugs ? 0.45 : 1.0;
+            txtStoppedNote.Text = preArt
+                ? "Pre ART is selected, so no drugs can be selected."
+                : "ART is stopped, so no drugs can be selected.";
+            txtStoppedNote.Visibility = noDrugs ? Visibility.Visible : Visibility.Collapsed;
         }
         #endregion
 
@@ -459,6 +471,17 @@ namespace OpenMRSLite.Dialogs
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
+            btnOK.Focus();
+            var error = GetRequiredRegimenFieldError();
+            if (error.HasValue)
+            {
+                MessageBox.Show(this, error.Value.Value, "ART Regimen Validation",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                error.Value.Key.BringIntoView();
+                error.Value.Key.Focus();
+                return;
+            }
+
             // One drug per column, in column order, joined with '+':
             // e.g. drugs "TDF+3TC+DTG" and doses "300+300+50".
             var picks = SelectedStrengths();
@@ -477,6 +500,20 @@ namespace OpenMRSLite.Dialogs
             visit.ArtDrugName5 = DrugAt(4); visit.ArtDrugDose5 = DoseAt(4);
 
             DialogResult = true;
+        }
+
+        private KeyValuePair<Control, string>? GetRequiredRegimenFieldError()
+        {
+            var regimenType = RegimenTypeChecks().FirstOrDefault(check => check.IsChecked == true);
+            if (regimenType == null)
+                return new KeyValuePair<Control, string>(cbFirstLine, "Type of Regimen is required.");
+
+            if ((regimenType == cbFirstLine || regimenType == cbSecondLine || regimenType == cbThirdLine) &&
+                SelectedStrengths().Count == 0)
+                return new KeyValuePair<Control, string>(AllDrugCombos().FirstOrDefault() ?? (Control)regimenType,
+                    "Please select drug and strength for the selected ART line.");
+
+            return null;
         }
 
         private void btnCancel_Click(object sender, RoutedEventArgs e)

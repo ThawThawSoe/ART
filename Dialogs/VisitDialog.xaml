@@ -230,7 +230,7 @@
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpVisitDt" Style="{StaticResource RequiredVisitDate}" SelectedDate="{Binding VisitDt}" SelectedDateChanged="dpVisitDt_SelectedDateChanged" />
+                                                        <DatePicker x:Name="dpVisitDt"  SelectedDate="{Binding VisitDt}" SelectedDateChanged="dpVisitDt_SelectedDateChanged" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="0" Grid.Column="2">
@@ -241,7 +241,7 @@
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpNextApptDt" Style="{StaticResource RequiredVisitDate}" SelectedDate="{Binding NextVisitDt}" />
+                                                        <DatePicker x:Name="dpNextApptDt"  SelectedDate="{Binding NextVisitDt}" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="1" Grid.Column="0">
@@ -252,7 +252,7 @@
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtWeight" Style="{StaticResource RequiredVisitTextBox}" TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding Weight}" />
+                                                        <TextBox x:Name="txtWeight"  TextChanged="PreviewTextInput_DecimalOnly" Text="{Binding Weight}" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="1" Grid.Column="2">
@@ -765,8 +765,8 @@
                                     <Border Style="{StaticResource VisitCardHeader}">
                                         <TextBlock Text="TB Treatment" Style="{StaticResource VisitCardTitle}" />
                                     </Border>
-                                    <StackPanel Margin="16">
-                                        <CheckBox x:Name="cbMdrTb" Content="MDR-TB" IsChecked="{Binding MdrTb}" />
+                                    <StackPanel Margin="16" >
+                                        <CheckBox x:Name="cbMdrTb" Content="MDR-TB" IsChecked="{Binding MdrTb}"  Visibility="Collapsed"/>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />

@@ -260,7 +260,10 @@
                               Checked="RegimenType_Checked" Unchecked="RegimenType_Unchecked">
                         <TextBlock>3<Run Text="rd" BaselineAlignment="Superscript" FontSize="10" /> line</TextBlock>
                     </CheckBox>
-                    <CheckBox x:Name="cbStoppedArt" Tag="0" Content="Stopped ART" Style="{StaticResource RegimenTypeCheck}"
+                    <CheckBox x:Name="cbStoppedArt" Tag="4" Content="Stopped ART" Style="{StaticResource RegimenTypeCheck}"
+                              Checked="RegimenType_Checked" Unchecked="RegimenType_Unchecked" />
+                    
+                    <CheckBox x:Name="cbPreArt" Tag="5" Content="Pre ART" Style="{StaticResource RegimenTypeCheck}"
                               Checked="RegimenType_Checked" Unchecked="RegimenType_Unchecked" />
                 </WrapPanel>
                 <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Margin="0,15,0,11" />
@@ -323,7 +326,7 @@
                 <Button x:Name="btnCancel" Content="Cancel" IsCancel="True" Click="btnCancel_Click"
                         Style="{StaticResource DialogButton}" Background="Transparent"
                         Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" />
-                <Button x:Name="btnOK" Content="Save" IsDefault="True" Click="btnOK_Click"
+                <Button x:Name="btnOK" Content="Ok" IsDefault="True" Click="btnOK_Click"
                         Style="{StaticResource DialogButton}"
                         Background="{StaticResource AccentBrush}" Foreground="White" />
             </StackPanel>

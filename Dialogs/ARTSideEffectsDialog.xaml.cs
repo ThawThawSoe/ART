@@ -26,15 +26,31 @@ namespace OpenMRSLite.Dialogs
         private List<string> selectedList = new List<string>();
         
         #endregion
-        public ARTSideEffectsDialog()
+        public ARTSideEffectsDialog() : this(null, null)
         {
+        }
+
+        public ARTSideEffectsDialog(string existingSideEffects, string existingOther)
+        {
+            selectedList = (existingSideEffects ?? string.Empty)
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(code => code.Trim())
+                .Where(code => code.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            seOther = existingOther ?? string.Empty;
             InitializeComponent();
             loadSideEffects();
-            txtOther.IsEnabled = false;
+            cbSEOther.IsChecked = selectedList.Contains("Other", StringComparer.OrdinalIgnoreCase);
+            txtOther.Text = seOther;
         }
 
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
+            selectedList.RemoveAll(code => string.Equals(code, "Other", StringComparison.OrdinalIgnoreCase));
+            if (cbSEOther.IsChecked == true)
+                selectedList.Add("Other");
+            seOther = cbSEOther.IsChecked == true ? txtOther.Text : string.Empty;
             var sb = new StringBuilder();
             foreach (var effect in selectedList)
             {
@@ -57,12 +73,11 @@ namespace OpenMRSLite.Dialogs
                 var cb = new CheckBox
                 {
                     Content = effect.Key,
-                    Tag = effect.Value,
-                    Width = 140,
-                    Height = 50
+                    Tag = effect.Value
                 };
                 cb.Checked += new RoutedEventHandler(checkboxChecked);
                 cb.Unchecked += new RoutedEventHandler(checkboxUnChecked);
+                cb.IsChecked = selectedList.Contains(effect.Value, StringComparer.OrdinalIgnoreCase);
                 wpSideEffects.Children.Add(cb);
             }
         }
@@ -70,18 +85,15 @@ namespace OpenMRSLite.Dialogs
         private void checkboxChecked(object sender, RoutedEventArgs e)
         {
             var cb = (CheckBox)sender;
-            selectedList.Add(cb.Tag.ToString());
+            if (!selectedList.Contains(cb.Tag.ToString(), StringComparer.OrdinalIgnoreCase))
+                selectedList.Add(cb.Tag.ToString());
         }
 
         private void checkboxUnChecked(object sender, RoutedEventArgs e)
         {
             var cb = (CheckBox)sender;
-            selectedList.Remove(cb.Tag.ToString());
+            selectedList.RemoveAll(code => string.Equals(code, cb.Tag.ToString(), StringComparison.OrdinalIgnoreCase));
         }
 
-        private void cbSEOther_Checked(object sender, RoutedEventArgs e)
-        {
-            txtOther.IsEnabled = true;
-        }
     }
 }

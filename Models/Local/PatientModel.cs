@@ -79,7 +79,9 @@ namespace OpenMRSLite.Models.Local
         public string NameOfPrevClinic { get; set; }
         public DateTime? TransferInDt { get; set; }
 
-        public int PrevClinicType { get; set; }
+        public int TransferInType { get; set; }
+
+       
         #endregion
 
         #region Family History
@@ -128,6 +130,8 @@ namespace OpenMRSLite.Models.Local
         public List<OutcomeModel> Outcomes { get; set; }
         [Ignore]
         public DateTime LastVisitDate { get; set; }
+
+        public int TransferOutType { get; set; }
 
         #endregion
 

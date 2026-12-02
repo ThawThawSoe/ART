@@ -1,4 +1,4 @@
-﻿using OpenMRSLite.DAL;
+using OpenMRSLite.DAL;
 using OpenMRSLite.Helpers;
 using OpenMRSLite.Models.Local;
 using Syncfusion.Data;
@@ -61,7 +61,11 @@ namespace OpenMRSLite.ViewModels
 
         public bool SavePatient()
         {
-            var db = LocalDb.Instance.db;
+            return SavePatient(LocalDb.Instance.db);
+        }
+
+        internal bool SavePatient(SQLite.SQLiteConnection db)
+        {
 
             if (!CurrentPatient.PatientId.HasValue)
             {
@@ -99,42 +103,6 @@ namespace OpenMRSLite.ViewModels
                     db.InsertOrReplace(lh);
                 }
 
-                var sortedOutcomes = Outcomes.OrderBy(x => x.OutcomeDt).ToList();
-                var newClinic = string.Empty;
-                foreach (var oh in sortedOutcomes)
-                {
-                    oh.PatientId = CurrentPatient.PatientId.Value;
-                    db.InsertOrReplace(oh);
-                    if (oh.OutcomeType == GlobalVars.EOF_TransferOut)
-                        newClinic = oh.NewClinic;
-                }
-
-                foreach (var v in Visits)
-                {
-                    var firstCd4Visit = Visits.Where(x => x.CD4.HasValue).OrderBy(x => x.VisitDt).FirstOrDefault();
-                    if(firstCd4Visit != null)
-                    {
-                        CurrentPatient.BaselineCd4Result = firstCd4Visit.CD4;
-                        CurrentPatient.BaselineCd4Dt = firstCd4Visit.CD4ResultDt;
-                        db.InsertOrReplace(CurrentPatient);
-                    }
-                    var firstVlVisit = Visits.Where(x => x.VL.HasValue).OrderBy(x => x.VisitDt).FirstOrDefault();
-                    if (firstVlVisit != null)
-                    {
-                        CurrentPatient.BaselineVlResult = firstVlVisit.VL;
-                        CurrentPatient.BaselineVlDt = firstVlVisit.VLResultDt;
-                        db.InsertOrReplace(CurrentPatient);
-                    }
-
-                    v.PatientId = CurrentPatient.PatientId.Value;
-                    db.InsertOrReplace(v);
-
-                    HepCPatient.PatientId = v.VisitID.Value;
-                    db.InsertOrReplace(HepCPatient);
-                }
-
-                CurrentPatient.NewClinic = newClinic;
-                db.InsertOrReplace(CurrentPatient);
                 HepCPatient.PatientId = CurrentPatient.PatientId.Value;
 
                 db.InsertOrReplace(HepCPatient);
@@ -147,17 +115,99 @@ namespace OpenMRSLite.ViewModels
 
                 foreach (var dlh in DelLabHistories)
                     db.Delete(dlh);
-
-                foreach (var doh in DelOutcomes)
-                    db.Delete(doh);
-
-                foreach (var dv in DelVisits)
-                    db.Delete(dv);
             });
 
             return true;
         }
 
+        public bool SaveVisits()
+        {
+            return SaveVisits(LocalDb.Instance.db);
+        }
+
+        internal bool SaveVisits(SQLite.SQLiteConnection db)
+        {
+            if (!CurrentPatient.PatientId.HasValue)
+                return false;
+            var patient = db.Table<PatientModel>()
+                .FirstOrDefault(p => p.PatientId == CurrentPatient.PatientId);
+            if (patient == null)
+                return false;
+
+            db.RunInTransaction(() =>
+            {
+                foreach (var visit in Visits)
+                {
+                    visit.PatientId = CurrentPatient.PatientId.Value;
+                    db.InsertOrReplace(visit);
+                }
+                foreach (var deleted in DelVisits)
+                    db.Delete(deleted);
+
+                var firstCd4 = Visits.Where(v => v.CD4.HasValue).OrderBy(v => v.VisitDt).FirstOrDefault();
+                if (firstCd4 != null)
+                {
+                    patient.BaselineCd4Result = CurrentPatient.BaselineCd4Result = firstCd4.CD4;
+                    patient.BaselineCd4Dt = CurrentPatient.BaselineCd4Dt = firstCd4.CD4ResultDt;
+                }
+                var firstVl = Visits.Where(v => v.VL.HasValue).OrderBy(v => v.VisitDt).FirstOrDefault();
+                if (firstVl != null)
+                {
+                    patient.BaselineVlResult = CurrentPatient.BaselineVlResult = firstVl.VL;
+                    patient.BaselineVlDt = CurrentPatient.BaselineVlDt = firstVl.VLResultDt;
+                }
+                patient.ArtStartDt = CurrentPatient.ArtStartDt;
+                patient.TransferInDt = CurrentPatient.TransferInDt;
+                patient.CurrentArtLine = CurrentPatient.CurrentArtLine;
+                patient.CurrentArtRegimen = CurrentPatient.CurrentArtRegimen;
+                patient.LastChangedArtDt = CurrentPatient.LastChangedArtDt;
+                patient.LastChangedType = CurrentPatient.LastChangedType;
+                patient.LastChangedReason = CurrentPatient.LastChangedReason;
+                db.Update(patient);
+            });
+            DelVisits.Clear();
+            return true;
+        }
+
+        public bool SaveOutcomes()
+        {
+            return SaveOutcomes(LocalDb.Instance.db);
+        }
+
+        internal bool SaveOutcomes(SQLite.SQLiteConnection db)
+        {
+            if (!CurrentPatient.PatientId.HasValue)
+                return false;
+            var patient = db.Table<PatientModel>()
+                .FirstOrDefault(p => p.PatientId == CurrentPatient.PatientId);
+            if (patient == null)
+                return false;
+
+            var newClinic = string.Empty;
+            db.RunInTransaction(() =>
+            {
+                foreach (var outcome in Outcomes.OrderBy(o => o.OutcomeDt))
+                {
+                    outcome.PatientId = CurrentPatient.PatientId.Value;
+                    db.InsertOrReplace(outcome);
+                    if (outcome.OutcomeType == GlobalVars.EOF_TransferOut)
+                        newClinic = outcome.NewClinic;
+                }
+                foreach (var deleted in DelOutcomes)
+                    db.Delete(deleted);
+
+                patient.NewClinic = newClinic;
+                db.Update(patient);
+            });
+            CurrentPatient.NewClinic = newClinic;
+            DelOutcomes.Clear();
+            return true;
+        }
+
+        public bool SavePatientOld()
+        {
+            return SavePatient();
+        }
         public void NotifyChanges(string name)
         {
             NotifyPropertyChanged(name);

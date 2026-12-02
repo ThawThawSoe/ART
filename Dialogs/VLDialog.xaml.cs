@@ -2,6 +2,7 @@
 using OpenMRSLite.Helpers;
 using OpenMRSLite.Models.Local;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
@@ -186,8 +187,48 @@ namespace OpenMRSLite.Dialogs
 
         private void BtnOk_Click(object sender, RoutedEventArgs e)
         {
+            (sender as Button)?.Focus();
+            if (!ValidateRequiredViralLoadFields())
+                return;
+
             SaveViralLoadData();
             DialogResult = false;
+        }
+
+        private bool ValidateRequiredViralLoadFields()
+        {
+            var error = GetRequiredViralLoadFieldError();
+            if (!error.HasValue)
+                return true;
+
+            MessageBox.Show(this, error.Value.Value, "Viral Load Validation",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            var field = error.Value.Key;
+            field.BringIntoView();
+            field.Focus();
+            if (field is TextBox textBox)
+                textBox.SelectAll();
+            return false;
+        }
+
+        private KeyValuePair<Control, string>? GetRequiredViralLoadFieldError()
+        {
+            if (cbRoutine.IsChecked != true && cbRepeated.IsChecked != true &&
+                cbTargeted.IsChecked != true && cbOther.IsChecked != true)
+                return new KeyValuePair<Control, string>(cbRoutine, "Reason for Test is required.");
+
+            if (cbTargeted.IsChecked == true &&
+                cbClFailure.IsChecked != true && cbImFailure.IsChecked != true)
+                return new KeyValuePair<Control, string>(cbClFailure,
+                    "Please select Clinical Failure or Immunological Failure for Targeted testing.");
+
+            if (cbOther.IsChecked == true && string.IsNullOrWhiteSpace(txtResonOthers.Text))
+                return new KeyValuePair<Control, string>(txtResonOthers, "Please specify the other reason for testing.");
+
+            if (!dpSpecimenDt.SelectedDate.HasValue)
+                return new KeyValuePair<Control, string>(dpSpecimenDt, "Specimen Date is required.");
+
+            return null;
         }
 
         private void BtnCancle_Click(object sender, RoutedEventArgs e)

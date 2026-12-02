@@ -68,9 +68,8 @@ namespace OpenMRSLite
 
 
             }
-
             else
-                MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
+                MessageBox.Show("Duplication in ART Number or INGO ID.", "Duplicate Number");
         }
 
         /// <summary>
@@ -84,7 +83,6 @@ namespace OpenMRSLite
 
             if (data.SavePatient())
                 return true;
-
             else
             {
                 MessageBox.Show("Duplication in ART Number or INGO ID.", "REACH Care");
@@ -95,8 +93,18 @@ namespace OpenMRSLite
         // Called after a visit is added or changed from the visit dialog, so it is stored straight away.
         private void SaveAfterVisitChange()
         {
-            if (SavePatientRecord())
+            if (data.SaveVisits())
                 MessageBox.Show("Visit saved.", "Visit Saved");
+            else
+                MessageBox.Show("Save the patient record before saving visits.", "Visit");
+        }
+
+        private void SaveAfterOutcomeChange()
+        {
+            if (data.SaveOutcomes())
+                MessageBox.Show("Outcome saved.", "Outcome Saved");
+            else
+                MessageBox.Show("Save the patient record before saving outcomes.", "Outcome");
         }
 
         private bool ValidateRequiredPatientFields()
@@ -374,7 +382,7 @@ namespace OpenMRSLite
                         {
                             data.CurrentPatient.TransferInDt = null;
                             data.CurrentPatient.NameOfPrevClinic = null;
-                            data.CurrentPatient.PrevClinicType = 0;
+                            data.CurrentPatient.TransferInType = 0;
                             dpTransferIn.GetBindingExpression(DatePicker.SelectedDateProperty).UpdateTarget();
                             txtPrevClinic.GetBindingExpression(TextBox.TextProperty).UpdateTarget();
                             comboPrevClinicType.GetBindingExpression(ComboBox.SelectedValueProperty).UpdateTarget();
@@ -747,11 +755,18 @@ namespace OpenMRSLite
         #region Outcome
         private void btnAddOutcome_Click(object sender, RoutedEventArgs e)
         {
+            if (!data.CurrentPatient.PatientId.HasValue)
+            {
+                MessageBox.Show("Save the patient record before adding an outcome.", "Outcome");
+                return;
+            }
             var dialog = new EOFDialog();
             if (dialog.ShowDialog() == true)
             {
                 data.Outcomes.Add(dialog.data);
                 dgEOF.View.Refresh();
+                SaveAfterOutcomeChange();
+                    
             }
         }
         private void dgEof_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -766,6 +781,7 @@ namespace OpenMRSLite
                     data.Outcomes.Remove(item);
                     data.Outcomes.Add(dialog.data);
                     dgEOF.View.Refresh();
+                    SaveAfterOutcomeChange();
                 }
             }
         }
@@ -780,7 +796,15 @@ namespace OpenMRSLite
 
             dgEOF.View.Refresh();
         }
-        private void dgEOF_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelOutcomes.Add(e.Items.First() as OutcomeModel);
+        private void dgEOF_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e)
+        {
+            foreach (var outcome in e.Items.OfType<OutcomeModel>())
+            {
+                data.Outcomes.Remove(outcome);
+                data.DelOutcomes.Add(outcome);
+            }
+            SaveAfterOutcomeChange();
+        }
         #endregion
 
         #region Visits
@@ -800,7 +824,7 @@ namespace OpenMRSLite
             }
             visit.PatientId = data.CurrentPatient.PatientId.Value; // add TTS
 
-            Console.WriteLine("Patient Id " + data.CurrentPatient.PatientId);
+            
             var dialog = new VisitDialog(visit);
 
             if (dialog.ShowDialog() == true)
@@ -823,7 +847,16 @@ namespace OpenMRSLite
                 }
             }
         }
-        private void dgVisits_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelVisits.Add(e.Items.First() as VisitModel);
+        private void dgVisits_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e)
+        {
+            foreach (var visit in e.Items.OfType<VisitModel>())
+            {
+                data.Visits.Remove(visit);
+                data.DelVisits.Add(visit);
+            }
+            refreshVisits();
+            SaveAfterVisitChange();
+        }
         private void dgVisits_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (dgVisits.SelectedItem != null)

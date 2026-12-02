@@ -160,7 +160,7 @@ namespace OpenMRSLite.Helpers
         public static Dictionary<int, string> ArtSwitchReasonDict = new Dictionary<int, string>();
         public static Dictionary<int, string> ArtStopReasonDict = new Dictionary<int, string>();
 
-        public static Dictionary<int, string> PrevClinicTypeDict = new Dictionary<int, string>();
+        public static Dictionary<int, string> TransferInTypeDict = new Dictionary<int, string>();
 
 
 
@@ -185,6 +185,8 @@ namespace OpenMRSLite.Helpers
             { "T", "Toxoplasmosis" },
             { "W", "Wasting syndrome" },
             { "Z", "Herpes Zoster" },
+            { "OHL", "Oral hairy leukoplakia" },
+            { "DAM", "Disseminated atypical mycobacteriosis" },
             { "Other", "Other" },
         };
 
@@ -549,6 +551,7 @@ namespace OpenMRSLite.Helpers
             loadAlcoholism();
             loadSubType();
             loadMaritalStatus();
+            loadTransferInType();
             loadRelationship();
             loadFamilyPlanning();
             loadTbTypes();
@@ -801,10 +804,10 @@ namespace OpenMRSLite.Helpers
             EntryPointsDict.Add(13, "Transfer in ART from another clinic");
         }
 
-        private static void loadPrevClinicType()
+        private static void loadTransferInType()
         {
-            PrevClinicTypeDict.Add(1, "Internal");
-            PrevClinicTypeDict.Add(2, "External");
+            TransferInTypeDict.Add(1, "Internal");
+            TransferInTypeDict.Add(2, "External");
         }
         private static void loadEnrollment()
         {
@@ -931,6 +934,11 @@ namespace OpenMRSLite.Helpers
         {
             TptTypeDict.Add(1, "IPT");
             TptTypeDict.Add(2, "3HP");
+            TptTypeDict.Add(3, "3HR");
+            TptTypeDict.Add(4, "4R");
+            TptTypeDict.Add(5, "6H");
+            TptTypeDict.Add(6, "6H+CPT+B6");
+            TptTypeDict.Add(7, "6Lfx");
         }        
         private static void loadPrevArtType()
         {

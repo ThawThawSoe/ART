@@ -543,7 +543,7 @@
                                                     <TextBlock><Run Text="Transfer-In Type"/></TextBlock>
                                                 </Label>
                                         <Grid>
-                                                    <ComboBox x:Name="comboPrevClinicType" SelectedValuePath="Tag"   SelectedValue="{Binding CurrentPatient.PrevClinicType}">
+                                                    <ComboBox x:Name="comboPrevClinicType" SelectedValuePath="Tag"   SelectedValue="{Binding CurrentPatient.TransferInType}">
                                                         <ComboBoxItem Tag="1" Content="Internal"/>
                                                         <ComboBoxItem Tag="2" Content="External"/>
                                                     </ComboBox>
@@ -1439,7 +1439,7 @@
                 </TabControl>
             </TabItem>
 
-            <TabItem Header="Follow-up Visits" Style="{StaticResource VisitTabItemStyle}">
+            <TabItem x:Name="followUpVisitsTab" Header="Follow-up Visits" Style="{StaticResource VisitTabItemStyle}">
                 <Border Background="White" BorderBrush="#D4E2E8"
                         BorderThickness="1" CornerRadius="10">
                     <Grid>
@@ -1533,7 +1533,7 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="End of Follow-up" Style="{StaticResource VisitTabItemStyle}">
+            <TabItem x:Name="endOfFollowUpTab" Header="End of Follow-up" Style="{StaticResource VisitTabItemStyle}">
                 <Border Background="White" BorderBrush="#D4E2E8"
                         BorderThickness="1" CornerRadius="10">
                     <Grid>
@@ -1603,6 +1603,18 @@
 
         <Border Grid.Row="2" Background="White" BorderBrush="#D4E2E8" BorderThickness="0,2,0,0"
                 Margin="0,0,0,6" Padding="30,10">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected, ElementName=followUpVisitsTab}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSelected, ElementName=endOfFollowUpTab}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Button x:Name="btnSavePatient" Content="Save" Click="btnSavePatient_Click"
                     HorizontalAlignment="Right" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     MinWidth="152" MinHeight="45" FontSize="14" Background="#00665F" Foreground="White"/>
