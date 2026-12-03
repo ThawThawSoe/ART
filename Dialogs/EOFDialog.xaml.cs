@@ -1,6 +1,11 @@
 ﻿using OpenMRSLite.Models.Local;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace OpenMRSLite.Dialogs
 {
@@ -10,6 +15,7 @@ namespace OpenMRSLite.Dialogs
     public partial class EOFDialog : Window
     {
         public OutcomeModel data = new OutcomeModel();
+        private readonly Dictionary<DatePicker, string> outcomeDateInputs = new Dictionary<DatePicker, string>();
         public EOFDialog()
         {
             InitializeComponent();
@@ -30,7 +36,62 @@ namespace OpenMRSLite.Dialogs
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
             btnOK.Focus();
+            foreach (var dateField in new[]
+            {
+                new KeyValuePair<DatePicker, string>(dpEofReportedDt, "Outcome Reported Date"),
+                new KeyValuePair<DatePicker, string>(dpEndDate, "Outcome Date")
+            })
+            {
+                var error = GetOutcomeDateValidationError(dateField.Key, dateField.Value);
+                if (error != null)
+                {
+                    MessageBox.Show(this, error, "Outcome Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    dateField.Key.Focus();
+                    return;
+                }
+            }
+            if (string.IsNullOrWhiteSpace(txtNewClinic.Text))
+            {
+                MessageBox.Show(this, "New Clinic is required.", "Outcome Validation",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                txtNewClinic.Focus();
+                txtNewClinic.SelectAll();
+                return;
+            }
             DialogResult = true;
+        }
+
+        private string GetOutcomeDateValidationError(DatePicker picker, string fieldName)
+        {
+            var text = outcomeDateInputs.TryGetValue(picker, out var input) ? input : picker.Text;
+            if (string.IsNullOrWhiteSpace(text))
+                return picker == dpEndDate ? null : fieldName + " is required.";
+            var culture = picker.Language.GetSpecificCulture();
+            if (!DateTime.TryParseExact(text.Trim(), "d", culture, DateTimeStyles.None, out var date))
+                return "Enter " + fieldName + " in " + culture.DateTimeFormat.ShortDatePattern + " format.";
+            if (!picker.SelectedDate.HasValue || picker.SelectedDate.Value.Date != date.Date)
+                return "Choose a valid " + fieldName + " within the allowed date range.";
+            return null;
+        }
+
+        private void OutcomeDate_PreviewLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            var picker = (DatePicker)sender;
+            var editor = picker.Template?.FindName("PART_TextBox", picker) as DatePickerTextBox;
+            outcomeDateInputs[picker] = editor?.Text ?? picker.Text;
+        }
+
+        private void OutcomeDate_DateValidationError(object sender, DatePickerDateValidationErrorEventArgs e)
+        {
+            outcomeDateInputs[(DatePicker)sender] = e.Text;
+            e.ThrowException = false;
+        }
+
+        private void OutcomeDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var picker = (DatePicker)sender;
+            outcomeDateInputs[picker] = picker.SelectedDate?.ToString("d", picker.Language.GetSpecificCulture())
+                ?? string.Empty;
         }
 
         private void btnCancel_Click(object sender, RoutedEventArgs e)

@@ -29,16 +29,34 @@ namespace OpenMRSLite.Dialogs
     {
         public VisitModel data { get; set; } = new VisitModel();
         public PatientModel CurrentPatient { get; private set; }
-        
-        public VisitDialog()
+        private DateTime? visitDateInput;
+        private DateTime? nextAppointmentDateInput;
+
+        public DateTime? VisitDateInput
         {
-            DataContext = data;
-            InitializeComponent();
-            InitForm();
-            InitData();
+            get => visitDateInput;
+            set
+            {
+                visitDateInput = value;
+                if (value.HasValue) data.VisitDt = value.Value;
+            }
         }
 
-        public VisitDialog(VisitModel visit)
+        public DateTime? NextAppointmentDateInput
+        {
+            get => nextAppointmentDateInput;
+            set
+            {
+                nextAppointmentDateInput = value;
+                if (value.HasValue) data.NextVisitDt = value.Value;
+            }
+        }
+        
+        public VisitDialog() : this(new VisitModel(), true) { }
+
+        public VisitDialog(VisitModel visit) : this(visit, false) { }
+
+        public VisitDialog(VisitModel visit, bool isNewVisit)
         {
             //InitializeComponent();
             //InitForm();
@@ -46,6 +64,8 @@ namespace OpenMRSLite.Dialogs
             //DataContext = this.data;
             //InitData();
             this.data = visit ?? throw new ArgumentNullException(nameof(visit));
+            visitDateInput = isNewVisit ? (DateTime?)null : visit.VisitDt;
+            nextAppointmentDateInput = isNewVisit ? (DateTime?)null : visit.NextVisitDt;
             InitializeComponent();
             InitForm();
             DataContext = this.data;
@@ -60,7 +80,7 @@ namespace OpenMRSLite.Dialogs
                 ? LocalDb.Instance.db.Table<PatientModel>()
                     .FirstOrDefault(patient => patient.PatientId == data.PatientId)
                 : null;
-            Console.WriteLine("Patint Id " + data.PatientId  + CurrentPatient.Gender);
+            Console.WriteLine("Patient Id " + data.PatientId);
             
             
                 //if((CurrentPatient.EntryPoint == 12 || CurrentPatient.EntryPoint == 13) && (CurrentPatient.TransferInDt.HasValue))
@@ -514,7 +534,7 @@ namespace OpenMRSLite.Dialogs
         private void vlResult_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // Preserve a saved result while the dialog's bindings initialize.
-            if (vlResult.IsLoaded && vlResult.SelectedValue?.ToString() == "2")
+            if (vlResult.IsLoaded && vlResult.SelectedValue?.ToString() == "3")
                 ClearVlResult();
         }
 
@@ -524,6 +544,15 @@ namespace OpenMRSLite.Dialogs
             if (sender is ComboBoxItem item && item.IsSelected)
                 ClearVlResult();
         }
+
+        private void Suppressed_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Selecting the same item again does not raise SelectionChanged.
+            if (sender is ComboBoxItem item && item.IsSelected)
+                ClearVlResult();
+        }
+
+
 
         private void ClearVlResult()
         {

@@ -300,19 +300,17 @@
                         
 
                         <Syncfusion:GridTextColumn
-                            MappingName="HepCTreatRegNo"
-                            HeaderText="HCV Registration No."/>
+                            MappingName="IngoName"
+                            HeaderText="Previous ART Number"/>
                        
 
                         <Syncfusion:GridTextColumn
                             MappingName="Name"
                             HeaderText="Patient Name"/>
 
-                        <Syncfusion:GridDateTimeColumn
-                            MappingName="DOB"
-                            HeaderText="Date of Birth"
-                            CustomPattern="dd-MMM-yyyy"
-                            Pattern="CustomPattern"/>
+                        <Syncfusion:GridTextColumn
+                            MappingName="Age"
+                            HeaderText="Age"/>
 
                         <Syncfusion:GridTextColumn
                             MappingName="Gender"

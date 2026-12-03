@@ -252,11 +252,11 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,12">
-                            <Label Content="Start date" Target="{Binding ElementName=dpArtHistoryStart}"/>
+                            <Label Content="Start date (M/D/YYYY)" Target="{Binding ElementName=dpArtHistoryStart}"/>
                             <DatePicker x:Name="dpArtHistoryStart" SelectedDate="{Binding ArtStartDt}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <Label Content="Stop date" Target="{Binding ElementName=dpArtHistoryStop}"/>
+                            <Label Content="Stop date (M/D/YYYY)" Target="{Binding ElementName=dpArtHistoryStop}"/>
                             <DatePicker x:Name="dpArtHistoryStop" SelectedDate="{Binding ArtEndDt}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1">
@@ -272,7 +272,7 @@
         <Border Grid.Row="1" Background="White" BorderBrush="#D4E2E8" BorderThickness="0,1,0,0" Padding="20,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="btnCancel" Content="Cancel" IsCancel="True" Style="{StaticResource DialogButton}" Click="btnCancel_Click" Margin="0,0,12,0" Foreground="#0F8B8D" Background="White"/>
-                <Button x:Name="btnOK" Content="Save" IsDefault="True" Style="{StaticResource DialogButton}" Click="btnOK_Click" Background="#0F8B8D" Foreground="White"/>
+                <Button x:Name="btnOK" Content="Ok" IsDefault="True" Style="{StaticResource DialogButton}" Click="btnOK_Click" Background="#0F8B8D" Foreground="White"/>
             </StackPanel>
         </Border>
     </Grid>

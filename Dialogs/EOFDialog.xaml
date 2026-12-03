@@ -138,27 +138,34 @@
                                       SelectionChanged="comboEndType_SelectionChanged" SelectedValuePath="Tag">
                                 <ComboBoxItem Content=""/>
                                 <ComboBoxItem Tag="1" Content="Death"/>
+                                <ComboBoxItem Tag="2" Content="Loss to follow-up"/>
                                 <ComboBoxItem Tag="3" Content="Transferred out"/>
                             </ComboBox>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="0,0,0,16">
                             <Label Target="{Binding ElementName=dpEofReportedDt}">
-                                <TextBlock><Run Text="Outcome Reported Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                <TextBlock><Run Text="Outcome Reported Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                             </Label>
-                            <DatePicker x:Name="dpEofReportedDt" SelectedDate="{Binding OutcomeReportDt}" />
+                            <DatePicker x:Name="dpEofReportedDt" SelectedDate="{Binding OutcomeReportDt}" SelectedDateFormat="Short"
+                                        SelectedDateChanged="OutcomeDate_SelectedDateChanged" PreviewLostKeyboardFocus="OutcomeDate_PreviewLostKeyboardFocus"
+                                        DateValidationError="OutcomeDate_DateValidationError"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="1">
+                        <StackPanel Grid.Row="1" Margin="0,0,0,16">
                             <Label Target="{Binding ElementName=dpEndDate}">
-                                <TextBlock><Run Text="Outcome Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                <TextBlock><Run Text="Outcome Date (M/D/YYYY)"/></TextBlock>
                             </Label>
-                            <DatePicker x:Name="dpEndDate" SelectedDate="{Binding OutcomeDt}" />
+                            <DatePicker x:Name="dpEndDate" SelectedDate="{Binding OutcomeDt}" SelectedDateFormat="Short"
+                                        SelectedDateChanged="OutcomeDate_SelectedDateChanged" PreviewLostKeyboardFocus="OutcomeDate_PreviewLostKeyboardFocus"
+                                        DateValidationError="OutcomeDate_DateValidationError"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="2">
-                            <Label Content="New Clinic" Target="{Binding ElementName=txtNewClinic}"/>
+                            <Label  Target="{Binding ElementName=txtNewClinic}">
+                                <TextBlock><Run Text="New Clinic"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                             </Label>
                             <TextBox x:Name="txtNewClinic" Text="{Binding NewClinic}"/>
                         </StackPanel>
-                        
-                        <StackPanel Grid.Row="2" >
+
+                        <StackPanel Grid.Row="2" Margin="0,0,0,16">
                             <Label>
                                 <TextBlock><Run Text="Transferred Out Type"/></TextBlock>
                             </Label>

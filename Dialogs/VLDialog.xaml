@@ -36,7 +36,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style x:Key="Field" TargetType="Control">
-            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="MinHeight" Value="30"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="Background" Value="White"/>
@@ -177,7 +177,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <Label Target="{Binding ElementName=dpSpecimenDt}">
-                                        <TextBlock><Run Text="Specimen Date"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                        <TextBlock><Run Text="Specimen Date ((M/D/YYYY))"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                     </Label>
                                     <DatePicker x:Name="dpSpecimenDt" SelectedDate="{Binding VLSampleCollectDt, Mode=TwoWay}" SelectedDateChanged="DPSpecimenDt_SelectedDateChanged"/>
                                 </StackPanel>

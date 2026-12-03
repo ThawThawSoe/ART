@@ -38,8 +38,8 @@ namespace OpenMRSLite.Dialogs
             {
                 txtResonOthers.IsEnabled = true;
             }
-            if (!data.VLSampleCollectDt.HasValue)
-                data.VLSampleCollectDt = DateTime.Now;
+            //if (!data.VLSampleCollectDt.HasValue)
+                //data.VLSampleCollectDt = DateTime.Now;
         }
         private bool _isUpdating;
 

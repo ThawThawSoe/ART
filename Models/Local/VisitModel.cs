@@ -1,4 +1,4 @@
-﻿using OpenMRSLite.Helpers;
+using OpenMRSLite.Helpers;
 using OpenMRSLite.Helpers.PSI;
 using OpenMRSLite.Models.OpenMRS;
 using SQLite;
@@ -599,80 +599,31 @@ namespace OpenMRSLite.Models.Local
             return this.MemberwiseClone();
         }
 
+        // Start a fresh visit. Only the regimen and basic measurements carry forward.
         public VisitModel guessNextVisit()
         {
-            var v = this.Clone() as VisitModel;
-            v.VisitID = null;
-            // A clone is a memberwise copy, so it carries this visit's Uuid. That
-            // is right when Clone() is used to edit a visit, but this is a new
-            // visit and the Uuid is what the hub stores as visit.source_ref -
-            // leaving it would make two visits one record on the server.
-            v.Uuid = Guid.NewGuid();
-            v.VisitDt = v.NextVisitDt > DateTime.Now.Date ? DateTime.Now.Date : v.NextVisitDt;
-            v.NextVisitDt = v.VisitDt.AddDays(GlobalVars.LFU_COUNT);
-
-            #region TB & IPT
-            // if TB Tx is done
-            if (v.TbStartDt.HasValue && v.TbStopDt.HasValue)
+            return new VisitModel
             {
-                clearTBTx(v);
-            }
-            // if TB Tx is completed
-            else if (v.TbStartDt.HasValue && !v.TbStopDt.HasValue && v.TbStartDt.Value.AddDays(168) < v.VisitDt)
-            {
-                v.TbStopDt = v.TbStartDt.Value.AddMonths(6);
-            }
-
-            // if IPT is completed
-            if (v.IPTStartDt.HasValue && v.IPTOutcomeDt.HasValue)
-            {
-                clearIPT(v);
-            }
-            // if IPT is completed
-            else if (v.IPTStartDt.HasValue && !v.IPTOutcomeDt.HasValue)
-            {
-                
-                if (v.TptType == 1 && v.IPTStartDt.Value.AddDays(168) < v.VisitDt)
-                {
-                    v.IPTOutcome = 2;   // Complete
-                    v.IPTOutcomeDt = v.IPTStartDt.Value.AddDays(168);
-                }
-                else if (v.TptType == 2 && v.IPTStartDt.Value.AddDays(84) < v.VisitDt)
-                {
-                    v.IPTOutcome = 1;   // Complete
-                    v.IPTOutcomeDt = v.IPTStartDt.Value.AddDays(84);
-                }
-            }
-            #endregion
-
-            #region ART
-
-            #endregion
-
-            #region Lab
-            v.CD4 = null;
-            v.CD4SampleCollectDt = null;
-            v.CD4ResultDt = null;
-
-            v.VL = null;
-            v.VLSampleCollectDt = null;
-            v.VLResultDt = null;
-
-            v.HBV = null;
-            v.HCV = null;
-            v.Hb = null;
-            v.AST = null;
-            v.ALT = null;
-            v.TLC = null;
-            v.Cr = null;
-
-            v.WBC = null;
-            v.Platelet = null;
-            #endregion
-
-            return v;
+                PatientId = PatientId,
+                Weight = Weight,
+                Height = Height,
+                WHOStage = WHOStage,
+                ArtLine = ArtLine,
+                ArtDrugCount = ArtDrugCount,
+                ArtDrugCombined = ArtDrugCombined,
+                ArtDosageCombined = ArtDosageCombined,
+                ArtDrugName1 = ArtDrugName1,
+                ArtDrugDose1 = ArtDrugDose1,
+                ArtDrugName2 = ArtDrugName2,
+                ArtDrugDose2 = ArtDrugDose2,
+                ArtDrugName3 = ArtDrugName3,
+                ArtDrugDose3 = ArtDrugDose3,
+                ArtDrugName4 = ArtDrugName4,
+                ArtDrugDose4 = ArtDrugDose4,
+                ArtDrugName5 = ArtDrugName5,
+                ArtDrugDose5 = ArtDrugDose5
+            };
         }
-
         #region Clear Functions
         public void clearTBTx(VisitModel v)
         {

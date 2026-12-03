@@ -195,7 +195,7 @@ namespace OpenMRSLite
 
             if (cbArtHistory.IsChecked == true && !data.ArtHistories.Any())
                 return new KeyValuePair<Control, string>(btnAddARTHistoryTab,
-                    "Please add at least one ART history record because 'Was ART received before?' is checked.");
+                    "Please add ART history record ");
 
             return null;
         }
@@ -810,11 +810,12 @@ namespace OpenMRSLite
         #region Visits
         private void btnAddVisit_Click(object sender, RoutedEventArgs e)
         {
-            if (!data.CurrentPatient.PatientId.HasValue)
-            {
-                MessageBox.Show("Save the patient record before adding a visit.", "Visit");
-                return;
-            }
+            //if (!data.CurrentPatient.PatientId.HasValue)
+            //{
+            //    MessageBox.Show("Save the patient record before adding a visit.", "Visit");
+            //    return;
+            //}
+            Console.WriteLine("visit or add visit");
 
             var visit = new VisitModel();
             if (data.Visits.Count > 0)
@@ -825,7 +826,7 @@ namespace OpenMRSLite
             visit.PatientId = data.CurrentPatient.PatientId.Value; // add TTS
 
             
-            var dialog = new VisitDialog(visit);
+            var dialog = new VisitDialog(visit, true);
 
             if (dialog.ShowDialog() == true)
             {    

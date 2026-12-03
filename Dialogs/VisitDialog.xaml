@@ -197,8 +197,8 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="485" />
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -226,22 +226,22 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpVisitDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Visit Date" />
+                                                                <Run Text="Visit Date (M/D/YYYY)" />
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpVisitDt"  SelectedDate="{Binding VisitDt}" SelectedDateChanged="dpVisitDt_SelectedDateChanged" />
+                                                        <DatePicker x:Name="dpVisitDt" SelectedDate="{Binding VisitDateInput, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}" SelectedDateChanged="dpVisitDt_SelectedDateChanged" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="0" Grid.Column="2">
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpNextApptDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Next Appointment Date" />
+                                                                <Run Text="Next Appointment Date (M/D/YYYY)" />
                                                                 <Run Text=" *" Foreground="#D64545" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <DatePicker x:Name="dpNextApptDt"  SelectedDate="{Binding NextVisitDt}" />
+                                                        <DatePicker x:Name="dpNextApptDt" SelectedDate="{Binding NextAppointmentDateInput, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="1" Grid.Column="0">
@@ -378,7 +378,7 @@
                                                 <StackPanel Margin="0,0,0,12">
                                                     <Label Target="{Binding ElementName=dpEDD}">
                                                         <TextBlock TextWrapping="Wrap">
-                                                            <Run Text="EDD" />
+                                                            <Run Text="EDD (M/D/YYYY)" />
                                                         </TextBlock>
                                                     </Label>
                                                     <DatePicker x:Name="dpEDD" SelectedDate="{Binding EDD}" />
@@ -464,7 +464,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=comboHBV}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HBV Result" />
+                                                                <Run Text="HBV Result " />
                                                             </TextBlock>
                                                         </Label>
                                                         <ComboBox x:Name="comboHBV" SelectedValuePath="Tag" SelectedValue="{Binding HBV}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -478,7 +478,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpHbvResultDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HBV Result Date" />
+                                                                <Run Text="HBV Result Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpHbvResultDt" SelectedDate="{Binding HBVResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
@@ -502,7 +502,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpHcvResultDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="HCV Result Date" />
+                                                                <Run Text="HCV Result Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpHcvResultDt" SelectedDate="{Binding HCVResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
@@ -538,7 +538,8 @@
                                                         </Label>
                                                         <ComboBox x:Name="vlResult" SelectedValuePath="Tag" SelectedValue="{Binding VLResult}" SelectionChanged="vlResult_SelectionChanged" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Tag="1" Content="Detected" PreviewMouseLeftButtonDown="Detected_PreviewMouseLeftButtonDown" />
-                                                            <ComboBoxItem Tag="2" Content="Not Detected" />
+                                                            <ComboBoxItem Tag="2" Content="Suppressed" PreviewMouseLeftButtonDown="Suppressed_PreviewMouseLeftButtonDown"/>
+                                                            <ComboBoxItem Tag="3" Content="Not Detected" />
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
@@ -557,6 +558,9 @@
                                                                         <DataTrigger Binding="{Binding SelectedItem.Tag, ElementName=vlResult}" Value="1">
                                                                             <Setter Property="IsReadOnly" Value="False" />
                                                                         </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding SelectedItem.Tag, ElementName=vlResult}" Value="2">
+                                                                            <Setter Property="IsReadOnly" Value="False" />
+                                                                        </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
                                                             </TextBox.Style>
@@ -567,7 +571,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpVlTestedDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Tested Date" />
+                                                                <Run Text="Tested Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpVlTestedDt" SelectedDate="{Binding VLSampleCollectDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
@@ -577,7 +581,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpVlResultDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Result Date" />
+                                                                <Run Text="Result Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpVlResultDt" SelectedDate="{Binding VLResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
@@ -617,7 +621,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpCd4TestedDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Tested Date" />
+                                                                <Run Text="Tested Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpCd4TestedDt" SelectedDate="{Binding CD4SampleCollectDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
@@ -627,7 +631,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpCd4ResultDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="Result Date" />
+                                                                <Run Text="Result Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpCd4ResultDt" SelectedDate="{Binding CD4ResultDt}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
@@ -823,7 +827,7 @@
                                                 <StackPanel Margin="0,0,0,12">
                                                     <Label Target="{Binding ElementName=dpTbStartDate}">
                                                         <TextBlock TextWrapping="Wrap">
-                                                            <Run Text="Treatment Starting Date" />
+                                                            <Run Text="Treatment Started Date (M/D/YYYY)" />
                                                         </TextBlock>
                                                     </Label>
                                                     <DatePicker x:Name="dpTbStartDate" SelectedDate="{Binding TbStartDt}" SelectedDateChanged="dpTbStartDate_SelectedDateChanged" />
@@ -895,7 +899,7 @@
                                                 <StackPanel Margin="0,0,0,12">
                                                     <Label Target="{Binding ElementName=dpTbOutcomeDate}">
                                                         <TextBlock TextWrapping="Wrap">
-                                                            <Run Text="TB Outcome Date" />
+                                                            <Run Text="TB Outcome Date (M/D/YYYY)" />
                                                         </TextBlock>
                                                     </Label>
                                                     <DatePicker x:Name="dpTbOutcomeDate" SelectedDate="{Binding TbStopDt}" />
@@ -1034,7 +1038,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpIptStartDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="TPT Start Date" />
+                                                                <Run Text="TPT Start Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpIptStartDt" SelectedDate="{Binding IPTStartDt}" IsEnabled="{Binding IPTEligible}" SelectedDateChanged="dpIptStartDt_SelectedDateChanged" />
@@ -1050,7 +1054,7 @@
                                                     <StackPanel Margin="0,0,0,12">
                                                         <Label Target="{Binding ElementName=dpIptOutcomeDt}">
                                                             <TextBlock TextWrapping="Wrap">
-                                                                <Run Text="TPT Outcome Date" />
+                                                                <Run Text="TPT Outcome Date (M/D/YYYY)" />
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpIptOutcomeDt" SelectedDate="{Binding IPTOutcomeDt}" IsEnabled="{Binding IPTEligible}" />

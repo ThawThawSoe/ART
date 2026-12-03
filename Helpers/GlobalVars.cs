@@ -185,7 +185,7 @@ namespace OpenMRSLite.Helpers
             { "T", "Toxoplasmosis" },
             { "W", "Wasting syndrome" },
             { "Z", "Herpes Zoster" },
-            { "OHL", "Oral hairy leukoplakia" },
+            { "OHL", "Oral hairy leukoplakia (OHL)" },
             { "DAM", "Disseminated atypical mycobacteriosis" },
             { "Other", "Other" },
         };
