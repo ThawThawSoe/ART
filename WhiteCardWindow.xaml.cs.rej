@@ -1,0 +1,57 @@
+diff a/WhiteCardWindow.xaml.cs b/WhiteCardWindow.xaml.cs	(rejected hunks)
+@@ -761,28 +761,48 @@
+              if (data.Visits.Count > 0)
+              {
+                  var lastVisit = data.Visits.OrderBy(x => x.VisitDt).Last();
+-                 dialog = new VisitDialog(lastVisit.guessNextVisit());
++                 visit = lastVisit.guessNextVisit();
+              }
++             visit.PatientId = data.CurrentPatient.PatientId.Value; // add TTS
++             var dialog = new VisitDialog(visit);
+  
+              if (dialog.ShowDialog() == true)
+-             {    
+-                 if (dialog.data.VisitDt > DateTime.Now)
+-                     MessageBox.Show("Visit date cannot be future date.", "Visit Error");
+-                 else if (data.Visits.Any(x => x.VisitDt.Date == dialog.data.VisitDt.Date))
+-                     MessageBox.Show("Visit date cannot be duplicated.", "Visit Error");
+-                 else
+                  {
+++<<<<<<< Updated upstream
+ +                    if (checkArtType(dialog.data))
+ +                    {
+ +                        data.Visits.Add(dialog.data);
+ +                        refreshVisits();
+ +                        checkArtInitDateFromVisit(dialog.data);
+ +                        SaveAfterVisitChange();
+ +                    }
+ +                    else
+ +                        MessageBox.Show("You need to fill up the reason!", "ART Check");
+ +                }
+ +            }
+++=======
++                     if (dialog.data.VisitDt > DateTime.Now)
++                         MessageBox.Show("Visit date cannot be future date.", "Visit Error");
++                     else if (data.Visits.Any(x => x.VisitDt.Date == dialog.data.VisitDt.Date))
++                         MessageBox.Show("Visit date cannot be duplicated.", "Visit Error");
++                     else
++                     {
++                         if (checkArtType(dialog.data))
++                         {
++                             data.Visits.Add(dialog.data);
++                             refreshVisits();
++                             checkArtInitDateFromVisit(dialog.data);
++                         }
++                         else
++                             MessageBox.Show("You need to fill up the reason!", "ART Check");
++                     }
++                 }
++ 
++             
++             
++ 
++                           
+++>>>>>>> Stashed changes
+          }
+          private void dgVisits_RecordDeleted(object sender, Syncfusion.UI.Xaml.Grid.RecordDeletedEventArgs e) => data.DelVisits.Add(e.Items.First() as VisitModel);
+          private void dgVisits_MouseDoubleClick(object sender, MouseButtonEventArgs e)

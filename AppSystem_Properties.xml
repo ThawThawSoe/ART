@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<properties>
+    <site-name>Myaing IHSC</site-name>
+	<site-code>0001</site-code>
+	<site_state>Magway</site_state>
+	<site_township>Myaing</site_township>
+	<ssr_name>D</ssr_name>
+    <system-name>Healthcare Management System</system-name>
+</properties>

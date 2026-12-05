@@ -10,4 +10,4 @@
 /bin/
 
 # Generated installer packages
-/installer/output/
+/installer/
