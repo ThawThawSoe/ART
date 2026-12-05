@@ -21,6 +21,9 @@ namespace OpenMRSLite.Dialogs
     /// </summary>
     public partial class ExportDialog : Window
     {
+        /// <summary>True once patients were imported, so the caller can refresh the dashboard on close.</summary>
+        public bool DataImported { get; private set; }
+
         public ExportDialog()
         {
             InitializeComponent();
@@ -439,33 +442,129 @@ namespace OpenMRSLite.Dialogs
             }
         }
 
-        private void btnExportOpenMRS_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Imports the legacy ART cohort workbook (Patients / Visits sheets).
+        /// Every row is validated first against the confirmed mapping rules; if any
+        /// row has an error nothing is imported and a review copy with the bad rows
+        /// filled red is opened.
+        /// </summary>
+        private async void btnExportOpenMRS_Click(object sender, RoutedEventArgs e)
         {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Choose the legacy ART cohort Excel file",
+                Filter = "Excel files (*.xlsx)|*.xlsx"
+            };
+            if (dialog.ShowDialog(this) != true)
+                return;
+
             pbar.Visibility = Visibility.Visible;
             btnExportOpenMRS.IsEnabled = false;
-            var openmrs = new OpenMRSImporter(this);
-            openmrs.ImportFromLocalStorage();
-        }
-        
-        private void btnExportOpenMRSVisit_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog();
-            dialog.InitialDirectory = Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
-            dialog.DefaultExt = ".db3";
-            dialog.Filter = "OpenMRS Lite Data Files|*.db3|All Files|*.*";
-            dialog.Multiselect = false;
-
-            if (dialog.ShowDialog() == true)
+            try
             {
-                Task.Run(() =>
+                var importer = new Helpers.Import.LegacyCohortImporter(dialog.FileName);
+                var result = await Task.Run(() => importer.Validate());
+
+                if (result.FatalError != null)
                 {
-                    var openmrs = new OpenMRSImporter(this);
-                    //TTS
-                   //openmrs.ImportVisitsOnly(dialog.FileName);
-                });
+                    MessageBox.Show(this, result.FatalError, "Import Patients", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                if (result.HasErrors)
+                {
+                    MessageBox.Show(this,
+                        $"{result.ErrorRows} row(s) failed validation. Nothing was imported.\n\n" +
+                        "The rows with errors are filled red in the review file, with the reason in the " +
+                        "\"Import Validation\" column and sheet:\n" + result.ReviewFile +
+                        "\n\nFix the red rows (in the review file or the original) and import that file again. " +
+                        "Fixed rows lose their colour and drop out of the list.",
+                        "Import Patients", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    OpenFile(result.ReviewFile);
+                    return;
+                }
+
+                var warnings = result.ReviewCleaned
+                    ? $"\n\nThe red marks and the \"Import Validation\" column/sheet were removed from {Path.GetFileName(result.ReviewFile)}."
+                    : "";
+                var answer = MessageBox.Show(this,
+                    $"All rows passed validation.\n\nPatients: {result.PatientCount}\nVisits: {result.VisitCount}\n" +
+                    $"Outcomes: {result.OutcomeCount}{warnings}\n\nImport into the database now?",
+                    "Import Patients", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (answer != MessageBoxResult.Yes)
+                    return;
+
+                var imported = await Task.Run(() => importer.Import());
+                if (imported > 0) DataImported = true;
+                MessageBox.Show(this, $"{imported} patient(s) imported.", "Import Patients",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show(this, "The review file could not be saved. Close it in Excel and try again.\n\n" + ex.Message,
+                    "Import Patients", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "Import failed. Nothing was imported.\n\n" + ex.Message,
+                    "Import Patients", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                pbar.Visibility = Visibility.Hidden;
+                btnExportOpenMRS.IsEnabled = true;
             }
         }
 
+        /// <summary>
+        /// Saves an empty import file in the format btnExportOpenMRS_Click reads:
+        /// Patients sheet columns A-AR and Visits sheet columns A-K, headers in row 2.
+        /// </summary>
+        private void btnDownloadImportTemplate_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = "Save the import Excel template",
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                FileName = "Patients_Import_Template",
+                DefaultExt = ".xlsx",
+                Filter = "Excel files (*.xlsx)|*.xlsx"
+            };
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            try
+            {
+                Helpers.Import.LegacyCohortImporter.WriteTemplate(dialog.FileName);
+                if (MessageBox.Show(this,
+                        "The import template was saved:\n" + dialog.FileName +
+                        "\n\nFill the Patients sheet (columns A-AR) and the Visits sheet (columns A-K) from row 3, " +
+                        "keeping the headers in row 2. Columns added after AR / K are ignored by the import.\n\nOpen it now?",
+                        "Import Template", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                    OpenFile(dialog.FileName);
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show(this, "The template could not be saved. If a file with that name is open in Excel, close it and try again.\n\n" + ex.Message,
+                    "Import Template", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "The template could not be created.\n\n" + ex.Message,
+                    "Import Template", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private static void OpenFile(string path)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                    System.Diagnostics.Process.Start(path);
+            }
+            catch { }
+        }
+        
         private async void btnPreviewHivTbReport_Click(object sender, RoutedEventArgs e)
         {
             if (!int.TryParse(Convert.ToString(comboHivTBReportQr.SelectedValue), out int quarter) ||

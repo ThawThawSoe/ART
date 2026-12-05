@@ -279,6 +279,9 @@ namespace OpenMRSLite.Helpers
                     case 3:
                         des = GlobalVars.ThirdLineART;
                         break;
+                    case 5:
+                        des = "Pre ART";   // saved as 5 when Pre ART is ticked on the Regimen page
+                        break;
                 }
                 return des;
             }
@@ -349,7 +352,7 @@ namespace OpenMRSLite.Helpers
                 switch (code)
                 {
                     case 1:
-                        des = "";
+                        des = "Pre ART";
                         break;
                     case 2:
                         des = "on ART";

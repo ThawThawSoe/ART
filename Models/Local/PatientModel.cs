@@ -7,6 +7,7 @@ using Syncfusion.Windows.Tools.Controls;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Data;
 
 namespace OpenMRSLite.Models.Local
@@ -410,6 +411,35 @@ namespace OpenMRSLite.Models.Local
                     ArtStartRegimen = ARTRegimenHelper.PsiArtCommentMap[GlobalVars.TLE];
                 }
             }            
+        }
+
+        /// <summary>
+        /// Updates CurrentStatus from the outcome table after visits or outcomes change.
+        /// The latest outcome (by reported date) is the current status when it was reported
+        /// on or after the latest visit date. If the patient came back (a visit after it),
+        /// an outcome status (Died / LFU / Transferred out) is cleared to Unknown; deleting
+        /// that return visit makes the outcome current again. Ongoing / Missing / Due for LFU
+        /// are not stored here: they are calculated from the latest visit.
+        /// Outcome rows are never changed. Returns true when CurrentStatus changed.
+        /// </summary>
+        public bool ApplyOutcomeStatus(IEnumerable<VisitModel> visits, IEnumerable<OutcomeModel> outcomes)
+        {
+            var before = CurrentStatus;
+            var latestVisit = visits == null ? null : visits.Where(v => v != null)
+                .Select(v => (DateTime?)v.VisitDt.Date).DefaultIfEmpty(null).Max();
+            var lastOutcome = outcomes == null ? null : outcomes
+                .Where(o => o != null && (o.OutcomeReportDt ?? o.OutcomeDt).HasValue)
+                .OrderBy(o => (o.OutcomeReportDt ?? o.OutcomeDt).Value)
+                .ThenBy(o => o.OutcomeId ?? int.MaxValue)
+                .LastOrDefault();
+
+            if (lastOutcome != null
+                && (latestVisit == null || (lastOutcome.OutcomeReportDt ?? lastOutcome.OutcomeDt).Value.Date >= latestVisit.Value))
+                CurrentStatus = lastOutcome.OutcomeType;
+            else if (CurrentStatus == GlobalVars.STATUS_DEATH || CurrentStatus == GlobalVars.STATUS_LFU
+                     || CurrentStatus == GlobalVars.STATUS_TOUT)
+                CurrentStatus = GlobalVars.STATUS_UNKNOWN;
+            return CurrentStatus != before;
         }
 
         public string CheckStatus(VisitModel lastVisit, OutcomeModel lastOutcome, DateTime lastDay)

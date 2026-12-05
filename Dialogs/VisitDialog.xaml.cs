@@ -65,7 +65,8 @@ namespace OpenMRSLite.Dialogs
             //InitData();
             this.data = visit ?? throw new ArgumentNullException(nameof(visit));
             visitDateInput = isNewVisit ? (DateTime?)null : visit.VisitDt;
-            nextAppointmentDateInput = isNewVisit ? (DateTime?)null : visit.NextVisitDt;
+            // A blank next visit (e.g. an imported visit with an outcome) is stored as the default date.
+            nextAppointmentDateInput = isNewVisit || visit.NextVisitDt.Year <= 1900 ? (DateTime?)null : visit.NextVisitDt;
             InitializeComponent();
             InitForm();
             DataContext = this.data;

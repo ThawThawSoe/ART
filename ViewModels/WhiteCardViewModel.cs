@@ -163,6 +163,13 @@ namespace OpenMRSLite.ViewModels
                 patient.LastChangedArtDt = CurrentPatient.LastChangedArtDt;
                 patient.LastChangedType = CurrentPatient.LastChangedType;
                 patient.LastChangedReason = CurrentPatient.LastChangedReason;
+
+                // A visit added after an outcome (patient came back), or that return visit
+                // deleted again: re-check the current status against the outcome table.
+                var savedVisits = db.Table<VisitModel>().Where(v => v.PatientId == patient.PatientId).ToList();
+                var savedOutcomes = db.Table<OutcomeModel>().Where(o => o.PatientId == patient.PatientId).ToList();
+                patient.ApplyOutcomeStatus(savedVisits, savedOutcomes);
+                CurrentPatient.CurrentStatus = patient.CurrentStatus;
                 db.Update(patient);
             });
             DelVisits.Clear();
@@ -197,6 +204,13 @@ namespace OpenMRSLite.ViewModels
                     db.Delete(deleted);
 
                 patient.NewClinic = newClinic;
+
+                // Outcome added, edited or deleted: the current status follows the latest
+                // outcome unless a later visit shows the patient came back.
+                var savedVisits = db.Table<VisitModel>().Where(v => v.PatientId == patient.PatientId).ToList();
+                var savedOutcomes = db.Table<OutcomeModel>().Where(o => o.PatientId == patient.PatientId).ToList();
+                patient.ApplyOutcomeStatus(savedVisits, savedOutcomes);
+                CurrentPatient.CurrentStatus = patient.CurrentStatus;
                 db.Update(patient);
             });
             CurrentPatient.NewClinic = newClinic;

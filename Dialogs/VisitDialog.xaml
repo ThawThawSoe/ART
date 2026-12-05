@@ -538,7 +538,7 @@
                                                         </Label>
                                                         <ComboBox x:Name="vlResult" SelectedValuePath="Tag" SelectedValue="{Binding VLResult}" SelectionChanged="vlResult_SelectionChanged" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Tag="1" Content="Detected" PreviewMouseLeftButtonDown="Detected_PreviewMouseLeftButtonDown" />
-                                                            <ComboBoxItem Tag="2" Content="Suppressed" PreviewMouseLeftButtonDown="Suppressed_PreviewMouseLeftButtonDown"/>
+                                                            <ComboBoxItem Tag="2" Content="Unsuppressed" PreviewMouseLeftButtonDown="Suppressed_PreviewMouseLeftButtonDown"/>
                                                             <ComboBoxItem Tag="3" Content="Not Detected" />
                                                         </ComboBox>
                                                     </StackPanel>
