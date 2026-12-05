@@ -3,8 +3,6 @@ using OpenMRSLite.Models.Local;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.IO;
-using System.Xml.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -38,13 +36,13 @@ namespace OpenMRSLite.Dialogs
         {
             ARTRegimenHelper.loadRegimenPropertiesFile();
             var saved = new HashSet<string>(SplitDrugs(data.ArtDrug), StringComparer.OrdinalIgnoreCase);
-            var properties = XDocument.Load(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-                "ArtHistoryRegimenProperties.xml"));
+            // Columns 1-3 come from the column attribute in RegimenProperties.xml, in file
+            // order (the same placement as the Current ART dialog); every other drug is
+            // offered under Other.
             var groups = Enumerable.Range(1, 3)
-                .Select(column => properties.Root.Elements("group")
-                    .Where(group => (int)group.Attribute("column") == column)
-                    .SelectMany(group => group.Elements("drug"))
-                    .Select(drug => ((string)drug.Attribute("id") ?? string.Empty).Trim())
+                .Select(column => ARTRegimenHelper.RegimenDrugs
+                    .Where(drug => drug.Column == column)
+                    .Select(drug => (drug.Id ?? string.Empty).Trim())
                     .Where(drug => drug.Length > 0)
                     .Distinct(StringComparer.OrdinalIgnoreCase).ToArray())
                 .ToArray();

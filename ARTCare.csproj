@@ -377,6 +377,7 @@
     <Compile Include="Helpers\ExtensionHelper.cs" />
     <Compile Include="Helpers\Firebase\SiteInformationImporter.cs" />
     <Compile Include="Helpers\GlobalVars.cs" />
+    <Compile Include="Helpers\Import\LegacyCohortImporter.cs" />
     <Compile Include="Helpers\Import\LegacyExcelImporter.cs" />
     <Compile Include="Helpers\Import\LiteDbImporter.cs" />
     <Compile Include="Helpers\Import\LegacyFixer.cs" />
@@ -605,9 +606,6 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Content Include="RegimenProperties.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="ArtHistoryRegimenProperties.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <EmbeddedResource Include="Properties\Resources.resx">

@@ -432,32 +432,26 @@
                 <TabControl Style="{StaticResource NavigationTabs}"
                             SelectedIndex="0">
 
-                    <TabItem Header="OpenMRS Patients">
+                    <TabItem Header="Import Patients">
                         <StackPanel>
-                            <TextBlock Text="OpenMRS Patients"
+                            <TextBlock Text="Choose the legacy ART cohort Excel file (Patients and Visits sheets). Every row is checked first; if any row fails, nothing is imported and a review copy opens with the failing rows in red."
                                        Style="{StaticResource ReportTitle}" />
 
-                            <Button x:Name="btnExportOpenMRS"
-                                    Content="Import patients"
-                                    Style="{StaticResource ActionButton}"
-                                    Margin="0"
-                                    Click="btnExportOpenMRS_Click" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="btnExportOpenMRS"
+                                        Content="Import patients"
+                                        Style="{StaticResource ActionButton}"
+                                        Margin="0"
+                                        Click="btnExportOpenMRS_Click" />
+                                <Button x:Name="btnDownloadImportTemplate"
+                                        Content="Download Excel template"
+                                        ToolTip="Save an empty import file: Patients sheet columns A-AR and Visits sheet columns A-K, with the headers in row 2"
+                                        Style="{StaticResource ActionButton}"
+                                        Margin="12,0,0,0"
+                                        Click="btnDownloadImportTemplate_Click" />
+                            </StackPanel>
                         </StackPanel>
                     </TabItem>
-
-                    <TabItem Header="OpenMRS Visits">
-                        <StackPanel>
-                            <TextBlock Text="OpenMRS Visits"
-                                       Style="{StaticResource ReportTitle}" />
-
-                            <Button x:Name="btnExportOpenMRSVisit"
-                                    Content="Import visits"
-                                    Style="{StaticResource ActionButton}"
-                                    Margin="0"
-                                    Click="btnExportOpenMRSVisit_Click" />
-                        </StackPanel>
-                    </TabItem>
-
                 </TabControl>
             </TabItem>
 

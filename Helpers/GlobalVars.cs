@@ -819,10 +819,11 @@ namespace OpenMRSLite.Helpers
         }
         private static void loadRiskFactor()
         {
-            RiskFactorDict.Add(1, "Men sex with men (MSM)");
-            RiskFactorDict.Add(1 << 1, "Trans-Gender Woman (TGW)");
-            RiskFactorDict.Add(1 << 2, "Sex work (SW)");
             RiskFactorDict.Add(1 << 3, "Injection drug use (IDU)");
+            RiskFactorDict.Add(1, "Men sex with men (MSM)");
+            RiskFactorDict.Add(1 << 5, "Partner of PLHIV");
+            RiskFactorDict.Add(1 << 2, "Sex work (SW)");
+            RiskFactorDict.Add(1 << 1, "Trans-Gender Woman (TGW)");
             RiskFactorDict.Add(1 << 4, "Others");
         }
         private static void loadAlcoholism()
@@ -1042,7 +1043,8 @@ namespace OpenMRSLite.Helpers
             RevRiskFactorDict.Add("Transgender women (TGW)", 1 << 1);
             RevRiskFactorDict.Add("Sex Worker (SW)", 1 << 2);
             RevRiskFactorDict.Add("People who inject drugs (PWID)", 1 << 3);
-            RevRiskFactorDict.Add("Others", 1 << 4);
+            RevRiskFactorDict.Add("Others", 1 << 4); 
+            RevRiskFactorDict.Add("Partner of PLHIV", 1 << 5);
         }
         private static void loadRevAlcoholism()
         {

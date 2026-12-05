@@ -1516,8 +1516,8 @@
                             <Syncfusion:GridCheckBoxColumn MappingName="HBV" HeaderText="HBV" />
                             <Syncfusion:GridCheckBoxColumn MappingName="HCV" HeaderText="HCV" />
                             <Syncfusion:GridTextColumn MappingName="OI" HeaderText="OI" />
-                            <Syncfusion:GridNumericColumn MappingName="ArtChangeType" HeaderText="Type" NumberDecimalDigits="0"
-                                                          ValueBinding="{Binding ArtChangeType, Converter={helper:RegimenSubConverters}}" />
+                            <Syncfusion:GridTextColumn MappingName="ArtChangeType" HeaderText="ART Change Type"
+                                                       ValueBinding="{Binding ArtChangeType, Converter={helper:RegimenSubConverters}}" />
                             <Syncfusion:GridTextColumn HeaderText="Reason">
                                 <Syncfusion:GridTextColumn.ValueBinding>
                                     <MultiBinding Converter="{helper:RegimenReasonConverters}">
