@@ -8,15 +8,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Documents;
+using System.Xml;
 
 namespace OpenMRSLite.DAL
 {
     public class LocalDb
     {
         public SQLiteConnection db;
+
+        static string PSiteName = "";
+        static string PSiteCode = "";
+        static string PState = "";
+        static string PTowhship = "";
+        static string PSSRName = "";
         private LocalDb()
         {
             db = new SQLiteConnection(GlobalConst.LocalDbPath);
+            loadAppSystemPropertyFile();
             InitTables();
         }
 
@@ -61,6 +69,50 @@ namespace OpenMRSLite.DAL
         /// database and is a no-op afterwards - including for databases opened
         /// later through Change database or brought in by an import.
         /// </summary>
+        /// 
+        public static void loadAppSystemPropertyFile()
+        {
+            var path = GlobalConst.GetAppSystemPropertyPath();
+            if (path == null)
+                return;
+
+            XmlDocument doc = new XmlDocument();
+            doc.Load(path);
+
+            if (doc.DocumentElement.Name == "properties")
+            {
+                foreach (XmlNode artNode in doc.DocumentElement.ChildNodes)
+                {
+                    if (artNode.Name == "site-name")
+                    {
+                        PSiteName = artNode.InnerText;
+                    }
+
+                    if (artNode.Name == "site-code")
+                    {
+                        PSiteCode = artNode.InnerText;
+                    }
+
+                    if (artNode.Name == "site_state")
+                    {
+                        PState = artNode.InnerText;
+                    }
+
+                    if (artNode.Name == "site_township")
+                    {
+                        PTowhship = artNode.InnerText;
+                    }
+                    if (artNode.Name == "ssr_name")
+                    {
+                        PSSRName = artNode.InnerText;
+                    }
+
+                    
+
+
+                }
+            }
+        }
         private void DropPatientUuidColumn()
         {
             try
@@ -277,6 +329,9 @@ namespace OpenMRSLite.DAL
                 else
                 {
                     ConfigurationModel.generateGuidForSeparatedDb();
+                    ConfigurationModel.setWorkingSiteCode(PSiteCode);
+                    ConfigurationModel.setWorkingSiteName(PSiteName);
+                    ConfigurationModel.setMultipleSite(false);
                 }
                 GlobalConst.MultipleSite = ConfigurationModel.getMultipleSite();
 
@@ -323,9 +378,9 @@ namespace OpenMRSLite.DAL
                     db.Insert(new LocationModel
                     {
                         Name = ConfigurationModel.getCurrentSiteName(),
-                        SiteCode = ConfigurationModel.getCurrentSiteCode(),
-                        State = GlobalConst.SiteState,
-                        Township = GlobalConst.SiteTownship,
+                        State = PState,
+                        Township = PTowhship,
+                        SSRName = PSSRName,
                         date_created = DateTime.Now
                     });
                 }

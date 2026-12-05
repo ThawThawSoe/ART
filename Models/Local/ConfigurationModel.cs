@@ -12,7 +12,7 @@ namespace OpenMRSLite.Models.Local
         [PrimaryKey]
         public string ConfigName { get; set; }
         public string ConfigValue { get; set; }
-        public string ConfigSiteName { get; set; }
+        //public string ConfigSiteName { get; set; }
 
         #region Config Values
         static string SiteName = "SITE_NAME";
@@ -28,7 +28,7 @@ namespace OpenMRSLite.Models.Local
 
         public ConfigurationModel()
         {
-           loadAppSystemPropertyFile();
+           //loadAppSystemPropertyFile();
         }
 
         #region Site Name
@@ -140,7 +140,7 @@ namespace OpenMRSLite.Models.Local
             {
                 ConfigName = DbId,
                 ConfigValue = Guid.NewGuid().ToString(),
-                ConfigSiteName = PropertySiteName
+                //ConfigSiteName = PropertySiteName
             };
             LocalDb.Instance.db.InsertOrReplace(config);
             GlobalConst.DbId = config.ConfigValue;

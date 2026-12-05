@@ -439,8 +439,8 @@
                     <StackPanel Margin="0,0,10,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="400" />
-                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="480" />
+                                <ColumnDefinition Width="13" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="2">
@@ -747,6 +747,58 @@
                                                     </StackPanel>
                                                 </Border>
                                             </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource VisitCard}">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource VisitCardHeader}">
+                                            <TextBlock Text="TB and Other Screening Tests" Style="{StaticResource VisitCardTitle}" TextWrapping="Wrap"/>
+                                        </Border>
+                                        <StackPanel Margin="16">
+                                            <TextBlock Text="TB Tests" FontSize="15" FontWeight="SemiBold" Foreground="#0F8B8D" Margin="0,0,0,12"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,0,12">
+                                                <Label Content="Truenat" Target="{Binding ElementName=comboLabTruenet}"/>
+                                                <ComboBox x:Name="comboLabTruenet" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding LabTruenet}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Margin="0,0,0,16">
+                                                <Label Content="TB LAM" Target="{Binding ElementName=comboLabTBLam}"/>
+                                                <ComboBox x:Name="comboLabTBLam" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding LabTBLam}"/>
+                                            </StackPanel>
+                                            </Grid>
+                                            <Border BorderBrush="#D4E2E8" BorderThickness="0,1,0,0" Margin="0,0,0,16"/>
+                                            <TextBlock Text="Other Screening Tests" FontSize="15" FontWeight="SemiBold" Foreground="#0F8B8D" Margin="0,0,0,12"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                            <StackPanel Margin="0,0,0,12">
+                                                <Label Content="Syphilis Test" Target="{Binding ElementName=comboLabSyphilis}"/>
+                                                <ComboBox x:Name="comboLabSyphilis" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding LabSyphilis}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Margin="0,0,0,12">
+                                                <Label Content="Pregnancy Test" Target="{Binding ElementName=comboLabPregnancy}"/>
+                                                <ComboBox x:Name="comboLabPregnancy" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding LabPregnancy}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                                                <Label Target="{Binding ElementName=comboLabCrAg}">
+                                                    <TextBlock Text="Serum Cryptococcal Antigen (CrAg)" TextWrapping="Wrap"/>
+                                                </Label>
+                                                <ComboBox x:Name="comboLabCrAg" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding LabCrAg}"/>
+                                            </StackPanel>
+                                            </Grid>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>

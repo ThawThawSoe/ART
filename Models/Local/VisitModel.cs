@@ -154,6 +154,17 @@ namespace OpenMRSLite.Models.Local
         public string Gene_Xpert { get; set; }
         public string Sputum { get; set; }
 
+        public int LabTruenet { get; set; }
+        public DateTime? LabTruenetDate { get; set; }
+        public int LabTBLam { get; set; }
+        public DateTime? LabTBLamDate { get; set; }
+        public int LabSyphilis { get; set; }
+        public DateTime? LabSyphilisDate { get; set; }
+        public int LabPregnancy { get; set; }
+        public DateTime? LabPregnancyDate { get; set; }
+
+        public int LabCrAg { get; set; }
+        public DateTime? LabCrAgDate { get; set; }
         #endregion
 
 

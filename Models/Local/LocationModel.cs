@@ -19,7 +19,9 @@ namespace OpenMRSLite.Models.Local
         public string SiteCode { get; set; } = string.Empty;
 
         [Column("name")]
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty; // assume service delivery point        
+
+        public string SSRName { get; set; } = string.Empty;
 
         [Column("description")]
         public string Description { get; set; } = string.Empty;
@@ -42,6 +44,8 @@ namespace OpenMRSLite.Models.Local
 
         [Column("country")]
         public string Country { get; set; } = string.Empty;
+
+        
 
 
         [Column("retired")]

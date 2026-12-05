@@ -491,7 +491,7 @@
 
                                     <StackPanel>
                                                 <Label>
-                                                    <TextBlock><Run Text="HIV Test Date ((M/D/YYYY))"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                                    <TextBlock><Run Text="HIV Test Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
                                         <DatePicker x:Name="dpHivPosDt" SelectedDateChanged="dpHivPosDt_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.HIVTestDt}" SelectedDateFormat="Short"
                                                     PreviewLostKeyboardFocus="PatientDate_PreviewLostKeyboardFocus"
                                                     DateValidationError="PatientDate_DateValidationError"/>
@@ -528,7 +528,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource TransferInFieldsStyle}">                                                
                                                 <Label>
-                                                    <TextBlock><Run Text="Transfer-In Date ((M/D/YYYY))"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    <TextBlock><Run Text="Transfer-In Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                                 </Label>
                                         <DatePicker x:Name="dpTransferIn" SelectedDateChanged="dpTransferIn_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.TransferInDt}" SelectedDateFormat="Short"
                                                     PreviewLostKeyboardFocus="PatientDate_PreviewLostKeyboardFocus"
@@ -674,11 +674,11 @@
                                         </TextBox>
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Margin="0,0,0,12">
-                                                <Label Content="Start Date ((M/D/YYYY))" />
+                                                <Label Content="Start Date (M/D/YYYY)" />
                                         <DatePicker x:Name="dpIDUTxStart" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
-                                                <Label Content="Stop Date ((M/D/YYYY))" />
+                                                <Label Content="Stop Date (M/D/YYYY)" />
                                         <DatePicker x:Name="dpIDUTxStop" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </StackPanel>
                                 </Grid>

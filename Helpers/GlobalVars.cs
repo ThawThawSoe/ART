@@ -161,6 +161,8 @@ namespace OpenMRSLite.Helpers
         public static Dictionary<int, string> ArtStopReasonDict = new Dictionary<int, string>();
 
         public static Dictionary<int, string> TransferInTypeDict = new Dictionary<int, string>();
+        public static Dictionary<int, string> labTruenetDict = new Dictionary<int, string>();
+        public static Dictionary<int, string> labResultDefault = new Dictionary<int, string>();
 
 
 
@@ -630,6 +632,10 @@ namespace OpenMRSLite.Helpers
             loadPsiRevWhoDict();
             loadPsiRevTbOutcomeDict();
             loadPsiRevVLReason();
+
+            //lab result
+            loadLabTruenet();
+            loadLabResultDefault();
         }
 
         public static void loadRevDicts()
@@ -1010,6 +1016,24 @@ namespace OpenMRSLite.Helpers
             ArtStopReasonDict.Add(9, "Others");
         }
         #endregion
+        private static void loadLabTruenet()
+        {
+            labTruenetDict.Add(1, "VT: Valid, MTB detected");
+            labTruenetDict.Add(2, "VN: Valid, MTB not detected");
+            labTruenetDict.Add(3, "TI: MTB detected, RR indeterminate");
+            labTruenetDict.Add(4, "RR: MTB detected, RR detected");
+            labTruenetDict.Add(5, "I: Invalid/ No result");
+            labTruenetDict.Add(6, "E: Error");
+        }
+
+        private static void loadLabResultDefault()
+        {
+            labResultDefault.Add(1, "Positive");
+            labResultDefault.Add(2, "Negative");
+            labResultDefault.Add(3, "Invalid");
+        }
+
+
 
         #region Reverse Dictionary
         private static void loadRevEntryPoint()

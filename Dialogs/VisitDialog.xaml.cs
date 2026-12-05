@@ -91,6 +91,9 @@ namespace OpenMRSLite.Dialogs
             
 
             comboTbClassification.ItemsSource = GlobalVars.TbClassificationDict;
+            comboLabTruenet.ItemsSource = GlobalVars.labTruenetDict;
+            foreach (var screening in new[] { comboLabTBLam, comboLabSyphilis, comboLabPregnancy, comboLabCrAg })
+                screening.ItemsSource = GlobalVars.labResultDefault;
             comboTbClassification.DisplayMemberPath = "Value";
             comboTbClassification.SelectedValuePath = "Key";
 
