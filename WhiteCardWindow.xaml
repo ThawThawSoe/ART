@@ -371,7 +371,7 @@
                                                     <TextBox x:Name="txtAge"    PreviewTextInput="PreviewTextInput_NumberOnly" TextChanged="txtAge_TextChanged"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <Label><TextBlock><Run Text="Date Of Birth"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                            <Label><TextBlock><Run Text="Date Of Birth (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
                                                     <DatePicker x:Name="dpDOB" SelectedDate="{Binding CurrentPatient.DOB}" SelectedDateFormat="Short"
                                                                 PreviewLostKeyboardFocus="PatientDate_PreviewLostKeyboardFocus"
                                                                 DateValidationError="PatientDate_DateValidationError"
@@ -511,7 +511,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="2">
                                         <Label>
-                                           <TextBlock><Run Text="Entry Point Detail"/></TextBlock>
+                                                    <TextBlock><Run Text="Entry Point Detail"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                         </Label>
                                         <TextBox x:Name="txtEntryOther" Text="{Binding CurrentPatient.EntryPointOther, UpdateSourceTrigger=PropertyChanged}">
                                             <TextBox.Style>
@@ -604,6 +604,7 @@
                                         <Label>
                                             <TextBlock>
                                                 <Run Text="Risk Factor Detail" />
+                                                <Run Text=" *" Foreground="#D64545" />
                                             </TextBlock>
                                         </Label>
                                         <TextBox x:Name="txtRiskFactorOther" Text="{Binding CurrentPatient.RiskFactorOther}">
@@ -659,8 +660,13 @@
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
-                                        <Label Content="Opioid Substitution Therapy (OST) Detail" />
-                                        <TextBox x:Name="txtOSTOther" Text="{Binding CurrentPatient.OSTOther}">
+                                                <Label>
+                                                    <TextBlock>
+                                                        <Run Text="Opioid Substitution Therapy (OST) Detail"/>
+                                                        <Run Text=" *" Foreground="#D64545" />
+                                                    </TextBlock>
+                                                </Label>
+                                                <TextBox x:Name="txtOSTOther" Text="{Binding CurrentPatient.OSTOther}">
                                             <TextBox.Style>
                                                 <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                                     <Setter Property="IsEnabled" Value="False"/>

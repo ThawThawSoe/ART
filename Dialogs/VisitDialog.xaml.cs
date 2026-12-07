@@ -31,6 +31,15 @@ namespace OpenMRSLite.Dialogs
         public PatientModel CurrentPatient { get; private set; }
         private DateTime? visitDateInput;
         private DateTime? nextAppointmentDateInput;
+        private List<VisitModel> whoStageHistory;
+
+        private int GetMinimumWhoStage()
+        {
+            var visitDate = (dpVisitDt.SelectedDate ?? data.VisitDt).Date;
+            return (whoStageHistory ?? new List<VisitModel>())
+                .Where(v => v.VisitDt.Date <= visitDate && v.WHOStage >= 1 && v.WHOStage <= 4)
+                .Select(v => v.WHOStage).DefaultIfEmpty(1).Max();
+        }
 
         public DateTime? VisitDateInput
         {
@@ -71,8 +80,32 @@ namespace OpenMRSLite.Dialogs
             InitForm();
             DataContext = this.data;
             InitData();
+            UpdatePregnancyControls();
+            if (!isNewVisit)
+            {
+                if (data.CPT) rbCptYes.IsChecked = true;
+                else rbCptNo.IsChecked = true;
+            }
+            whoStageHistory = data.PatientId > 0
+                ? LocalDb.Instance.db.Table<VisitModel>().Where(v => v.PatientId == data.PatientId)
+                    .ToList().Where(v => v.Uuid != data.Uuid &&
+                        (!data.VisitID.HasValue || v.VisitID != data.VisitID)).ToList()
+                : new List<VisitModel>();
 
 
+        }
+
+        private void UpdatePregnancyControls()
+        {
+            bool enabled = CurrentPatient == null || CurrentPatient.Gender != 1;
+            cbPregnancy.IsEnabled = enabled;
+            dpEDD.IsEnabled = enabled;
+            comboLabPregnancy.IsEnabled = enabled;
+        }
+
+        private void Cpt_Checked(object sender, RoutedEventArgs e)
+        {
+            data.CPT = sender == rbCptYes;
         }
 
         private void InitForm()
@@ -538,7 +571,7 @@ namespace OpenMRSLite.Dialogs
         private void vlResult_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // Preserve a saved result while the dialog's bindings initialize.
-            if (vlResult.IsLoaded && vlResult.SelectedValue?.ToString() == "3")
+            if (vlResult.IsLoaded && vlResult.SelectedValue?.ToString() == "2")
                 ClearVlResult();
         }
 
@@ -549,12 +582,7 @@ namespace OpenMRSLite.Dialogs
                 ClearVlResult();
         }
 
-        private void Suppressed_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            // Selecting the same item again does not raise SelectionChanged.
-            if (sender is ComboBoxItem item && item.IsSelected)
-                ClearVlResult();
-        }
+       
 
 
 
@@ -680,19 +708,21 @@ namespace OpenMRSLite.Dialogs
             if (!decimal.TryParse(txtWeight.Text.Trim(), NumberStyles.AllowDecimalPoint,
                 CultureInfo.CurrentCulture, out var weight) || weight <= 0)
                 return new KeyValuePair<Control, string>(txtWeight, "Weight (kg) must be a number greater than 0.");
-            if (string.IsNullOrWhiteSpace(txtHeight.Text))
-                return new KeyValuePair<Control, string>(txtHeight, "Height is required.");
-            if (!int.TryParse(txtHeight.Text.Trim(), out var height) || height <= 0)
-                return new KeyValuePair<Control, string>(txtHeight, "Height must be a whole number greater than 0.");
             if (comboWHOStage.SelectedItem == null ||
                 !int.TryParse(Convert.ToString(comboWHOStage.SelectedValue), out var whoStage) || whoStage <= 0)
                 return new KeyValuePair<Control, string>(comboWHOStage, "WHO Stage is required.");
+            if (whoStage < GetMinimumWhoStage())
+                return new KeyValuePair<Control, string>(comboWHOStage,
+                    "WHO Stage cannot be lower than the stage recorded in an earlier visit.");
             if (comboTBAssessment.SelectedItem == null ||
                 !int.TryParse(Convert.ToString(comboTBAssessment.SelectedValue), out var tbAssessment) || tbAssessment <= 0)
                 return new KeyValuePair<Control, string>(comboTBAssessment, "TB Assessment is required.");
             if (comboAdherence.SelectedItem == null ||
                 !int.TryParse(Convert.ToString(comboAdherence.SelectedValue), out var adherence) || adherence <= 0)
                 return new KeyValuePair<Control, string>(comboAdherence, "Adherence is required.");
+
+            if (rbCptYes.IsChecked != true && rbCptNo.IsChecked != true)
+                return new KeyValuePair<Control, string>(rbCptYes, "CPT is required. Please select Yes or No.");
 
             if (IptTab.IsEnabled && cbReferTB.IsChecked != true)
             {
@@ -726,6 +756,11 @@ namespace OpenMRSLite.Dialogs
                     }
                 }
             }
+
+            if (dpIptStartDt.SelectedDate.HasValue && dpIptOutcomeDt.SelectedDate.HasValue &&
+                dpIptStartDt.SelectedDate.Value.Date >= dpIptOutcomeDt.SelectedDate.Value.Date)
+                return new KeyValuePair<Control, string>(dpIptOutcomeDt,
+                    "TPT Start Date must be earlier than TPT Outcome Date (End Date).");
 
             //if ((vlResult.SelectedItem != null || !string.IsNullOrWhiteSpace(txtVlResult.Text)) &&
             //    (!data.VLReason.HasValue || data.VLReason.Value <= 0))

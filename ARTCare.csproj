@@ -620,9 +620,9 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="AppSystem_Properties.xml">
+    <Content Include="AppSystem_Properties.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
+    </Content>
     <Content Include="RegimenProperties.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -644,9 +644,9 @@
     <Resource Include="images\office_stamp.ico" />
     <Resource Include="images\treatment_card.png" />
     <Resource Include="images\login_illustrations.png" />
-    <Compile Include="HealthCare_Properties.xml">
+    <Content Include="HealthCare_Properties.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
+    </Content>
     <Content Include="MonthlyHepC.xlsx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

@@ -260,7 +260,7 @@
                                                         <Label Target="{Binding ElementName=txtHeight}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="Height (cm)" />
-                                                                <Run Text=" *" Foreground="#D64545" />
+                                                                
                                                             </TextBlock>
                                                         </Label>
                                                         <TextBox x:Name="txtHeight" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding Height}" />
@@ -405,7 +405,17 @@
                                                 </StackPanel>
                                             </Border>
                                             <Border Grid.Row="2" Grid.Column="0">
-                                                <CheckBox x:Name="cbCPT" Content="CPT" IsChecked="{Binding CPT}" />
+                                                <StackPanel Margin="0,0,0,12">
+                                                    <Label Target="{Binding ElementName=rbCptYes}">
+                                                        <TextBlock><Run Text="CPT"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    </Label>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                        <RadioButton x:Name="rbCptYes" GroupName="CptChoice" VerticalAlignment="Center" Checked="Cpt_Checked"/>
+                                                        <Label Content="Yes" Target="{Binding ElementName=rbCptYes}" VerticalAlignment="Center" Padding="6,0,0,0" Margin="0,0,24,0" Foreground="#152E3E"/>
+                                                        <RadioButton x:Name="rbCptNo" GroupName="CptChoice" VerticalAlignment="Center" Checked="Cpt_Checked"/>
+                                                        <Label Content="No" Target="{Binding ElementName=rbCptNo}" VerticalAlignment="Center" Padding="6,0,0,0" Foreground="#152E3E"/>
+                                                    </StackPanel>
+                                                </StackPanel>
                                             </Border>
                                             <Border Grid.Row="2" Grid.Column="2">
                                                 <StackPanel Margin="0,0,0,12">
@@ -538,8 +548,7 @@
                                                         </Label>
                                                         <ComboBox x:Name="vlResult" SelectedValuePath="Tag" SelectedValue="{Binding VLResult}" SelectionChanged="vlResult_SelectionChanged" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                                                             <ComboBoxItem Tag="1" Content="Detected" PreviewMouseLeftButtonDown="Detected_PreviewMouseLeftButtonDown" />
-                                                            <ComboBoxItem Tag="2" Content="Unsuppressed" PreviewMouseLeftButtonDown="Suppressed_PreviewMouseLeftButtonDown"/>
-                                                            <ComboBoxItem Tag="3" Content="Not Detected" />
+                                                            <ComboBoxItem Tag="2" Content="Not Detected" />
                                                         </ComboBox>
                                                     </StackPanel>
                                                 </Border>
@@ -556,9 +565,6 @@
                                                                     <Setter Property="IsReadOnly" Value="True" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding SelectedItem.Tag, ElementName=vlResult}" Value="1">
-                                                                            <Setter Property="IsReadOnly" Value="False" />
-                                                                        </DataTrigger>
-                                                                        <DataTrigger Binding="{Binding SelectedItem.Tag, ElementName=vlResult}" Value="2">
                                                                             <Setter Property="IsReadOnly" Value="False" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
@@ -1058,6 +1064,7 @@
                                                         <Label Target="{Binding ElementName=comboIptDecision}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="TPT decision" />
+                                                                <Run Text=" *" Foreground="#D64545"/>
                                                             </TextBlock>
                                                         </Label>
                                                         <ComboBox x:Name="comboIptDecision" SelectionChanged="comboIptDecision_SelectionChanged" SelectedValue="{Binding IPTDecision}" SelectedValuePath="Tag" IsEnabled="{Binding IPTEligible}">
@@ -1081,6 +1088,7 @@
                                                         <Label Target="{Binding ElementName=comboTptType}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="TPT Type" />
+                                                                <Run Text=" *" Foreground="#D64545"/>
                                                             </TextBlock>
                                                         </Label>
                                                         <ComboBox x:Name="comboTptType" SelectedValue="{Binding TptType}" IsEnabled="{Binding IPTDecision}" SelectionChanged="comboTptType_SelectionChanged" />
@@ -1091,6 +1099,7 @@
                                                         <Label Target="{Binding ElementName=dpIptStartDt}">
                                                             <TextBlock TextWrapping="Wrap">
                                                                 <Run Text="TPT Start Date (M/D/YYYY)" />
+                                                                <Run Text=" *" Foreground="#D64545"/>
                                                             </TextBlock>
                                                         </Label>
                                                         <DatePicker x:Name="dpIptStartDt" SelectedDate="{Binding IPTStartDt}" IsEnabled="{Binding IPTEligible}" SelectedDateChanged="dpIptStartDt_SelectedDateChanged" />

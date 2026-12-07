@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using OfficeOpenXml.FormulaParsing.ExpressionGraph;
 using OpenMRSLite.Dialogs;
 using OpenMRSLite.Helpers;
@@ -136,70 +136,132 @@ namespace OpenMRSLite
 
         private KeyValuePair<Control, string>? GetPatientValidationError()
         {
-            if (string.IsNullOrWhiteSpace(txtNAPRTRegNo.Text))
-                return new KeyValuePair<Control, string>(txtNAPRTRegNo, "Registration Number is required.");
-            if (string.IsNullOrWhiteSpace(txtPatientName.Text))
-                return new KeyValuePair<Control, string>(txtPatientName, "Patient Name is required.");
-            if (string.IsNullOrWhiteSpace(txtAge.Text))
-                return new KeyValuePair<Control, string>(txtAge, "Age is required.");
-            if (!int.TryParse(txtAge.Text.Trim(), out var age) || age <= 1)
-                return new KeyValuePair<Control, string>(txtAge, "Age must be a whole number greater than 1.");
 
-            var dateError = GetPatientDateValidationError(dpDOB, "Date of Birth", true);
-            if (dateError != null)
-                return new KeyValuePair<Control, string>(dpDOB, dateError);
-            if (comboGender.SelectedItem == null || comboGender.SelectedValue == null)
-                return new KeyValuePair<Control, string>(comboGender, "Gender is required.");
-            if (comboPtRegion.SelectedItem == null ||
-                string.IsNullOrWhiteSpace(Convert.ToString(comboPtRegion.SelectedValue)))
-                return new KeyValuePair<Control, string>(comboPtRegion, "State Or Region is required.");
-            if (comboPtTownship.SelectedItem == null ||
-                string.IsNullOrWhiteSpace(Convert.ToString(comboPtTownship.SelectedValue)))
-                return new KeyValuePair<Control, string>(comboPtTownship, "Township is required.");
+            
+            var dateError1 =
+     GetPatientDateValidationError(dpDOB, "Date of Birth", true);
 
-            dateError = GetPatientDateValidationError(dpHivPosDt, "HIV Test Date");
-            if (dateError != null)
-                return new KeyValuePair<Control, string>(dpHivPosDt, dateError);
-            if (comboEntryPoint.SelectedItem == null ||
-                !int.TryParse(Convert.ToString(comboEntryPoint.SelectedValue), out var entryPoint) ||
-                entryPoint <= 0)
-                return new KeyValuePair<Control, string>(comboEntryPoint, "Entry Point is required.");
+            bool isPatientSuccess =
+                !string.IsNullOrWhiteSpace(txtNAPRTRegNo.Text) &&
+                !string.IsNullOrWhiteSpace(txtPatientName.Text) &&
+                int.TryParse(txtAge.Text.Trim(), out var age1) &&
+                age1 > 1 &&
+                dateError1 == null &&
+                comboGender.SelectedItem != null &&
+                comboPtRegion.SelectedItem != null &&
+                comboPtTownship.SelectedItem != null &&
+                comboEntryPoint.SelectedItem != null;
 
-            if (entryPoint == GlobalVars.PRE_ART_TIN || entryPoint == GlobalVars.ART_TIN)
+            if ( IsOnSelectedPatientPage(txtNAPRTRegNo) )
             {
-                dateError = GetPatientDateValidationError(dpTransferIn, "Transfer-In Date");
+                if (string.IsNullOrWhiteSpace(txtNAPRTRegNo.Text))
+                    return new KeyValuePair<Control, string>(txtNAPRTRegNo, "Registration Number is required.");
+                if (string.IsNullOrWhiteSpace(txtPatientName.Text))
+                    return new KeyValuePair<Control, string>(txtPatientName, "Patient Name is required.");
+                if (string.IsNullOrWhiteSpace(txtAge.Text))
+                    return new KeyValuePair<Control, string>(txtAge, "Age is required.");
+                if (!int.TryParse(txtAge.Text.Trim(), out var age) || age <= 1)
+                    return new KeyValuePair<Control, string>(txtAge, "Age must be a whole number greater than 1.");
+    
+                var dateError = GetPatientDateValidationError(dpDOB, "Date of Birth", true);
                 if (dateError != null)
-                    return new KeyValuePair<Control, string>(dpTransferIn, dateError);
+                    return new KeyValuePair<Control, string>(dpDOB, dateError);
+                if (comboGender.SelectedItem == null || comboGender.SelectedValue == null)
+                    return new KeyValuePair<Control, string>(comboGender, "Sex is required.");
+                if (comboPtRegion.SelectedItem == null ||
+                    string.IsNullOrWhiteSpace(Convert.ToString(comboPtRegion.SelectedValue)))
+                    return new KeyValuePair<Control, string>(comboPtRegion, "State Or Region is required.");
+                if (comboPtTownship.SelectedItem == null ||
+                    string.IsNullOrWhiteSpace(Convert.ToString(comboPtTownship.SelectedValue)))
+                    return new KeyValuePair<Control, string>(comboPtTownship, "Township is required.");
+    
+                dateError = GetPatientDateValidationError(dpHivPosDt, "HIV Test Date");
+                if (dateError != null)
+                    return new KeyValuePair<Control, string>(dpHivPosDt, dateError);
+                if (comboEntryPoint.SelectedItem == null ||
+                    !int.TryParse(Convert.ToString(comboEntryPoint.SelectedValue), out var entryPoint) ||
+                    entryPoint <= 0)
+                    return new KeyValuePair<Control, string>(comboEntryPoint, "Entry Point is required.");
+
+                if (entryPoint == 11 && string.IsNullOrWhiteSpace(txtEntryOther.Text))
+                    return new KeyValuePair<Control, string>(txtEntryOther, "Entry Point Other is required when Entry Point is Others.");
+    
+                if (entryPoint == GlobalVars.PRE_ART_TIN || entryPoint == GlobalVars.ART_TIN)
+                {
+                    dateError = GetPatientDateValidationError(dpTransferIn, "Transfer-In Date");
+                    if (dateError != null)
+                        return new KeyValuePair<Control, string>(dpTransferIn, dateError);
+                    if (dpHivPosDt.SelectedDate.Value.Date >= dpTransferIn.SelectedDate.Value.Date)
+                        return new KeyValuePair<Control, string>(dpHivPosDt,
+                            "HIV Test Date must be earlier than Transfer-In Date.");
+                }
+                isPatientSuccess = true;
+            }
+            
+            if (IsOnSelectedPatientPage(comboRiskFactor))
+            {
+                if (!isPatientSuccess)
+                    return new KeyValuePair<Control, string>(comboRiskFactor, "Please complete Identification");
+
+                if (comboRiskFactor.SelectedItem == null ||
+                    !int.TryParse(Convert.ToString(comboRiskFactor.SelectedValue), out var riskFactor) ||
+                    riskFactor <= 0)
+                    return new KeyValuePair<Control, string>(comboRiskFactor, "Risk Factor for HIV is required.");
+                if (riskFactor == 16 && string.IsNullOrWhiteSpace(txtRiskFactorOther.Text))
+                    return new KeyValuePair<Control, string>(txtRiskFactorOther,
+                        "Risk Factor Detail is required when Risk Factor for HIV is Others.");
+                if (cbIDUTherapy.IsChecked == true &&
+                    (comboIDUType.SelectedItem == null ||
+                     string.IsNullOrWhiteSpace(Convert.ToString(comboIDUType.SelectedValue))))
+                    return new KeyValuePair<Control, string>(comboIDUType,
+                        "Type of Opioid Substitution Therapy (OST) is required.");
+                if (cbIDUTherapy.IsChecked == true &&
+                    string.Equals(Convert.ToString(comboIDUType.SelectedValue), "Other", StringComparison.Ordinal) &&
+                    string.IsNullOrWhiteSpace(txtOSTOther.Text))
+                    return new KeyValuePair<Control, string>(txtOSTOther,
+                        "OST Detail is required when Type of OST is Other.");
             }
 
-            if (comboRiskFactor.SelectedItem == null ||
-                !int.TryParse(Convert.ToString(comboRiskFactor.SelectedValue), out var riskFactor) ||
-                riskFactor <= 0)
-                return new KeyValuePair<Control, string>(comboRiskFactor, "Risk Factor for HIV is required.");
-            if (cbIDUTherapy.IsChecked == true &&
-                (comboIDUType.SelectedItem == null ||
-                 string.IsNullOrWhiteSpace(Convert.ToString(comboIDUType.SelectedValue))))
-                return new KeyValuePair<Control, string>(comboIDUType,
-                    "Type of Opioid Substitution Therapy (OST) is required.");
+            if (IsOnSelectedPatientPage(comboMaritalStatus))
+            {
+                if (!isPatientSuccess)
+                    return new KeyValuePair<Control, string>(comboMaritalStatus, "Please complete Identification");
 
-            if (comboMaritalStatus.SelectedItem == null ||
-                !int.TryParse(Convert.ToString(comboMaritalStatus.SelectedValue), out var maritalStatus) ||
-                !GlobalVars.MaritalDict.ContainsKey(maritalStatus))
-                return new KeyValuePair<Control, string>(comboMaritalStatus, "Marital Status is required.");
+                if (comboMaritalStatus.SelectedItem == null ||
+                    !int.TryParse(Convert.ToString(comboMaritalStatus.SelectedValue), out var maritalStatus) ||
+                    !GlobalVars.MaritalDict.ContainsKey(maritalStatus))
+                    return new KeyValuePair<Control, string>(comboMaritalStatus, "Marital Status is required.");
+            }
 
-            if (cbArtHistory.IsChecked == true &&
-                (comboArtType.SelectedItem == null ||
-                 !int.TryParse(Convert.ToString(comboArtType.SelectedValue), out var artType) ||
-                 artType <= 0))
-                return new KeyValuePair<Control, string>(comboArtType, "ART Type is required.");
+            if (IsOnSelectedPatientPage(comboArtType))
+            {
+                if (!isPatientSuccess)
+                    return new KeyValuePair<Control, string>(comboArtType, "Please complete Identification");
 
-            if (cbArtHistory.IsChecked == true && !data.ArtHistories.Any())
-                return new KeyValuePair<Control, string>(btnAddARTHistoryTab,
-                    "Please add ART history record ");
+                if (cbArtHistory.IsChecked == true &&
+                    (comboArtType.SelectedItem == null ||
+                     !int.TryParse(Convert.ToString(comboArtType.SelectedValue), out var artType) ||
+                     artType <= 0))
+                    return new KeyValuePair<Control, string>(comboArtType, "ART Type is required.");
+    
+                if (cbArtHistory.IsChecked == true && !data.ArtHistories.Any())
+                    return new KeyValuePair<Control, string>(btnAddARTHistoryTab,
+                        "Please add ART history record ");
+            }
 
             return null;
         }
 
+        private static bool IsOnSelectedPatientPage(Control field)
+        {
+            for (DependencyObject parent = field; parent != null;
+                parent = LogicalTreeHelper.GetParent(parent))
+            {
+                if (parent is TabItem tab && !tab.IsSelected)
+                    return false;
+            }
+            return true;
+        }
         private string GetPatientDateValidationError(DatePicker picker, string fieldName,
             bool mustBeBeforeToday = false)
         {
@@ -539,15 +601,20 @@ namespace OpenMRSLite
             comboIDUType.SelectedValue = null;
             dpIDUTxStart.SelectedDate = null;
             dpIDUTxStop.SelectedDate = null;
+            if (IsLoaded)
+                ClearOSTOther();
         }
 
         private void comboIDUType_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (IsLoaded && !string.Equals(Convert.ToString(comboIDUType.SelectedValue), "Other", StringComparison.Ordinal))
-            {
-                data.CurrentPatient.OSTOther = string.Empty;
-                txtOSTOther.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
-            }
+                ClearOSTOther();
+        }
+
+        private void ClearOSTOther()
+        {
+            data.CurrentPatient.OSTOther = string.Empty;
+            txtOSTOther.SetCurrentValue(TextBox.TextProperty, string.Empty);
         }
 
         private void comboRiskFactor_SelectionChanged(object sender, SelectionChangedEventArgs e)

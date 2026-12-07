@@ -1,5 +1,7 @@
 ﻿using OpenMRSLite.Helpers;
 using OpenMRSLite.Models.Local;
+using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -41,7 +43,30 @@ namespace OpenMRSLite.Dialogs
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
             btnOK.Focus();
+            var error = GetRequiredFamilyFieldError();
+            if (error.HasValue)
+            {
+                MessageBox.Show(this, error.Value.Value, "Family Member Validation",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                error.Value.Key.Focus();
+                if (error.Value.Key is TextBox textBox)
+                    textBox.SelectAll();
+                return;
+            }
             DialogResult = true;
+        }
+
+        private KeyValuePair<Control, string>? GetRequiredFamilyFieldError()
+        {
+            if (!string.IsNullOrWhiteSpace(txtName.Text) &&
+                (comboRelationship.SelectedItem == null ||
+                 !int.TryParse(Convert.ToString(comboRelationship.SelectedValue), out var relationship) || relationship <= 0))
+                return new KeyValuePair<Control, string>(comboRelationship, "Relationship is required when Name is entered.");
+            if (Convert.ToString(comboFamilyHIVStatus.SelectedValue) == "1" &&
+                (comboFamilyART.SelectedItem == null || !(comboFamilyART.SelectedValue is bool)))
+                return new KeyValuePair<Control, string>(comboFamilyART,
+                    "ART Status is required when HIV Status is Positive.");
+            return null;
         }
 
         private void btnCancel_Click(object sender, RoutedEventArgs e)

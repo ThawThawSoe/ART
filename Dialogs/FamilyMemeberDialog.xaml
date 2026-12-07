@@ -75,14 +75,18 @@
                     <ColumnDefinition Width="22"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <Label Content="Name" Target="{Binding ElementName=txtName}"/>
+                <StackPanel>                    
+                    <Label>
+                        <TextBlock><Run Text="Name"/></TextBlock>
+                    </Label>
                     <TextBox x:Name="txtName" Text="{Binding Name}" Margin="0,0,0,8"/>
                     <Label Content="Age" Target="{Binding ElementName=txtAge}"/>
                     <TextBox x:Name="txtAge" Text="{Binding Age}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <Label Content="Relationship" Target="{Binding ElementName=comboRelationship}"/>
+                    <Label>
+                        <TextBlock><Run Text="Relationship"/></TextBlock>
+                    </Label>
                     <Grid Margin="0,0,0,8">
                         <ComboBox x:Name="comboRelationship" SelectedValue="{Binding Relationship}"
                                   SelectedValuePath="Key" DisplayMemberPath="Value"/>
