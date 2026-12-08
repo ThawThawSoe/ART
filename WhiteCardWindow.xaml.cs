@@ -34,6 +34,8 @@ namespace OpenMRSLite
         public WhiteCardViewModel data { get; set; } = new WhiteCardViewModel();
         private readonly Dictionary<DatePicker, string> patientDateInputTexts = new Dictionary<DatePicker, string>();
         private bool loadingPatientAge;
+        private bool patientActionsAvailable;
+        private bool patientActionRefreshPending;
         #endregion
 
         public WhiteCardWindow() : this(false)
@@ -45,12 +47,14 @@ namespace OpenMRSLite
             InitializeComponent();
             data.CurrentPatient.is_shorterm_patient = isShortTerm;
             SetupForm();
+            ConfigurePatientActionValidation();
         }
         public WhiteCardWindow(PatientModel patient) 
         {
             InitializeComponent();
             data = new WhiteCardViewModel(patient);
             SetupForm();
+            ConfigurePatientActionValidation();
         }
         private void btnSavePatient_Click(object sender, RoutedEventArgs e)
         {
@@ -63,8 +67,7 @@ namespace OpenMRSLite
                 MessageBox.Show("Patient record saved successfully.", "Patient Saved");
                 //GlobalVars.CurrentPatientID = data.CurrentPatient.
                 Console.WriteLine("patient Id in main page " + data.CurrentPatient.PatientId);
-                btnAddVisit.IsEnabled = true;
-                btnAddOutcome.IsEnabled = true;
+                UpdatePatientActionAvailability();
 
 
             }
@@ -136,6 +139,11 @@ namespace OpenMRSLite
 
         private KeyValuePair<Control, string>? GetPatientValidationError()
         {
+            return GetPatientValidationErrorForSections(false);
+        }
+
+        private KeyValuePair<Control, string>? GetPatientValidationErrorForSections(bool validateAll)
+        {
 
             
             var dateError1 =
@@ -152,7 +160,7 @@ namespace OpenMRSLite
                 comboPtTownship.SelectedItem != null &&
                 comboEntryPoint.SelectedItem != null;
 
-            if ( IsOnSelectedPatientPage(txtNAPRTRegNo) )
+            if (validateAll || IsOnSelectedPatientPage(txtNAPRTRegNo))
             {
                 if (string.IsNullOrWhiteSpace(txtNAPRTRegNo.Text))
                     return new KeyValuePair<Control, string>(txtNAPRTRegNo, "Registration Number is required.");
@@ -198,7 +206,7 @@ namespace OpenMRSLite
                 isPatientSuccess = true;
             }
             
-            if (IsOnSelectedPatientPage(comboRiskFactor))
+            if (validateAll || IsOnSelectedPatientPage(comboRiskFactor))
             {
                 if (!isPatientSuccess)
                     return new KeyValuePair<Control, string>(comboRiskFactor, "Please complete Identification");
@@ -222,7 +230,7 @@ namespace OpenMRSLite
                         "OST Detail is required when Type of OST is Other.");
             }
 
-            if (IsOnSelectedPatientPage(comboMaritalStatus))
+            if (validateAll || IsOnSelectedPatientPage(comboMaritalStatus))
             {
                 if (!isPatientSuccess)
                     return new KeyValuePair<Control, string>(comboMaritalStatus, "Please complete Identification");
@@ -233,10 +241,15 @@ namespace OpenMRSLite
                     return new KeyValuePair<Control, string>(comboMaritalStatus, "Marital Status is required.");
             }
 
-            if (IsOnSelectedPatientPage(comboArtType))
+            if (validateAll || IsOnSelectedPatientPage(comboArtType))
             {
                 if (!isPatientSuccess)
                     return new KeyValuePair<Control, string>(comboArtType, "Please complete Identification");
+
+                if (Convert.ToString(comboEntryPoint.SelectedValue) == Convert.ToString(GlobalVars.ART_TIN) &&
+                    cbArtHistory.IsChecked != true)
+                    return new KeyValuePair<Control, string>(cbArtHistory,
+                        "Please check 'Was ART received before?' when Entry Point is Transfer in ART from another clinic.");
 
                 if (cbArtHistory.IsChecked == true &&
                     (comboArtType.SelectedItem == null ||
@@ -250,6 +263,49 @@ namespace OpenMRSLite
             }
 
             return null;
+        }
+
+        private void ConfigurePatientActionValidation()
+        {
+            AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(PatientRequiredInputChanged), true);
+            AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler(PatientRequiredInputChanged), true);
+            AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler(PatientRequiredInputChanged), true);
+            AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler(PatientRequiredInputChanged), true);
+            AddHandler(Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(PatientRequiredInputChanged), true);
+            data.ArtHistories.CollectionChanged += (sender, args) => QueuePatientActionRefresh();
+            Loaded += (sender, args) => QueuePatientActionRefresh();
+            UpdatePatientActionAvailability();
+        }
+
+        private void PatientRequiredInputChanged(object sender, RoutedEventArgs e)
+        {
+            QueuePatientActionRefresh();
+        }
+
+        private void QueuePatientActionRefresh()
+        {
+            if (patientActionRefreshPending) return;
+            patientActionRefreshPending = true;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                patientActionRefreshPending = false;
+                UpdatePatientActionAvailability();
+            }), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        private void UpdatePatientActionAvailability()
+        {
+            patientActionsAvailable = data.CurrentPatient.PatientId.GetValueOrDefault() > 0 &&
+                !GetPatientValidationErrorForSections(true).HasValue;
+            btnAddVisit.IsEnabled = patientActionsAvailable;
+            btnAddOutcome.IsEnabled = patientActionsAvailable;
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void AddVisit_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = patientActionsAvailable;
+            e.Handled = true;
         }
 
         private static bool IsOnSelectedPatientPage(Control field)
@@ -822,6 +878,8 @@ namespace OpenMRSLite
         #region Outcome
         private void btnAddOutcome_Click(object sender, RoutedEventArgs e)
         {
+            UpdatePatientActionAvailability();
+            if (!patientActionsAvailable) return;
             if (!data.CurrentPatient.PatientId.HasValue)
             {
                 MessageBox.Show("Save the patient record before adding an outcome.", "Outcome");
@@ -877,6 +935,8 @@ namespace OpenMRSLite
         #region Visits
         private void btnAddVisit_Click(object sender, RoutedEventArgs e)
         {
+            UpdatePatientActionAvailability();
+            if (!patientActionsAvailable) return;
             //if (!data.CurrentPatient.PatientId.HasValue)
             //{
             //    MessageBox.Show("Save the patient record before adding a visit.", "Visit");

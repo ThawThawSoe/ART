@@ -28,7 +28,7 @@ namespace OpenMRSLite.Dialogs
             int versionFields = version.Revision > 0 ? 4 : version.Build > 0 ? 3 : 2;
             Title = $"Beta Version v3.0";
             //string tomorrow = DateTime.Today.AddDays(1).ToString("dd/MMM/yyyy");
-            tomorrowText.Text =  "3/Dec/2026";
+            tomorrowText.Text =  "11/Dec/2026";
             //Title = $"System Version v{version.ToString(versionFields)}";            
             //Title = $"System Version v1.0";
             Site = ConfigurationModel.getCurrentSiteName();
@@ -71,13 +71,13 @@ namespace OpenMRSLite.Dialogs
                 if (patients >= 0) detail += "\n\nPatients in it: " + patients;
                 else if (!File.Exists(opens)) detail += "\n\nIt will be upgraded from the file you chose.";
 
-                MessageBox.Show("You need to restart App to take effect for database changes." + detail, "OpenMRS Lite");
+                MessageBox.Show("You need to restart App to take effect for database changes." + detail, "REACH Care");
             }
         }
 
         private void btnExit_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show("Are you sure you want to exit ARTCare?", "Exit ARTCare", MessageBoxButton.OKCancel);
+            var result = MessageBox.Show("Are you sure you want to exit REACHCare?", "Exit REACHCare", MessageBoxButton.OKCancel);
             if (result == MessageBoxResult.OK)
                 Application.Current.Shutdown();
         }

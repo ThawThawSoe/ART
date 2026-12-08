@@ -70,10 +70,35 @@ namespace OpenMRSLite
             }
 
             var matches = query.ToList();
+            PopulateLatestVisitRegimens(LocalDb.Instance.db, matches);
             dgPatients.SelectedItem = null;
             selectedPatient = null;
             patients = new ObservableCollection<PatientModel>(matches);
             NotifyPropertyChanged(nameof(patients));
+        }
+
+        internal static void PopulateLatestVisitRegimens(SQLite.SQLiteConnection db,
+            System.Collections.Generic.IEnumerable<PatientModel> patients)
+        {
+            var latestVisits = db.Query<VisitModel>(@"
+                SELECT v.PatientId, v.ArtDrugCombined, v.ArtDosageCombined
+                FROM Patients p
+                INNER JOIN Visits v ON v.VisitID = (
+                    SELECT latest.VisitID FROM Visits latest
+                    WHERE latest.PatientId = p.PatientId
+                    ORDER BY latest.VisitDt DESC, latest.VisitID DESC LIMIT 1)")
+                .ToDictionary(v => v.PatientId);
+
+            foreach (var patient in patients)
+            {
+                patient.LatestVisitRegimen = string.Empty;
+                if (!patient.PatientId.HasValue ||
+                    !latestVisits.TryGetValue(patient.PatientId.Value, out var visit)) continue;
+                var drugs = (visit.ArtDrugCombined ?? string.Empty).Trim();
+                var dosage = (visit.ArtDosageCombined ?? string.Empty).Trim();
+                if (drugs.Length > 0)
+                    patient.LatestVisitRegimen = dosage.Length > 0 ? $"{drugs} ({dosage})" : drugs;
+            }
         }
 
         private void dgPatients_MouseDoubleClick(object sender, MouseButtonEventArgs e)

@@ -33,6 +33,28 @@ namespace OpenMRSLite.Dialogs
         private DateTime? nextAppointmentDateInput;
         private List<VisitModel> whoStageHistory;
 
+        private static bool HasArtDrugs(VisitModel visit)
+        {
+            return visit.ArtDrugCount > 0 ||
+                new[] { visit.ArtDrugCombined, visit.ArtDrugName1, visit.ArtDrugName2,
+                    visit.ArtDrugName3, visit.ArtDrugName4, visit.ArtDrugName5 }
+                    .Any(name => !string.IsNullOrWhiteSpace(name));
+        }
+
+        private bool IsAdherenceRequired()
+        {
+            var visitDate = (dpVisitDt.SelectedDate ?? data.VisitDt).Date;
+            return CurrentPatient?.ArtBefore == true ||
+                (whoStageHistory != null && whoStageHistory.Any(
+                    visit => visit.VisitDt.Date <= visitDate && HasArtDrugs(visit)));
+        }
+
+        private void UpdateAdherenceRequiredMark()
+        {
+            if (adherenceRequiredMark != null)
+                adherenceRequiredMark.Text = IsAdherenceRequired() ? " *" : string.Empty;
+        }
+
         private int GetMinimumWhoStage()
         {
             var visitDate = (dpVisitDt.SelectedDate ?? data.VisitDt).Date;
@@ -91,6 +113,7 @@ namespace OpenMRSLite.Dialogs
                     .ToList().Where(v => v.Uuid != data.Uuid &&
                         (!data.VisitID.HasValue || v.VisitID != data.VisitID)).ToList()
                 : new List<VisitModel>();
+            UpdateAdherenceRequiredMark();
 
 
         }
@@ -249,6 +272,7 @@ namespace OpenMRSLite.Dialogs
 
         private void UpdateTreatmentSummaries()
         {
+            UpdateAdherenceRequiredMark();
             var oiSummary = FormatTreatmentSelection(data.OI, GlobalVars.oiDcit);
             oiSummary = string.Join("; ", new[] { oiSummary, data.OiOther }
                 .Where(value => !string.IsNullOrWhiteSpace(value)));
@@ -291,6 +315,7 @@ namespace OpenMRSLite.Dialogs
                 dpIptStartDt.DisplayDateEnd = vDate;
                 dpTbStartDate.DisplayDateEnd = vDate;
             }
+            UpdateAdherenceRequiredMark();
         }
 
         private void dpIptStartDt_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
@@ -670,7 +695,15 @@ namespace OpenMRSLite.Dialogs
                 data.IPT = data.IPTDecision.Value;
             }
             btnOK.Focus();
+            UpdateVisitAuditFields();
             DialogResult = true;
+        }
+
+        private void UpdateVisitAuditFields()
+        {
+            if (data.VisitID.GetValueOrDefault() <= 0) return;
+            data.changed_by = GlobalConst.currentUser?.UserId ?? GlobalVars.UserID;
+            data.date_changed = DateTime.Now;
         }
 
         private bool ValidateRequiredVisitFields()
@@ -717,8 +750,8 @@ namespace OpenMRSLite.Dialogs
             if (comboTBAssessment.SelectedItem == null ||
                 !int.TryParse(Convert.ToString(comboTBAssessment.SelectedValue), out var tbAssessment) || tbAssessment <= 0)
                 return new KeyValuePair<Control, string>(comboTBAssessment, "TB Assessment is required.");
-            if (comboAdherence.SelectedItem == null ||
-                !int.TryParse(Convert.ToString(comboAdherence.SelectedValue), out var adherence) || adherence <= 0)
+            if (IsAdherenceRequired() && (comboAdherence.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboAdherence.SelectedValue), out var adherence) || adherence <= 0))
                 return new KeyValuePair<Control, string>(comboAdherence, "Adherence is required.");
 
             if (rbCptYes.IsChecked != true && rbCptNo.IsChecked != true)

@@ -94,12 +94,14 @@
                             </StackPanel>
                         </Button>
                         <!-- SETTINGS -->
+                        <!-- 
                         <Button x:Name="btnConfiguration" Style="{StaticResource SidebarButtonStyle}" Click="btnConfiguration_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⚙" Width="32" FontSize="19" />
                                 <TextBlock Text="Settings" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
+                        -->
                         <!--
                         <TextBlock Text="DATA &amp; TOOLS"
                                    Foreground="#8EAFC5"

@@ -318,6 +318,12 @@
                             DisplayBinding="{Binding Gender, Converter={helper:SexConverters}}"/>
 
                         <Syncfusion:GridTextColumn
+                            MappingName="LatestVisitRegimen"
+                            HeaderText="Regimen"/>
+
+                        
+
+                        <Syncfusion:GridTextColumn
                             MappingName="Region"
                             HeaderText="Region"/>
 

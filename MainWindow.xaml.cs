@@ -166,7 +166,7 @@ namespace OpenMRSLite
         private void btnHelp_Click(object sender, RoutedEventArgs e)
         {
             Logger logger = LogManager.GetCurrentClassLogger();
-            logger.Info("OpenMRS Lite is developed by Dr. Than Htike Aung");
+            //logger.Info("OpenMRS Lite is developed by Dr. Than Htike Aung");
         }
 
         private void btnDashboard_Click(object sender, RoutedEventArgs e)

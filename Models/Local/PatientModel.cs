@@ -155,6 +155,9 @@ namespace OpenMRSLite.Models.Local
         #region Visits
         [Ignore]
         public List<VisitModel> Visits { get; set; }
+
+        [Ignore]
+        public string LatestVisitRegimen { get; set; } = string.Empty;
         #endregion      
 
 

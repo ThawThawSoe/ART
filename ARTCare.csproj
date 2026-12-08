@@ -432,6 +432,7 @@
     <Compile Include="Helpers\Reports\OIExporter.cs" />
     <Compile Include="Helpers\Reports\ViralLoadExporter.cs" />
     <Compile Include="Helpers\Reports\AppointmentExporter.cs" />
+    <Compile Include="Helpers\Reports\MissedAppointmentReport.cs" />
     <Compile Include="Helpers\Reports\HepCRawExporter.cs" />
     <Compile Include="Helpers\Reports\LegacyExcelWriter.cs" />
     <Compile Include="Helpers\Reports\MonthlyTableExporter.cs" />

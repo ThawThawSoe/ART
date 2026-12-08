@@ -422,7 +422,7 @@
                                                     <Label Target="{Binding ElementName=comboAdherence}">
                                                         <TextBlock TextWrapping="Wrap">
                                                             <Run Text="Adherence" />
-                                                            <Run Text=" *" Foreground="#D64545" />
+                                                            <Run x:Name="adherenceRequiredMark" Text="" Foreground="#D64545" />
                                                         </TextBlock>
                                                     </Label>
                                                     <ComboBox x:Name="comboAdherence" SelectedValuePath="Tag" SelectedValue="{Binding ARTAdherence}">

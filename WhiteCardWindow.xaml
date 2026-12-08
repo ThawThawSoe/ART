@@ -222,7 +222,7 @@
     <Window.CommandBindings>
         <CommandBinding Command="{StaticResource SaveCmd}" Executed="btnSavePatient_Click" />
         <CommandBinding Command="{StaticResource CloseCmd}" Executed="close_Window" />
-        <CommandBinding Command="{StaticResource VisitCmd}" Executed="btnAddVisit_Click" />
+        <CommandBinding Command="{StaticResource VisitCmd}" Executed="btnAddVisit_Click" CanExecute="AddVisit_CanExecute" />
     </Window.CommandBindings>
     <Window.InputBindings>
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{StaticResource SaveCmd}" />
