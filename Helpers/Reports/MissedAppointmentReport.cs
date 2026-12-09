@@ -11,6 +11,7 @@ namespace OpenMRSLite.Helpers.Reports
 {
     public class MissedAppointmentRow
     {
+        public int No { get; set; }
         public int PatientId { get; set; }
         public string ARTNumber { get; set; }
         public string PatientName { get; set; }
@@ -28,7 +29,8 @@ namespace OpenMRSLite.Helpers.Reports
 
     public static class MissedAppointmentReport
     {
-        public const int LfuDays = 84;
+        public const int MissingDays = 84;
+        public const int LfuDays = MissingDays + 1;
 
         public static string FormatDate(DateTime date)
         {
@@ -43,9 +45,9 @@ namespace OpenMRSLite.Helpers.Reports
         public static void Export(string fileName, IEnumerable<MissedAppointmentRow> patients,
             DateTime exportedAt, bool excel)
         {
-            var headers = new[] { "Patient Name", "Last visit", "Next appointment",
+            var headers = new[] { "No.", "Patient Name", "Last visit", "Next appointment",
                 "Days missing / overdue", "Days to LFU", "Address", "Phone Number", "LFU date", "Regimen Name" };
-            var rows = patients.Select(row => new object[] { row.PatientName, row.LastVisit,
+            var rows = patients.Select((row, index) => new object[] { index + 1, row.PatientName, row.LastVisit,
                 row.NextAppointment, row.DaysOverdue, row.DaysToLfu, row.PatientAddress,
                 row.PatientPhoneNumber, row.LfuDate, row.LastRegimenName }).ToList();
             if (excel)
@@ -57,9 +59,9 @@ namespace OpenMRSLite.Helpers.Reports
                     sheet.Cells[1, 1].LoadFromArrays(new[] { headers.Cast<object>().ToArray() }.Concat(rows));
                     sheet.Cells[1, 1, 1, headers.Length].Style.Font.Bold = true;
                     sheet.Cells[1, 1, Math.Max(1, rows.Count + 1), headers.Length].AutoFitColumns(12, 45);
-                    foreach (var column in new[] { 2, 3, 8 })
+                    foreach (var column in new[] { 3, 4, 9 })
                         sheet.Column(column).Style.Numberformat.Format = "dd-mmm-yyyy";
-                    sheet.Column(7).Style.Numberformat.Format = "@";
+                    sheet.Column(8).Style.Numberformat.Format = "@";
                     sheet.View.FreezePanes(2, 1);
                     sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFilter = true;
                     package.SaveAs(new FileInfo(fileName));
@@ -74,6 +76,30 @@ namespace OpenMRSLite.Helpers.Reports
             }
         }
 
+        public static void ExportLossToFollowUpExcel(string fileName,
+            IEnumerable<MissedAppointmentRow> patients, DateTime exportedAt)
+        {
+            var headers = new[] { "No.", "Patient Name", "Last visit", "Next appointment", "Days overdue",
+                "LFU date", "Days past LFU", "Patient Address", "Patient Phone Number" };
+            var rows = patients.Select((row, index) => new object[] { index + 1, row.PatientName, row.LastVisit,
+                row.NextAppointment, row.DaysOverdue, row.LfuDate, row.DaysPastLfu,
+                row.PatientAddress, row.PatientPhoneNumber }).ToList();
+            using (var package = new ExcelPackage())
+            {
+                var sheet = package.Workbook.Worksheets.Add("Loss_To_Follow_Up_" +
+                    exportedAt.ToString("ddMMyy", CultureInfo.InvariantCulture));
+                sheet.Cells[1, 1].LoadFromArrays(new[] { headers.Cast<object>().ToArray() }.Concat(rows));
+                sheet.Cells[1, 1, 1, headers.Length].Style.Font.Bold = true;
+                foreach (var column in new[] { 3, 4, 6 })
+                    sheet.Column(column).Style.Numberformat.Format = "dd-mmm-yyyy";
+                sheet.Column(9).Style.Numberformat.Format = "@";
+                sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFitColumns(12, 45);
+                sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFilter = true;
+                sheet.View.FreezePanes(2, 1);
+                package.SaveAs(new FileInfo(fileName));
+            }
+        }
+
         private static string CsvCell(string value)
         {
             value = value ?? string.Empty;
@@ -84,6 +110,20 @@ namespace OpenMRSLite.Helpers.Reports
         public static List<MissedAppointmentRow> Build(IEnumerable<PatientModel> patients,
             IEnumerable<VisitModel> visits, IEnumerable<OutcomeModel> outcomes, DateTime asOf,
             string siteName = null)
+        {
+            return BuildFollowUp(patients, visits, outcomes, asOf, siteName, false);
+        }
+
+        public static List<MissedAppointmentRow> BuildLossToFollowUp(IEnumerable<PatientModel> patients,
+            IEnumerable<VisitModel> visits, IEnumerable<OutcomeModel> outcomes, DateTime asOf,
+            string siteName = null)
+        {
+            return BuildFollowUp(patients, visits, outcomes, asOf, siteName, true);
+        }
+
+        private static List<MissedAppointmentRow> BuildFollowUp(IEnumerable<PatientModel> patients,
+            IEnumerable<VisitModel> visits, IEnumerable<OutcomeModel> outcomes, DateTime asOf,
+            string siteName, bool lossToFollowUp)
         {
             var today = asOf.Date;
             var latestVisits = visits.Where(v => v.VisitDt.Date <= today)
@@ -113,7 +153,7 @@ namespace OpenMRSLite.Helpers.Reports
 
                 var appointment = visit.NextVisitDt.Date;
                 var lfuDate = appointment.AddDays(LfuDays);
-                if (today >= lfuDate) continue;
+                if (lossToFollowUp ? today < lfuDate : today >= lfuDate) continue;
                 var drugs = (visit.ArtDrugCombined ?? string.Empty).Trim();
                 var dosage = (visit.ArtDosageCombined ?? string.Empty).Trim();
                 rows.Add(new MissedAppointmentRow
@@ -131,10 +171,13 @@ namespace OpenMRSLite.Helpers.Reports
                     LfuDate = lfuDate,
                     DaysToLfu = Math.Max(0, (lfuDate - today).Days),
                     DaysPastLfu = Math.Max(0, (today - lfuDate).Days),
-                    Status = "Missing"
+                    Status = lossToFollowUp ? "LFU" : "Missing"
                 });
             }
-            return rows.OrderByDescending(r => r.DaysOverdue).ThenBy(r => r.PatientName).ToList();
+            var orderedRows = rows.OrderByDescending(r => r.DaysOverdue).ThenBy(r => r.PatientName).ToList();
+            for (int index = 0; index < orderedRows.Count; index++)
+                orderedRows[index].No = index + 1;
+            return orderedRows;
         }
 
         private static DateTime OutcomeDate(OutcomeModel outcome, DateTime fallback)

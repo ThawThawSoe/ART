@@ -140,10 +140,8 @@ namespace OpenMRSLite
         private void btnExportData_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new ExportDialog();
-            dialog.ShowDialog();
-            // Patients imported on the Data Import tab: show them on the dashboard.
-            if (dialog.DataImported)
-                loadDashboard();
+            dialog.Show();
+            Close();
         }
 
         private void btnConfiguration_Click(object sender, RoutedEventArgs e)

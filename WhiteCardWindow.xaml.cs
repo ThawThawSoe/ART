@@ -36,6 +36,7 @@ namespace OpenMRSLite
         private bool loadingPatientAge;
         private bool patientActionsAvailable;
         private bool patientActionRefreshPending;
+        public Func<Window> ReturnWindowFactory { get; set; }
         #endregion
 
         public WhiteCardWindow() : this(false)
@@ -47,14 +48,14 @@ namespace OpenMRSLite
             InitializeComponent();
             data.CurrentPatient.is_shorterm_patient = isShortTerm;
             SetupForm();
-            ConfigurePatientActionValidation();
+            //ConfigurePatientActionValidation();
         }
         public WhiteCardWindow(PatientModel patient) 
         {
             InitializeComponent();
             data = new WhiteCardViewModel(patient);
             SetupForm();
-            ConfigurePatientActionValidation();
+            //ConfigurePatientActionValidation();
         }
         private void btnSavePatient_Click(object sender, RoutedEventArgs e)
         {
@@ -65,8 +66,8 @@ namespace OpenMRSLite
             {
 
                 MessageBox.Show("Patient record saved successfully.", "Patient Saved");
-                //GlobalVars.CurrentPatientID = data.CurrentPatient.
-                Console.WriteLine("patient Id in main page " + data.CurrentPatient.PatientId);
+                btnAddVisit.IsEnabled = true;
+                btnAddOutcome.IsEnabled = true;
                 UpdatePatientActionAvailability();
 
 
@@ -437,9 +438,26 @@ namespace OpenMRSLite
         #region GUI Events
         private void close_Window(object sender, RoutedEventArgs e)
         {
-            var plWin = new PatientListWindow();
-            plWin.Show();
-            this.Close();
+            Close();
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            if (e.Cancel) return;
+
+            try
+            {
+                var returnWindow = ReturnWindowFactory != null
+                    ? ReturnWindowFactory() : new PatientListWindow();
+                returnWindow.Show();
+            }
+            catch (Exception ex)
+            {
+                e.Cancel = true;
+                MessageBox.Show(this, "Unable to return to the previous page. " + ex.Message,
+                    "Patient Record", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         private void txtINGOARTRegNo_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -950,7 +968,7 @@ namespace OpenMRSLite
                 var lastVisit = data.Visits.OrderBy(x => x.VisitDt).Last();
                 visit = lastVisit.guessNextVisit();
             }
-            visit.PatientId = data.CurrentPatient.PatientId.Value; // add TTS
+            visit.PatientId = data.CurrentPatient.PatientId.Value; 
 
             
             var dialog = new VisitDialog(visit, true);

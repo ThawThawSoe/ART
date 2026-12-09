@@ -1,0 +1,47 @@
+﻿<UserControl x:Class="OpenMRSLite.Views.Reports.LossToFollowUpView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><UserControl.Resources><ResourceDictionary Source="../../Styles/ReportStyles.xaml"/></UserControl.Resources>
+                        
+                            <StackPanel>
+                                <TextBlock Text="Loss to Follow Up List" FontSize="20" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <Border BorderBrush="#0F8B8D" BorderThickness="4,0,0,0" Background="#F0F7F7" Padding="8" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="More than 84 days overdue, based on the latest visit's next appointment" Foreground="#496270" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="txtLfuCutoff" FontSize="14" FontWeight="Bold" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <DockPanel Margin="0,0,0,10">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Refresh" Style="{StaticResource ReportActionButton}" Padding="12,6" MinHeight="32" FontSize="12" Margin="0,0,8,0" Click="RefreshLfu_Click"/>
+                                        <Button x:Name="btnExportLfuExcel" Content="Export Excel" Style="{StaticResource ReportActionButton}" Padding="12,6" MinHeight="32" FontSize="12" Margin="0" Click="ExportLfuExcel_Click" IsEnabled="False"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="txtLfuCount" Foreground="#496270" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <DataGrid x:Name="dgLfuPatients" Style="{StaticResource ReportDataGrid}">
+                                  
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="No." Binding="{Binding No}" Width="50"/>
+                                        <DataGridTemplateColumn Header="Patient Name" Width="150" SortMemberPath="PatientName">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{Binding PatientName}" Click="Patient_Click" ToolTip="Open patient record" Style="{StaticResource ReportPatientLink}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Last visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="110"/>
+                                        <DataGridTextColumn Header="Next appointment" Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="110"/>
+                                        <DataGridTextColumn Header="Days overdue" Binding="{Binding DaysOverdue}" Width="90"/>
+                                        <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="110"/>
+                                        <DataGridTextColumn Header="Days past LFU" Binding="{Binding DaysPastLfu}" Width="90"/>
+                                        <DataGridTextColumn Header="Patient Address" Binding="{Binding PatientAddress}" Width="190"/>
+                                        <DataGridTextColumn Header="Patient Phone Number" Binding="{Binding PatientPhoneNumber}" Width="140"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            <DockPanel Margin="0,10,0,0">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button x:Name="btnLfuPrevious" Content="Previous" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" Click="LfuPrevious_Click"/>
+                                        <Button x:Name="btnLfuNext" Content="Next" Padding="12,5" IsEnabled="False" Click="LfuNext_Click"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="txtLfuPage" Text="No patients" VerticalAlignment="Center" Foreground="#496270" FontSize="12"/>
+                                </DockPanel>
+                            </StackPanel>
+                        
+                    </UserControl>

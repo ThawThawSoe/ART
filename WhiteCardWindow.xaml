@@ -222,7 +222,8 @@
     <Window.CommandBindings>
         <CommandBinding Command="{StaticResource SaveCmd}" Executed="btnSavePatient_Click" />
         <CommandBinding Command="{StaticResource CloseCmd}" Executed="close_Window" />
-        <CommandBinding Command="{StaticResource VisitCmd}" Executed="btnAddVisit_Click" CanExecute="AddVisit_CanExecute" />
+        <CommandBinding Command="{StaticResource VisitCmd}" Executed="btnAddVisit_Click" />
+        <!--<CommandBinding Command="{StaticResource VisitCmd}" Executed="btnAddVisit_Click" CanExecute="AddVisit_CanExecute" />-->
     </Window.CommandBindings>
     <Window.InputBindings>
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{StaticResource SaveCmd}" />
@@ -308,6 +309,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
@@ -416,17 +418,25 @@
 
                                     <StackPanel Grid.Row="6">
                                                 <Label>
-                                                    <TextBlock><Run Text="State Or Region"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    <TextBlock><Run Text="State Or Region (MIMU)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                                 </Label>
                                                 <ComboBox x:Name="comboPtRegion" SelectionChanged="comboPtRegion_SelectionChanged" SelectedValue="{Binding CurrentPatient.Region}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Row="6" Grid.Column="2">
                                                 <Label>
-                                                    <TextBlock><Run Text="Township"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    <TextBlock><Run Text="Township (MIMU)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                                 </Label>
                                         <ComboBox x:Name="comboPtTownship" SelectedValue="{Binding CurrentPatient.Township}"/>
                                     </StackPanel>
-                                </Grid>
+                                            <StackPanel Grid.Row="7">
+                                                <Label Content="State Or Region (Local) "/>
+                                                <TextBox x:Name="txtLocalRegion" Text="{Binding CurrentPatient.LocalRegionName}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="7" Grid.Column="2">
+                                                <Label Content="Township (Local)"/>
+                                                <TextBox x:Name="txtLocalTownship" Text="{Binding CurrentPatient.LocalTownshipName}"/>
+                                            </StackPanel>
+                                       </Grid>
                             </StackPanel>
                         </Border>
 

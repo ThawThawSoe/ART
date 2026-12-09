@@ -23,118 +23,58 @@ namespace OpenMRSLite.Dialogs
     {
         /// <summary>True once patients were imported, so the caller can refresh the dashboard on close.</summary>
         public bool DataImported { get; private set; }
-        private List<MissedAppointmentRow> missedAppointmentRows = new List<MissedAppointmentRow>();
-        private DateTime missedAppointmentsAsOf;
-        private const int MissedPageSize = 10;
-        private int missedPageIndex;
 
-        private void UpdateMissedAppointmentPage()
+        private void LfuTab_Selected(object sender, RoutedEventArgs e)
         {
-            var count = missedAppointmentRows.Count;
-            var pages = (count + MissedPageSize - 1) / MissedPageSize;
-            missedPageIndex = Math.Max(0, Math.Min(missedPageIndex, pages - 1));
-            dgMissedAppointments.ItemsSource = missedAppointmentRows
-                .Skip(missedPageIndex * MissedPageSize).Take(MissedPageSize).ToList();
-            txtMissedPage.Text = count == 0 ? "No patients" :
-                $"Page {missedPageIndex + 1} of {pages} · " +
-                $"{missedPageIndex * MissedPageSize + 1}–{Math.Min((missedPageIndex + 1) * MissedPageSize, count)} of {count}";
-            btnMissedPrevious.IsEnabled = missedPageIndex > 0;
-            btnMissedNext.IsEnabled = missedPageIndex + 1 < pages;
-        }
-
-        private void MissedPrevious_Click(object sender, RoutedEventArgs e)
-        {
-            missedPageIndex--;
-            UpdateMissedAppointmentPage();
-        }
-
-        private void MissedNext_Click(object sender, RoutedEventArgs e)
-        {
-            missedPageIndex++;
-            UpdateMissedAppointmentPage();
+            if (ReferenceEquals(e.Source, lfuTab)) lossToFollowUpView.RefreshReport();
         }
 
         private void MissedAppointmentTab_Selected(object sender, RoutedEventArgs e)
         {
-            if (ReferenceEquals(e.Source, missedAppointmentTab)) RefreshMissedAppointments();
+            if (ReferenceEquals(e.Source, missedAppointmentTab)) missedAppointmentView.RefreshReport();
         }
 
-        private void RefreshMissedAppointments_Click(object sender, RoutedEventArgs e)
+        private void ReportPatientRequested(object sender, OpenMRSLite.Views.Reports.ReportPatientEventArgs e)
         {
-            RefreshMissedAppointments();
-        }
-
-        private void RefreshMissedAppointments()
-        {
-            try
-            {
-                var today = DateTime.Today;
-                var db = LocalDb.Instance.db;
-                var rows = MissedAppointmentReport.Build(db.Table<PatientModel>().ToList(),
-                    db.Table<VisitModel>().ToList(), db.Table<OutcomeModel>().ToList(), today,
-                    Convert.ToString(comboReportSite.SelectedValue));
-                missedAppointmentsAsOf = today;
-                missedAppointmentRows = rows;
-                missedPageIndex = 0;
-                UpdateMissedAppointmentPage();
-                txtMissedCutoff.Text = MissedAppointmentReport.FormatDate(today.AddDays(-MissedAppointmentReport.LfuDays));
-                txtMissedWindow.Text = MissedAppointmentReport.FormatDate(today.AddDays(1 - MissedAppointmentReport.LfuDays)) +
-                    " – " + MissedAppointmentReport.FormatDate(today.AddDays(-1));
-                txtMissedCount.Text = $"{rows.Count} missing patients as of {MissedAppointmentReport.FormatDate(today)}";
-                btnExportMissedCsv.IsEnabled = rows.Count > 0;
-            }
-            catch (Exception ex)
-            {
-                missedAppointmentRows.Clear();
-                UpdateMissedAppointmentPage();
-                btnExportMissedCsv.IsEnabled = false;
-                txtMissedCount.Text = "Unable to load the follow-up list. Please refresh.";
-                MessageBox.Show(this, ex.Message, "Missed Appointment Follow-up",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-        }
-
-        private void ExportMissedCsv_Click(object sender, RoutedEventArgs e)
-        {
-            var exportedAt = DateTime.Now;
-            var dialog = new SaveFileDialog
-            {
-                FileName = MissedAppointmentReport.ExportFileName(exportedAt),
-                DefaultExt = ".csv", Filter = "CSV files|*.csv|Excel workbook|*.xlsx"
-            };
-            if (dialog.ShowDialog(this) != true) return;
-            try
-            {
-                bool excel = dialog.FilterIndex == 2;
-                var fileName = Path.ChangeExtension(dialog.FileName, excel ? ".xlsx" : ".csv");
-                MissedAppointmentReport.Export(fileName, missedAppointmentRows, exportedAt, excel);
-                MessageBox.Show(this, "Missing appointment list exported successfully.", "Export Report");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, "Export Report", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-        }
-
-        private void MissedPatient_Click(object sender, RoutedEventArgs e)
-        {
-            var link = sender as System.Windows.Documents.Hyperlink;
-            var row = link?.DataContext as MissedAppointmentRow;
-            if (row == null) return;
-            var patient = LocalDb.Instance.db.Find<PatientModel>(row.PatientId);
+            if (e.PatientId <= 0) return;
+            var patient = LocalDb.Instance.db.Find<PatientModel>(e.PatientId);
             if (patient == null)
             {
                 MessageBox.Show(this, "This patient record is no longer available.", "Patient Record");
                 return;
             }
-            new WhiteCardWindow(patient).Show();
-            e.Handled = true;
+            var wc = new WhiteCardWindow(patient)
+            {
+                ReturnWindowFactory = () => new ExportDialog(true, e.IsLossToFollowUp)
+            };
+            wc.Show();
+            Close();
+            wc.Activate();
         }
 
-        public ExportDialog()
+        private void btnHome_Click(object sender, RoutedEventArgs e)
+        {
+            var main = new MainWindow(true);
+            main.Show();
+            Close();
+        }
+
+        public ExportDialog() : this(false)
+        {
+        }
+
+        public ExportDialog(bool openMissedAppointmentList) : this(openMissedAppointmentList, false)
+        {
+        }
+
+        public ExportDialog(bool openMissedAppointmentList, bool openLossToFollowUp)
         {
             InitializeComponent();
             InitForm();
+            if (openLossToFollowUp)
+                Loaded += (sender, args) => lfuTab.IsSelected = true;
+            else if (openMissedAppointmentList)
+                Loaded += (sender, args) => missedAppointmentTab.IsSelected = true;
         }
 
         private void InitForm()

@@ -328,6 +328,12 @@
     <Compile Include="Dialogs\EOFDialog.xaml.cs">
       <DependentUpon>EOFDialog.xaml</DependentUpon>
     </Compile>
+    <Page Include="Styles\ReportStyles.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+    <Page Include="Views\Reports\MissedAppointmentView.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+    <Page Include="Views\Reports\LossToFollowUpView.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+    <Compile Include="Views\Reports\MissedAppointmentView.xaml.cs"><DependentUpon>MissedAppointmentView.xaml</DependentUpon></Compile>
+    <Compile Include="Views\Reports\LossToFollowUpView.xaml.cs"><DependentUpon>LossToFollowUpView.xaml</DependentUpon></Compile>
+    <Compile Include="Views\Reports\ReportPatientEventArgs.cs" />
     <Compile Include="Dialogs\ExportDialog.xaml.cs">
       <DependentUpon>ExportDialog.xaml</DependentUpon>
     </Compile>

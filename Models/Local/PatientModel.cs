@@ -44,8 +44,12 @@ namespace OpenMRSLite.Models.Local
         public string PatientPhoneNo { get; set; }
         public string Address { get; set; }
         public string Township { get; set; }
-        public string LocalTownshipName { get; set; }
+        
         public string Region { get; set; }
+
+        public string LocalTownshipName { get; set; }
+
+        public string LocalRegionName { get; set; }
         #endregion
 
         #region supporter information
