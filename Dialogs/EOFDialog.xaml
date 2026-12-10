@@ -133,7 +133,9 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,16">
-                            <Label Content="Outcome" Target="{Binding ElementName=comboEndType}"/>
+                            <Label Target="{Binding ElementName=comboEndType}">
+                                <TextBlock><Run Text="Outcome"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                            </Label>
                             <ComboBox x:Name="comboEndType" SelectedValue="{Binding OutcomeType}"
                                       SelectionChanged="comboEndType_SelectionChanged" SelectedValuePath="Tag">
                                 <ComboBoxItem Content=""/>
@@ -160,7 +162,7 @@
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="2">
                             <Label  Target="{Binding ElementName=txtNewClinic}">
-                                <TextBlock><Run Text="New Clinic"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                <TextBlock><Run Text="Transfer Out Facility"/><Run x:Name="newClinicRequiredMark" Text="" Foreground="#D64545"/></TextBlock>
                              </Label>
                             <TextBox x:Name="txtNewClinic" Text="{Binding NewClinic}"/>
                         </StackPanel>

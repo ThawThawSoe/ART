@@ -31,20 +31,35 @@
                                 
                                 
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="No." Binding="{Binding No}" Width="50"/>
+                                    <DataGridTextColumn Header="No." Binding="{Binding No}" Width="70"/>
                                     <!--<DataGridTextColumn Header="ART number" Binding="{Binding ARTNumber}" Width="115"/>-->
-                                    <DataGridTemplateColumn Header="Patient Name" Width="100" SortMemberPath="PatientName">
+                                    <DataGridTemplateColumn Header="Patient Name" Width="150" SortMemberPath="PatientName">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Content="{Binding PatientName}" Click="Patient_Click" ToolTip="Open patient record" Style="{StaticResource ReportPatientLink}"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Last visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="100"/>
-                                    <DataGridTextColumn Header="Next appointment" Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="100"/>
-                                    <DataGridTextColumn Header="Days missing / overdue" Binding="{Binding DaysOverdue}" Width="90"/>
-                                    <DataGridTextColumn Header="Days to LFU" Binding="{Binding DaysToLfu}" Width="70"/>
-                                    <DataGridTextColumn Header="Address" Binding="{Binding PatientAddress}" Width="100"/>
+                                    <DataGridTextColumn Header="Last visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="130"/>
+                                    <DataGridTextColumn  Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="150">
+                                           <DataGridTextColumn.Header>
+                        <TextBlock TextAlignment="Left">
+                                                                <Run Text="Next Appointment"/>
+                                                               
+                        </TextBlock>
+                    </DataGridTextColumn.Header>
+                        </DataGridTextColumn>
+                <DataGridTextColumn  Binding="{Binding DaysOverdue}" Width="120">
+                    <DataGridTextColumn.Header>
+                        <TextBlock TextAlignment="Left">
+                                                                <Run Text="Days Missing"/>
+                                                                <LineBreak/>
+                                                                <Run Text="Overdue"/>
+                        </TextBlock>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Days to LFU" Binding="{Binding DaysToLfu}" Width="130"/>
+                                    <DataGridTextColumn Header="Address" Binding="{Binding PatientAddress}" Width="180"/>
                                     <DataGridTextColumn Header="Phone Number" Binding="{Binding PatientPhoneNumber}" Width="150"/>
                                     <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="100"/>
                                     <DataGridTextColumn Header="Regimen Name" Binding="{Binding LastRegimenName}" Width="150"/>

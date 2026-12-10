@@ -380,14 +380,8 @@
                         </StackPanel>
                     </TabItem>
 
-                    <TabItem Header="All Patient List">
-                        <StackPanel>
-                            <TextBlock Text="All Patient List"
-                                       Style="{StaticResource ReportTitle}" />
-
-                            </StackPanel>
-
-                            
+                    <TabItem x:Name="allPatientTab" Header="All Patient List" Selector.Selected="AllPatientTab_Selected">
+                        <reports:AllPatientView x:Name="allPatientView" SiteName="{Binding SelectedValue, ElementName=comboReportSite}" PatientRequested="ReportPatientRequested"/>
                     </TabItem>
 
                     <TabItem x:Name="missedAppointmentTab" Selector.Selected="MissedAppointmentTab_Selected">

@@ -24,6 +24,11 @@ namespace OpenMRSLite.Dialogs
         /// <summary>True once patients were imported, so the caller can refresh the dashboard on close.</summary>
         public bool DataImported { get; private set; }
 
+        private void AllPatientTab_Selected(object sender, RoutedEventArgs e)
+        {
+            if (ReferenceEquals(e.Source, allPatientTab)) allPatientView.RefreshReport();
+        }
+
         private void LfuTab_Selected(object sender, RoutedEventArgs e)
         {
             if (ReferenceEquals(e.Source, lfuTab)) lossToFollowUpView.RefreshReport();
@@ -45,7 +50,7 @@ namespace OpenMRSLite.Dialogs
             }
             var wc = new WhiteCardWindow(patient)
             {
-                ReturnWindowFactory = () => new ExportDialog(true, e.IsLossToFollowUp)
+                ReturnWindowFactory = () => new ExportDialog(e.ReportName)
             };
             wc.Show();
             Close();
@@ -61,6 +66,11 @@ namespace OpenMRSLite.Dialogs
 
         public ExportDialog() : this(false)
         {
+        }
+
+        public ExportDialog(string reportName) : this(reportName == "MissedAppointments", reportName == "LossToFollowUp")
+        {
+            if (reportName == "AllPatients") Loaded += (sender, args) => allPatientTab.IsSelected = true;
         }
 
         public ExportDialog(bool openMissedAppointmentList) : this(openMissedAppointmentList, false)

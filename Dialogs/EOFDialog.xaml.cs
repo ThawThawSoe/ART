@@ -30,12 +30,31 @@ namespace OpenMRSLite.Dialogs
 
         private void comboEndType_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            
+            if (newClinicRequiredMark != null)
+                newClinicRequiredMark.Text = Convert.ToString((comboEndType.SelectedItem as ComboBoxItem)?.Tag) == "3" ? " *" : string.Empty;
         }
 
         private void btnOK_Click(object sender, RoutedEventArgs e)
         {
             btnOK.Focus();
+            var error = GetOutcomeValidationError();
+            if (error.HasValue)
+            {
+                MessageBox.Show(this, error.Value.Value, "Outcome Validation",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                error.Value.Key.Focus();
+                if (error.Value.Key is TextBox textBox) textBox.SelectAll();
+                return;
+            }
+            DialogResult = true;
+        }
+
+        private KeyValuePair<Control, string>? GetOutcomeValidationError()
+        {
+            if (comboEndType.SelectedItem == null ||
+                !int.TryParse(Convert.ToString(comboEndType.SelectedValue), out var outcomeType) || outcomeType <= 0)
+                return new KeyValuePair<Control, string>(comboEndType, "Outcome is required.");
+
             foreach (var dateField in new[]
             {
                 new KeyValuePair<DatePicker, string>(dpEofReportedDt, "Outcome Reported Date"),
@@ -44,21 +63,11 @@ namespace OpenMRSLite.Dialogs
             {
                 var error = GetOutcomeDateValidationError(dateField.Key, dateField.Value);
                 if (error != null)
-                {
-                    MessageBox.Show(this, error, "Outcome Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    dateField.Key.Focus();
-                    return;
-                }
+                    return new KeyValuePair<Control, string>(dateField.Key, error);
             }
-            if (string.IsNullOrWhiteSpace(txtNewClinic.Text))
-            {
-                MessageBox.Show(this, "New Clinic is required.", "Outcome Validation",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                txtNewClinic.Focus();
-                txtNewClinic.SelectAll();
-                return;
-            }
-            DialogResult = true;
+            if (outcomeType == 3 && string.IsNullOrWhiteSpace(txtNewClinic.Text))
+                return new KeyValuePair<Control, string>(txtNewClinic, "New Clinic is required when Outcome is Transferred out.");
+            return null;
         }
 
         private string GetOutcomeDateValidationError(DatePicker picker, string fieldName)

@@ -70,10 +70,9 @@ namespace OpenMRSLite
                 btnAddOutcome.IsEnabled = true;
                 UpdatePatientActionAvailability();
 
-
             }
             else
-                MessageBox.Show("Duplication in ART Number or INGO ID.", "Duplicate Number");
+                MessageBox.Show("Duplication in ART Registration Number", "Duplicate Number");
         }
 
         /// <summary>
@@ -298,8 +297,8 @@ namespace OpenMRSLite
         {
             patientActionsAvailable = data.CurrentPatient.PatientId.GetValueOrDefault() > 0 &&
                 !GetPatientValidationErrorForSections(true).HasValue;
-            btnAddVisit.IsEnabled = patientActionsAvailable;
-            btnAddOutcome.IsEnabled = patientActionsAvailable;
+            //btnAddVisit.IsEnabled = patientActionsAvailable;
+            //btnAddOutcome.IsEnabled = patientActionsAvailable;
             CommandManager.InvalidateRequerySuggested();
         }
 
@@ -368,6 +367,8 @@ namespace OpenMRSLite
         {
             if (data.CurrentPatient.is_shorterm_patient)
                 Title = "Short Term Patient Registration";
+
+            Console.WriteLine("data.CurrentPatient.PatientId " + data.CurrentPatient.PatientId);
             if (!data.CurrentPatient.PatientId.HasValue)
             {
                 btnAddVisit.IsEnabled = false;
@@ -897,7 +898,7 @@ namespace OpenMRSLite
         private void btnAddOutcome_Click(object sender, RoutedEventArgs e)
         {
             UpdatePatientActionAvailability();
-            if (!patientActionsAvailable) return;
+            //if (!patientActionsAvailable) return;
             if (!data.CurrentPatient.PatientId.HasValue)
             {
                 MessageBox.Show("Save the patient record before adding an outcome.", "Outcome");
@@ -954,7 +955,7 @@ namespace OpenMRSLite
         private void btnAddVisit_Click(object sender, RoutedEventArgs e)
         {
             UpdatePatientActionAvailability();
-            if (!patientActionsAvailable) return;
+            //if (!patientActionsAvailable) return;
             //if (!data.CurrentPatient.PatientId.HasValue)
             //{
             //    MessageBox.Show("Save the patient record before adding a visit.", "Visit");

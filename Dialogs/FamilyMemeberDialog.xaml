@@ -85,13 +85,13 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                     <Label>
-                        <TextBlock><Run Text="Relationship"/></TextBlock>
+                        <TextBlock><Run Text="Relationship"/><Run Text=" *" Foreground="#D64545"/></TextBlock>                        
                     </Label>
                     <Grid Margin="0,0,0,8">
                         <ComboBox x:Name="comboRelationship" SelectedValue="{Binding Relationship}"
                                   SelectedValuePath="Key" DisplayMemberPath="Value"/>
                         <TextBlock Text="Select relationship" Style="{StaticResource ComboPrompt}"
-                                   Tag="{Binding SelectedIndex, ElementName=comboRelationship}"/>
+                                   Tag="{Binding SelectedIndex, ElementName=comboRelationship}"/>                        
                     </Grid>
                     <Label Content="Sex" Target="{Binding ElementName=comboFamilySex}"/>
                     <Grid>

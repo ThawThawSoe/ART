@@ -254,7 +254,7 @@
                     </StackPanel>
                 </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Download White Card" ToolTip="Download White Card (PDF)"
+                    <Button Content="Download Treatment Card" ToolTip="Download Treatment Card"
                             MinHeight="34" Click="btnWhiteCardPDF_Click"/>
                     <Button Content="Close " ToolTip="Close the patient record"
                             MinHeight="34" Click="close_Window"/>

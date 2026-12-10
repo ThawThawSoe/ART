@@ -3,9 +3,15 @@
                                         <Setter Property="Background" Value="#E2F1EF"/>
                                         <Setter Property="Foreground" Value="#18343F"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                        <Setter Property="Padding" Value="10,8"/>
+                                        <Setter Property="FontSize" Value="12"/>
+                                        <Setter Property="Padding" Value="8,10"/>
+                                        <Setter Property="MinHeight" Value="64"/>
+                                        <Setter Property="Height" Value="Auto"/>
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="VerticalContentAlignment" Value="Center"/>
                                         <Setter Property="ContentTemplate">
-                                            <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Setter.Value>
+            <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="WrapWithOverflow" TextTrimming="None" 
+                                                   LineHeight="30" VerticalAlignment="Center"/></DataTemplate></Setter.Value>
                                         </Setter>
                                     </Style>
 <Style x:Key="ReportRowStyle" TargetType="DataGridRow">
