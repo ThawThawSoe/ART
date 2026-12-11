@@ -546,14 +546,17 @@ namespace OpenMRSLite.Dialogs
                     : "";
                 var answer = MessageBox.Show(this,
                     $"All rows passed validation.\n\nPatients: {result.PatientCount}\nVisits: {result.VisitCount}\n" +
-                    $"Outcomes: {result.OutcomeCount}{warnings}\n\nImport into the database now?",
+                    $"Outcomes: {result.OutcomeCount}\nART histories: {result.HistoryCount}{warnings}\n\nImport into the database now?",
                     "Import Patients", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (answer != MessageBoxResult.Yes)
                     return;
 
                 var imported = await Task.Run(() => importer.Import());
                 if (imported > 0) DataImported = true;
-                MessageBox.Show(this, $"{imported} patient(s) imported.", "Import Patients",
+                MessageBox.Show(this, $"{imported} patient(s) imported.\n\n" +
+                    $"Visits: {result.VisitCount}   Outcomes: {result.OutcomeCount}   ART histories: {result.HistoryCount}\n\n" +
+                    (importer.LogFile != null ? "Import log:\n" + importer.LogFile : "The import log could not be written."),
+                    "Import Patients",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (IOException ex)

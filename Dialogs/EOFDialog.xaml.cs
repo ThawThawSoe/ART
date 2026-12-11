@@ -66,7 +66,7 @@ namespace OpenMRSLite.Dialogs
                     return new KeyValuePair<Control, string>(dateField.Key, error);
             }
             if (outcomeType == 3 && string.IsNullOrWhiteSpace(txtNewClinic.Text))
-                return new KeyValuePair<Control, string>(txtNewClinic, "New Clinic is required when Outcome is Transferred out.");
+                return new KeyValuePair<Control, string>(txtNewClinic, "Transfer Out Facility Name is required when Outcome is Transferred out.");
             return null;
         }
 
