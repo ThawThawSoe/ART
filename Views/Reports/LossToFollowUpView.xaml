@@ -11,7 +11,7 @@
                                 <DockPanel Margin="0,0,0,10">
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Content="Refresh" Style="{StaticResource ReportActionButton}" Padding="12,6" MinHeight="32" FontSize="12" Margin="0,0,8,0" Click="RefreshLfu_Click"/>
-                                        <Button x:Name="btnExportLfuExcel" Content="Export Excel" Style="{StaticResource ReportActionButton}" Padding="12,6" MinHeight="32" FontSize="12" Margin="0" Click="ExportLfuExcel_Click" IsEnabled="False"/>
+                                        <Button x:Name="btnExportLfuExcel" Content="Export CSV / Excel" Style="{StaticResource ReportActionButton}" Padding="12,6" MinHeight="32" FontSize="12" Margin="0" Click="ExportLfuExcel_Click" IsEnabled="False"/>
                                     </StackPanel>
                                     <TextBlock x:Name="txtLfuCount" Foreground="#496270" VerticalAlignment="Center"/>
                                 </DockPanel>
@@ -19,20 +19,22 @@
                                   
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="No." Binding="{Binding No}" Width="70"/>
-                                        <DataGridTemplateColumn Header="Patient Name" Width="150" SortMemberPath="PatientName">
+                <DataGridTextColumn Header="Registration No." Binding="{Binding ARTNumber}" Width="150"/>
+                                        <DataGridTemplateColumn Header="Patient Name" Width="140" SortMemberPath="PatientName">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Button Content="{Binding PatientName}" Click="Patient_Click" ToolTip="Open patient record" Style="{StaticResource ReportPatientLink}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="Last visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="110"/>
-                                        <DataGridTextColumn Header="Next appointment" Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="110"/>
-                                        <DataGridTextColumn Header="Days overdue" Binding="{Binding DaysOverdue}" Width="90"/>
-                                        <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="110"/>
+                                        <DataGridTextColumn Header="Last visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="130"/>
+                                        <DataGridTextColumn Header="Next appointment" Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="150"/>
+                                        <DataGridTextColumn Header="Days overdue" Binding="{Binding DaysOverdue}" Width="130"/>
+                                        <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="130"/>
                                         <DataGridTextColumn Header="Days past LFU" Binding="{Binding DaysPastLfu}" Width="130"/>
-                                        <DataGridTextColumn Header="Patient Address" Binding="{Binding PatientAddress}" Width="190"/>
-                                        <DataGridTextColumn Header="Patient Phone Number" Binding="{Binding PatientPhoneNumber}" Width="140"/>
+                <DataGridTextColumn Header="Regimen" Binding="{Binding LastRegimenName}" Width="130"/>
+                <DataGridTextColumn Header="Patient Address" Binding="{Binding PatientAddress}" Width="190"/>
+                                        <DataGridTextColumn Header="Patient Phone No." Binding="{Binding PatientPhoneNumber}" Width="150"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             <DockPanel Margin="0,10,0,0">

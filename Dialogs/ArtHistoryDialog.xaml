@@ -252,11 +252,11 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <StackPanel Margin="0,0,0,12">
-                            <Label Content="Start date (M/D/YYYY)" Target="{Binding ElementName=dpArtHistoryStart}"/>
+                            <Label Content="Start date (dd/mm/yyyy)" Target="{Binding ElementName=dpArtHistoryStart}"/>
                             <DatePicker x:Name="dpArtHistoryStart" SelectedDate="{Binding ArtStartDt}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <Label Content="Stop date (M/D/YYYY)" Target="{Binding ElementName=dpArtHistoryStop}"/>
+                            <Label Content="Stop date (dd/mm/yyyy)" Target="{Binding ElementName=dpArtHistoryStop}"/>
                             <DatePicker x:Name="dpArtHistoryStop" SelectedDate="{Binding ArtEndDt}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1">

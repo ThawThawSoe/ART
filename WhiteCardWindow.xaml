@@ -373,7 +373,7 @@
                                                     <TextBox x:Name="txtAge"    PreviewTextInput="PreviewTextInput_NumberOnly" TextChanged="txtAge_TextChanged"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <Label><TextBlock><Run Text="Date Of Birth (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                            <Label><TextBlock><Run Text="Date Of Birth (dd/mm/yyyy)"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
                                                     <DatePicker x:Name="dpDOB" SelectedDate="{Binding CurrentPatient.DOB}" SelectedDateFormat="Short"
                                                                 PreviewLostKeyboardFocus="PatientDate_PreviewLostKeyboardFocus"
                                                                 DateValidationError="PatientDate_DateValidationError"
@@ -418,13 +418,13 @@
 
                                     <StackPanel Grid.Row="6">
                                                 <Label>
-                                                    <TextBlock><Run Text="State Or Region (MIMU)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    <TextBlock><Run Text="State Or Region (MIMU)"/></TextBlock>
                                                 </Label>
                                                 <ComboBox x:Name="comboPtRegion" SelectionChanged="comboPtRegion_SelectionChanged" SelectedValue="{Binding CurrentPatient.Region}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Row="6" Grid.Column="2">
                                                 <Label>
-                                                    <TextBlock><Run Text="Township (MIMU)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    <TextBlock><Run Text="Township (MIMU)"/></TextBlock>
                                                 </Label>
                                         <ComboBox x:Name="comboPtTownship" SelectedValue="{Binding CurrentPatient.Township}"/>
                                     </StackPanel>
@@ -501,7 +501,7 @@
 
                                     <StackPanel>
                                                 <Label>
-                                                    <TextBlock><Run Text="HIV Test Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock></Label>
+                                                    <TextBlock><Run Text="HIV Test Date (dd/mm/yyyy)"/></TextBlock></Label>
                                         <DatePicker x:Name="dpHivPosDt" SelectedDateChanged="dpHivPosDt_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.HIVTestDt}" SelectedDateFormat="Short"
                                                     PreviewLostKeyboardFocus="PatientDate_PreviewLostKeyboardFocus"
                                                     DateValidationError="PatientDate_DateValidationError"/>
@@ -538,7 +538,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource TransferInFieldsStyle}">                                                
                                                 <Label>
-                                                    <TextBlock><Run Text="Transfer-In Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                                    <TextBlock><Run Text="Transfer-In Date (dd/mm/yyyy)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                                 </Label>
                                         <DatePicker x:Name="dpTransferIn" SelectedDateChanged="dpTransferIn_SelectedDateChanged" SelectedDate="{Binding CurrentPatient.TransferInDt}" SelectedDateFormat="Short"
                                                     PreviewLostKeyboardFocus="PatientDate_PreviewLostKeyboardFocus"
@@ -690,11 +690,11 @@
                                         </TextBox>
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Margin="0,0,0,12">
-                                                <Label Content="Start Date (M/D/YYYY)" />
+                                                <Label Content="Start Date (dd/mm/yyyy)" />
                                         <DatePicker x:Name="dpIDUTxStart" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStartDt}" Style="{StaticResource DefaultStyle}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
-                                                <Label Content="Stop Date (M/D/YYYY)" />
+                                                <Label Content="Stop Date (dd/mm/yyyy)" />
                                         <DatePicker x:Name="dpIDUTxStop" VerticalAlignment="Center" SelectedDate="{Binding CurrentPatient.SubStopDt}" Style="{StaticResource DefaultStyle}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                     </StackPanel>
                                 </Grid>
@@ -795,7 +795,7 @@
 
                     <StackPanel Margin="0,0,0,16" HorizontalAlignment="Left">
                                 <Label>
-                                    <TextBlock><Run Text="Marital Status"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                    <TextBlock><Run Text="Marital Status"/></TextBlock>
                                 </Label>
                                 
                         <ComboBox x:Name="comboMaritalStatus" Width="260"

@@ -80,9 +80,9 @@ namespace OpenMRSLite.Helpers.Reports
             IEnumerable<MissedAppointmentRow> patients, DateTime exportedAt)
         {
             var headers = new[] { "No.", "Patient Name", "Last visit", "Next appointment", "Days overdue",
-                "LFU date", "Days past LFU", "Patient Address", "Patient Phone Number" };
+                "LFU date", "Days past LFU","Regiment", "Patient Address", "Patient Phone Number" };
             var rows = patients.Select((row, index) => new object[] { index + 1, row.PatientName, row.LastVisit,
-                row.NextAppointment, row.DaysOverdue, row.LfuDate, row.DaysPastLfu,
+                row.NextAppointment, row.DaysOverdue, row.LfuDate, row.DaysPastLfu,row.LastRegimenName,
                 row.PatientAddress, row.PatientPhoneNumber }).ToList();
             using (var package = new ExcelPackage())
             {

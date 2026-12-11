@@ -156,8 +156,6 @@ namespace OpenMRSLite
                 age1 > 1 &&
                 dateError1 == null &&
                 comboGender.SelectedItem != null &&
-                comboPtRegion.SelectedItem != null &&
-                comboPtTownship.SelectedItem != null &&
                 comboEntryPoint.SelectedItem != null;
 
             if (validateAll || IsOnSelectedPatientPage(txtNAPRTRegNo))
@@ -176,16 +174,16 @@ namespace OpenMRSLite
                     return new KeyValuePair<Control, string>(dpDOB, dateError);
                 if (comboGender.SelectedItem == null || comboGender.SelectedValue == null)
                     return new KeyValuePair<Control, string>(comboGender, "Sex is required.");
-                if (comboPtRegion.SelectedItem == null ||
-                    string.IsNullOrWhiteSpace(Convert.ToString(comboPtRegion.SelectedValue)))
-                    return new KeyValuePair<Control, string>(comboPtRegion, "State Or Region is required.");
-                if (comboPtTownship.SelectedItem == null ||
-                    string.IsNullOrWhiteSpace(Convert.ToString(comboPtTownship.SelectedValue)))
-                    return new KeyValuePair<Control, string>(comboPtTownship, "Township is required.");
+                //if (comboPtRegion.SelectedItem == null ||
+                //    string.IsNullOrWhiteSpace(Convert.ToString(comboPtRegion.SelectedValue)))
+                //    return new KeyValuePair<Control, string>(comboPtRegion, "State Or Region is required.");
+                //if (comboPtTownship.SelectedItem == null ||
+                //    string.IsNullOrWhiteSpace(Convert.ToString(comboPtTownship.SelectedValue)))
+                //    return new KeyValuePair<Control, string>(comboPtTownship, "Township is required.");
     
-                dateError = GetPatientDateValidationError(dpHivPosDt, "HIV Test Date");
-                if (dateError != null)
-                    return new KeyValuePair<Control, string>(dpHivPosDt, dateError);
+                //dateError = GetPatientDateValidationError(dpHivPosDt, "HIV Test Date");
+                //if (dateError != null)
+                    //return new KeyValuePair<Control, string>(dpHivPosDt, dateError);
                 if (comboEntryPoint.SelectedItem == null ||
                     !int.TryParse(Convert.ToString(comboEntryPoint.SelectedValue), out var entryPoint) ||
                     entryPoint <= 0)
@@ -199,7 +197,9 @@ namespace OpenMRSLite
                     dateError = GetPatientDateValidationError(dpTransferIn, "Transfer-In Date");
                     if (dateError != null)
                         return new KeyValuePair<Control, string>(dpTransferIn, dateError);
-                    if (dpHivPosDt.SelectedDate.Value.Date >= dpTransferIn.SelectedDate.Value.Date)
+                    
+                    var dphivDTError = GetPatientDateValidationError(dpHivPosDt, "HIV Test Date");
+                    if (dphivDTError == null  && dpHivPosDt.SelectedDate.Value.Date >= dpTransferIn.SelectedDate.Value.Date)
                         return new KeyValuePair<Control, string>(dpHivPosDt,
                             "HIV Test Date must be earlier than Transfer-In Date.");
                 }
@@ -235,10 +235,10 @@ namespace OpenMRSLite
                 if (!isPatientSuccess)
                     return new KeyValuePair<Control, string>(comboMaritalStatus, "Please complete Identification");
 
-                if (comboMaritalStatus.SelectedItem == null ||
-                    !int.TryParse(Convert.ToString(comboMaritalStatus.SelectedValue), out var maritalStatus) ||
-                    !GlobalVars.MaritalDict.ContainsKey(maritalStatus))
-                    return new KeyValuePair<Control, string>(comboMaritalStatus, "Marital Status is required.");
+                //if (comboMaritalStatus.SelectedItem == null ||
+                //    !int.TryParse(Convert.ToString(comboMaritalStatus.SelectedValue), out var maritalStatus) ||
+                //    !GlobalVars.MaritalDict.ContainsKey(maritalStatus))
+                //    return new KeyValuePair<Control, string>(comboMaritalStatus, "Marital Status is required.");
             }
 
             if (validateAll || IsOnSelectedPatientPage(comboArtType))
@@ -295,10 +295,10 @@ namespace OpenMRSLite
 
         private void UpdatePatientActionAvailability()
         {
-            patientActionsAvailable = data.CurrentPatient.PatientId.GetValueOrDefault() > 0 &&
-                !GetPatientValidationErrorForSections(true).HasValue;
-            //btnAddVisit.IsEnabled = patientActionsAvailable;
-            //btnAddOutcome.IsEnabled = patientActionsAvailable;
+            patientActionsAvailable = data.CurrentPatient.PatientId.GetValueOrDefault() > 0;
+             //   && !GetPatientValidationErrorForSections(true).HasValue;
+            btnAddVisit.IsEnabled = patientActionsAvailable;
+            btnAddOutcome.IsEnabled = patientActionsAvailable;
             CommandManager.InvalidateRequerySuggested();
         }
 

@@ -334,6 +334,7 @@
     <Compile Include="Views\Reports\MissedAppointmentView.xaml.cs"><DependentUpon>MissedAppointmentView.xaml</DependentUpon></Compile>
     <Compile Include="Views\Reports\LossToFollowUpView.xaml.cs"><DependentUpon>LossToFollowUpView.xaml</DependentUpon></Compile>
     <Compile Include="Views\Reports\ReportPatientEventArgs.cs" />
+    <Compile Include="Helpers\Reports\ReportViewExporter.cs" />
     <Page Include="Views\Reports\AllPatientView.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
     <Compile Include="Views\Reports\AllPatientView.xaml.cs"><DependentUpon>AllPatientView.xaml</DependentUpon></Compile>
     <Compile Include="Helpers\Reports\AllPatientReport.cs" />

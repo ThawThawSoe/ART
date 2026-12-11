@@ -736,6 +736,9 @@ namespace OpenMRSLite.Dialogs
                 return new KeyValuePair<Control, string>(dpVisitDt, "Visit Date is required.");
             if (!dpNextApptDt.SelectedDate.HasValue)
                 return new KeyValuePair<Control, string>(dpNextApptDt, "Next Appointment Date is required.");
+            if (dpVisitDt.SelectedDate.Value.Date >= dpNextApptDt.SelectedDate.Value.Date)
+                return new KeyValuePair<Control, string>(dpNextApptDt,
+                    "Visit Date must be earlier than Next Appointment Date.");
             if (string.IsNullOrWhiteSpace(txtWeight.Text))
                 return new KeyValuePair<Control, string>(txtWeight, "Weight (kg) is required.");
             if (!decimal.TryParse(txtWeight.Text.Trim(), NumberStyles.AllowDecimalPoint,

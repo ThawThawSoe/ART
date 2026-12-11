@@ -27,7 +27,8 @@ namespace OpenMRSLite.Views.Reports
             try
             {
                 var db = LocalDb.Instance.db;
-                rows = AllPatientReport.Build(db.Table<PatientModel>().ToList(), db.Table<VisitModel>().ToList(), SiteName);
+                rows = AllPatientReport.BuildWithOutcomes(db.Table<PatientModel>().ToList(),
+                    db.Table<VisitModel>().ToList(), db.Table<OutcomeModel>().ToList(), SiteName);
                 pageIndex = 0;
                 txtCount.Text = $"{rows.Count} patients as of {MissedAppointmentReport.FormatDate(DateTime.Today)}";
                 UpdatePage();
@@ -73,7 +74,8 @@ namespace OpenMRSLite.Views.Reports
             try
             {
                 bool excel = dialog.FilterIndex == 2;
-                AllPatientReport.Export(Path.ChangeExtension(dialog.FileName, excel ? ".xlsx" : ".csv"), rows, now, excel);
+                ReportViewExporter.Export(Path.ChangeExtension(dialog.FileName, excel ? ".xlsx" : ".csv"),
+                    dgPatients, rows, $"All_Patient_List_{now:ddMMyy}", excel);
                 MessageBox.Show(Window.GetWindow(this), "All Patient List exported successfully.", "Export Report");
             }
             catch (Exception ex)

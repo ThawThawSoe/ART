@@ -147,7 +147,7 @@
                         </StackPanel>
                         <StackPanel Grid.Row="2" Margin="0,0,0,16">
                             <Label Target="{Binding ElementName=dpResultDt}">
-                                <TextBlock><Run Text="Result Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                <TextBlock><Run Text="Result Date (dd/mm/yyyy)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                             </Label>
                             <DatePicker x:Name="dpResultDt" BorderBrush="#D64545" BorderThickness="1.5"
                                         SelectedDateFormat="Short" SelectedDateChanged="dpResultDt_SelectedDateChanged"

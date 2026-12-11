@@ -1,4 +1,4 @@
-<UserControl x:Class="OpenMRSLite.Views.Reports.AllPatientView"
+﻿<UserControl x:Class="OpenMRSLite.Views.Reports.AllPatientView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
@@ -26,6 +26,7 @@
         <DataGrid x:Name="dgPatients" Style="{StaticResource ReportDataGrid}" Height="Auto" >
             <DataGrid.Columns>
                 <DataGridTextColumn Header="No." Binding="{Binding No}" Width="60"/>
+                <DataGridTextColumn Header="Registration No." Binding="{Binding ARTNumber}" Width="150"/>
                 <DataGridTextColumn Header="Name" Width="130" Binding="{Binding Name}" SortMemberPath="Name"/>
                 <!--<DataGridTextColumn Header="Date of visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="115"/>
                 <DataGridTextColumn Header="Next visit date" Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="115"/>-->
@@ -54,10 +55,11 @@
                 <DataGridTextColumn Header="IPT / TPT" Binding="{Binding Ipt}" Width="90"/>
                 <DataGridTextColumn Header="Regimen and dose" Binding="{Binding Regimen}" Width="250" ElementStyle="{StaticResource AllPatientCellText}"/>
                 <DataGridTextColumn Header="Adherence" Binding="{Binding Adherence}" Width="110"/>
-                <!--<DataGridTextColumn Header="ART side effects" Binding="{Binding SideEffects}" Width="220" ElementStyle="{StaticResource AllPatientCellText}"/> -->
-                <DataGridTextColumn Header="Lab results" Binding="{Binding LabResults}" Width="320" ElementStyle="{StaticResource AllPatientCellText}"/>
+                <!--<DataGridTextColumn Header="ART side effects" Binding="{Binding SideEffects}" Width="220" ElementStyle="{StaticResource AllPatientCellText}"/> 
+                <DataGridTextColumn Header="Lab results" Binding="{Binding LabResults}" Width="320" ElementStyle="{StaticResource AllPatientCellText}"/> -->
                 <DataGridTextColumn Header="CD4" Binding="{Binding Cd4}" Width="85"/>
                 <DataGridTextColumn Header="Viral Load" Binding="{Binding ViralLoad}" Width="160"/>
+                <DataGridTextColumn Header="Treatment Outcome" Binding="{Binding TreatmentOutcome}" Width="160" ElementStyle="{StaticResource AllPatientCellText}"/>
                 <!--<DataGridTextColumn Header="Referred to CoC" Binding="{Binding ReferredToCoc}" Width="140"/>-->
             </DataGrid.Columns>
         </DataGrid>

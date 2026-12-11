@@ -6,6 +6,9 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Globalization;
+using System.Threading;
+using System.Windows.Markup;
 
 namespace OpenMRSLite
 {
@@ -44,7 +47,20 @@ namespace OpenMRSLite
             GlobalVars.loadInitData();
             ARTRegimenHelper.InitData();
 
-            
+            var culture = (CultureInfo)new CultureInfo("en-GB").Clone();
+            culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
+
+            FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(
+                    XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
+
+
             var db = LocalDb.Instance;
             db.InitData();
             UserModel.createDefaultUser();

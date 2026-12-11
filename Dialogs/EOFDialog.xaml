@@ -146,7 +146,7 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="0,0,0,16">
                             <Label Target="{Binding ElementName=dpEofReportedDt}">
-                                <TextBlock><Run Text="Outcome Reported Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                <TextBlock><Run Text="Outcome Reported Date (dd/mm/yyyy)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                             </Label>
                             <DatePicker x:Name="dpEofReportedDt" SelectedDate="{Binding OutcomeReportDt}" SelectedDateFormat="Short"
                                         SelectedDateChanged="OutcomeDate_SelectedDateChanged" PreviewLostKeyboardFocus="OutcomeDate_PreviewLostKeyboardFocus"
@@ -154,7 +154,7 @@
                         </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,0,0,16">
                             <Label Target="{Binding ElementName=dpEndDate}">
-                                <TextBlock><Run Text="Outcome Date (M/D/YYYY)"/></TextBlock>
+                                <TextBlock><Run Text="Outcome Date (dd/mm/yyyy)"/></TextBlock>
                             </Label>
                             <DatePicker x:Name="dpEndDate" SelectedDate="{Binding OutcomeDt}" SelectedDateFormat="Short"
                                         SelectedDateChanged="OutcomeDate_SelectedDateChanged" PreviewLostKeyboardFocus="OutcomeDate_PreviewLostKeyboardFocus"

@@ -106,7 +106,8 @@ namespace OpenMRSLite.Views.Reports
             {
                 bool excel = dialog.FilterIndex == 2;
                 var fileName = Path.ChangeExtension(dialog.FileName, excel ? ".xlsx" : ".csv");
-                MissedAppointmentReport.Export(fileName, missedAppointmentRows, exportedAt, excel);
+                ReportViewExporter.Export(fileName, dgMissedAppointments, missedAppointmentRows,
+                    $"Missed_Appointment_{exportedAt:ddMMyy}", excel);
                 MessageBox.Show(Window.GetWindow(this), "Missing appointment list exported successfully.", "Export Report");
             }
             catch (Exception ex)

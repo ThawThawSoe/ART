@@ -77,18 +77,21 @@ namespace OpenMRSLite.Views.Reports
             var exportedAt = DateTime.Now;
             var dialog = new SaveFileDialog
             {
-                FileName = $"Loss_To_Follow_Up_List_{exportedAt:yyyyMMdd_HHmmss}.xlsx",
-                DefaultExt = ".xlsx", Filter = "Excel workbook|*.xlsx"
+                FileName = $"Loss_To_Follow_Up_List_{exportedAt:yyyyMMdd_HHmmss}",
+                DefaultExt = ".csv", Filter = "CSV files|*.csv|Excel workbook|*.xlsx"
             };
             if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
             try
             {
-                MissedAppointmentReport.ExportLossToFollowUpExcel(dialog.FileName, lfuRows, exportedAt);
-                MessageBox.Show(Window.GetWindow(this), "Loss to Follow Up List exported successfully.", "Export Excel");
+                bool excel = dialog.FilterIndex == 2;
+                var fileName = Path.ChangeExtension(dialog.FileName, excel ? ".xlsx" : ".csv");
+                ReportViewExporter.Export(fileName, dgLfuPatients, lfuRows,
+                    $"Loss_To_Follow_Up_{exportedAt:ddMMyy}", excel);
+                MessageBox.Show(Window.GetWindow(this), "Loss to Follow Up List exported successfully.", "Export Report");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Window.GetWindow(this), ex.Message, "Export Excel", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Window.GetWindow(this), ex.Message, "Export Report", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 

@@ -177,7 +177,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <Label Target="{Binding ElementName=dpSpecimenDt}">
-                                        <TextBlock><Run Text="Specimen Date (M/D/YYYY)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
+                                        <TextBlock><Run Text="Specimen Date (dd/mm/yyyy)"/><Run Text=" *" Foreground="#D64545"/></TextBlock>
                                     </Label>
                                     <DatePicker x:Name="dpSpecimenDt" SelectedDate="{Binding VLSampleCollectDt, Mode=TwoWay}" SelectedDateChanged="DPSpecimenDt_SelectedDateChanged"/>
                                 </StackPanel>

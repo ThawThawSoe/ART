@@ -26,12 +26,13 @@
                                     <TextBlock x:Name="txtMissedCount" Foreground="#496270" FontSize="12" Margin="0,3,8,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </DockPanel>
-                            <DataGrid x:Name="dgMissedAppointments" Style="{StaticResource ReportDataGrid}">
+        <DataGrid x:Name="dgMissedAppointments" Style="{StaticResource ReportDataGrid}" Height="450">
                                 
                                 
                                 
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="No." Binding="{Binding No}" Width="70"/>
+                <DataGridTextColumn Header="Registration No." Binding="{Binding ARTNumber}" Width="150"/>
                                     <!--<DataGridTextColumn Header="ART number" Binding="{Binding ARTNumber}" Width="115"/>-->
                                     <DataGridTemplateColumn Header="Patient Name" Width="150" SortMemberPath="PatientName">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -59,10 +60,12 @@
                     </DataGridTextColumn.Header>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="Days to LFU" Binding="{Binding DaysToLfu}" Width="130"/>
-                                    <DataGridTextColumn Header="Address" Binding="{Binding PatientAddress}" Width="180"/>
+                <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="130"/>
+                <DataGridTextColumn Header="Regimen" Binding="{Binding LastRegimenName}" Width="150"/>
+                <DataGridTextColumn Header="Address" Binding="{Binding PatientAddress}" Width="180"/>
                                     <DataGridTextColumn Header="Phone Number" Binding="{Binding PatientPhoneNumber}" Width="150"/>
-                                    <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="100"/>
-                                    <DataGridTextColumn Header="Regimen Name" Binding="{Binding LastRegimenName}" Width="150"/>
+                                    
+                                    
                                     
                                     <!--<DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="95"/>-->
                                     

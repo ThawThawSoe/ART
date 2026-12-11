@@ -13,6 +13,7 @@ namespace OpenMRSLite.Helpers.Reports
     {
         public int No { get; set; }
         public int PatientId { get; set; }
+        public string ARTNumber { get; set; }
         public string Name { get; set; }
         public DateTime? LastVisit { get; set; }
         public DateTime? NextAppointment { get; set; }
@@ -30,6 +31,7 @@ namespace OpenMRSLite.Helpers.Reports
         public int? Cd4 { get; set; }
         public string ViralLoad { get; set; }
         public string ReferredToCoc { get; set; }
+        public string TreatmentOutcome { get; set; }
     }
 
     public static class AllPatientReport
@@ -37,6 +39,15 @@ namespace OpenMRSLite.Helpers.Reports
         public static List<AllPatientReportRow> Build(IEnumerable<PatientModel> patients,
             IEnumerable<VisitModel> visits, string siteName = null)
         {
+            return BuildWithOutcomes(patients, visits, Enumerable.Empty<OutcomeModel>(), siteName);
+        }
+
+        public static List<AllPatientReportRow> BuildWithOutcomes(IEnumerable<PatientModel> patients,
+            IEnumerable<VisitModel> visits, IEnumerable<OutcomeModel> outcomes, string siteName = null)
+        {
+            var latestOutcomes = outcomes.GroupBy(o => o.PatientId).ToDictionary(g => g.Key,
+                g => g.OrderByDescending(o => o.OutcomeReportDt ?? o.OutcomeDt ?? o.date_created)
+                    .ThenByDescending(o => o.OutcomeId).First());
             var latest = visits.GroupBy(v => v.PatientId).ToDictionary(g => g.Key,
                 g => g.OrderByDescending(v => v.VisitDt).ThenByDescending(v => v.VisitID).First());
             var effects = GlobalVars.sideEffectsDict.ToDictionary(p => p.Value, p => p.Key, StringComparer.OrdinalIgnoreCase);
@@ -44,7 +55,12 @@ namespace OpenMRSLite.Helpers.Reports
             foreach (var patient in patients.Where(p => p.PatientId.HasValue &&
                 (string.IsNullOrWhiteSpace(siteName) || p.SiteName == siteName)).OrderBy(p => p.Name).ThenBy(p => p.PatientId))
             {
-                var row = new AllPatientReportRow { No = rows.Count + 1, PatientId = patient.PatientId.Value, Name = patient.Name };
+                var row = new AllPatientReportRow { No = rows.Count + 1, PatientId = patient.PatientId.Value, ARTNumber = patient.ArtId, Name = patient.Name };
+                if (latestOutcomes.TryGetValue(row.PatientId, out var outcome))
+                    row.TreatmentOutcome = outcome.OutcomeType == GlobalVars.EOF_Death ? "Death" :
+                        outcome.OutcomeType == GlobalVars.EOF_LFU ? "Loss to follow-up" :
+                        outcome.OutcomeType == GlobalVars.EOF_TransferOut ? "Transferred out" :
+                        outcome.OutcomeType == 0 ? string.Empty : "Outcome " + outcome.OutcomeType;
                 if (latest.TryGetValue(row.PatientId, out var visit))
                 {
                     row.LastVisit = ValidDate(visit.VisitDt);
@@ -118,12 +134,12 @@ namespace OpenMRSLite.Helpers.Reports
 
         public static void Export(string fileName, IEnumerable<AllPatientReportRow> patients, DateTime exportedAt, bool excel)
         {
-            var headers = new[] { "No.", "Name", "Date of visit", "Next visit date", "Weight and height", "WHO stage",
+            var headers = new[] { "No.", "Registration No.", "Name", "Date of visit", "Next visit date", "Weight and height", "WHO stage",
                 "Pregnancy / EDD / FP method", "Opportunistic infections", "CPT", "TB status", "IPT / TPT",
-                "Regimen and dose", "Adherence", "ART side effects", "Lab results", "CD4", "Viral Load", "Referred to CoC" };
-            var rows = patients.Select((r, i) => new object[] { i + 1, r.Name, r.LastVisit, r.NextAppointment, r.WeightHeight,
+                "Regimen and dose", "Adherence", "ART side effects", "Lab results", "CD4", "Viral Load", "Referred to CoC", "Treatment Outcome" };
+            var rows = patients.Select((r, i) => new object[] { i + 1, r.ARTNumber, r.Name, r.LastVisit, r.NextAppointment, r.WeightHeight,
                 r.WhoStage, r.PregnancyAndFp, r.OpportunisticInfections, r.Cpt, r.TbStatus, r.Ipt, r.Regimen,
-                r.Adherence, r.SideEffects, r.LabResults, r.Cd4, r.ViralLoad, r.ReferredToCoc }).ToList();
+                r.Adherence, r.SideEffects, r.LabResults, r.Cd4, r.ViralLoad, r.ReferredToCoc, r.TreatmentOutcome }).ToList();
             if (excel)
             {
                 using (var package = new ExcelPackage())
@@ -131,10 +147,11 @@ namespace OpenMRSLite.Helpers.Reports
                     var sheet = package.Workbook.Worksheets.Add("All_Patient_List_" + exportedAt.ToString("ddMMyy", CultureInfo.InvariantCulture));
                     sheet.Cells[1, 1].LoadFromArrays(new[] { headers.Cast<object>().ToArray() }.Concat(rows));
                     sheet.Cells[1, 1, 1, headers.Length].Style.Font.Bold = true;
-                    sheet.Column(3).Style.Numberformat.Format = sheet.Column(4).Style.Numberformat.Format = "dd-mmm-yyyy";
+                    sheet.Column(4).Style.Numberformat.Format = sheet.Column(5).Style.Numberformat.Format = "dd-mmm-yyyy";
+                    sheet.Column(2).Style.Numberformat.Format = "@";
                     sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFitColumns(12, 45);
                     sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFilter = true;
-                    sheet.View.FreezePanes(2, 3);
+                    sheet.View.FreezePanes(2, 4);
                     package.SaveAs(new FileInfo(fileName));
                 }
             }
