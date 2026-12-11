@@ -562,13 +562,18 @@ namespace OpenMRSLite.Helpers.Import
                     else Err("WHO Clinical Stage must be stage 1-4 (\"" + who + "\").");
                 }
 
-                // Weight
+                // Weight: a number in kg (whole or decimal, e.g. 45 or 45.5) or blank.
+                // "-", "UK", units ("45kg"), commas or any other text is an error.
                 var weight = T("Weight (in kg)");
-                if (!IsBlank(weight))
+                if (weight != "")
                 {
                     decimal w;
-                    if (decimal.TryParse(weight, NumberStyles.Number, CultureInfo.InvariantCulture, out w) && w > 0 && w < 300) p.Weight = w;
-                    else Err("Weight must be a number (\"" + weight + "\").");
+                    if (!Regex.IsMatch(weight, @"^\d+(\.\d+)?$")
+                        || !decimal.TryParse(weight, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out w))
+                        Err("Weight must be a number in kg, e.g. 45 or 45.5 (\"" + weight + "\").");
+                    else if (w <= 0 || w >= 300)
+                        Err("Weight must be more than 0 and less than 300 kg (\"" + weight + "\").");
+                    else p.Weight = w;
                 }
 
                 // CD4
@@ -925,7 +930,9 @@ namespace OpenMRSLite.Helpers.Import
                 if (visits.Count > 0)
                 {
                     var first = visits[0];
-                    first.WHOStage = p.WhoStage;
+                    // The patients sheet has one WHO stage; when given, save it on every visit.
+                    if (p.WhoStage > 0)
+                        foreach (var vm in visits) vm.WHOStage = p.WhoStage;
                     // The patients sheet has one weight; save it on every visit of the patient.
                     if (p.Weight.HasValue)
                         foreach (var vm in visits) vm.Weight = p.Weight.Value;
@@ -943,8 +950,8 @@ namespace OpenMRSLite.Helpers.Import
                         foreach (var vm in visits.Where(x => x.VisitDt >= p.CptDate.Value)) vm.CPT = true;
 
                     // TB screening result goes only on the visit of the TB screening date;
-                    // if there is no visit on that date it is ignored. TPT and TB treatment
-                    // go on that visit too, or on the first visit when there is none.
+                    // if there is no visit on that date it is ignored. "Not eligible" and TB
+                    // treatment go on that visit too, or on the first visit when there is none.
                     VisitModel screen = first;
                     if (p.TbScreenDate != null)
                     {
@@ -955,49 +962,72 @@ namespace OpenMRSLite.Helpers.Import
                             screen.TBStatus = p.TbScreenStatus;
                         }
                     }
+                    // ---- TPT ----
+                    // Expected TPT end (outcome) date: start + 6 months for IPT, 6H, 6H+CPT+B6,
+                    // 6Lfx; + 3 months for 3HP, 3HR; + 4 months for 4R (3HP when no type is given).
+                    DateTime? tptEnd = p.TptStart == null ? (DateTime?)null : TptCompletionDate(p.TptStart.Value, p.TptType);
+                    bool tptOngoing = tptEnd != null && tptEnd.Value > DateTime.Today;
+
+                    // Eligible: from the first visit on or after the TB screening date (the first
+                    // visit when there is no screening date) until the TPT outcome date, or only
+                    // on that first visit when no TPT is given. On each of these visits:
+                    // eligible, "No sign or symptoms of TB" = Yes, "Refer to TB Center" = No.
+                    int eligStart = 0;
+                    if (p.TbScreenDate != null)
+                    {
+                        eligStart = visits.FindIndex(x => x.VisitDt >= p.TbScreenDate.Value);
+                        if (eligStart < 0) eligStart = visits.Count - 1;
+                    }
                     if (p.TptEligible == "eligible")
                     {
-                        screen.IPTEligible = true; screen.IPT2Years = false; screen.IPTLiverDisease = false;
-                        // TPT eligible: "No sign or symptoms of TB" = Yes, "Refer to TB Center" = No.
-                        screen.TbScreening_NoSign = true;
-                        screen.ReferTB = false;
+                        for (int i = eligStart; i < visits.Count; i++)
+                        {
+                            if (i > eligStart && (tptEnd == null || (!tptOngoing && visits[i].VisitDt > tptEnd.Value))) break;
+                            var ev = visits[i];
+                            ev.IPTEligible = true; ev.IPT2Years = false; ev.IPTLiverDisease = false;
+                            ev.TbScreening_NoSign = true;
+                            ev.ReferTB = false;
+                        }
                     }
                     else if (p.TptEligible == "not eligible")
                     {
                         screen.IPTEligible = false; screen.IPT2Years = false; screen.IPTLiverDisease = true;
                     }
+
                     if (p.TptStart != null)
                     {
-                        screen.IPTDecision = true; screen.IPT = true;
-                        screen.IPTStartDt = p.TptStart;
-                        screen.TptType = p.TptType;
+                        // TPT on every visit from the TPT starting date until the outcome date
+                        // (until the last visit while TPT is still ongoing). When no visit falls
+                        // in that period, on the visit whose period covers the starting date.
+                        var tptVisits = visits.Where(x => x.VisitDt >= p.TptStart.Value
+                            && (tptOngoing || x.VisitDt <= tptEnd.Value)).ToList();
+                        if (tptVisits.Count == 0)
+                            tptVisits.Add(visits.LastOrDefault(x => x.VisitDt <= p.TptStart.Value) ?? first);
+                        foreach (var tv in tptVisits)
+                        {
+                            tv.IPTDecision = true; tv.IPT = true;
+                            tv.IPTStartDt = p.TptStart;
+                            tv.TptType = p.TptType;
+                        }
 
-                        // The file has no TPT outcome: with a TPT Type, TPT is recorded as
-                        // completed on its expected end date (start + 6 months for IPT, 6H,
-                        // 6H+CPT+B6, 6Lfx; + 3 months for 3HP, 3HR; + 4 months for 4R), on the
-                        // visit whose period covers that date (the last visit on or before it).
-                        // An end date still in the future is not recorded (TPT is ongoing).
+                        // The file has no TPT outcome: with a TPT Type, TPT is recorded as completed
+                        // on the outcome date, on the last TPT visit (the visit whose period covers
+                        // that date). An outcome date still in the future is not recorded.
                         if (p.TptTypeGiven)
                         {
-                            var outDt = TptCompletionDate(p.TptStart.Value, p.TptType);
-                            if (outDt > DateTime.Today)
-                                Warn("TPT completion date " + D(outDt) + " is in the future: no TPT outcome recorded.");
+                            if (tptOngoing)
+                                Warn("TPT completion date " + D(tptEnd) + " is in the future: no TPT outcome recorded.");
                             else
                             {
-                                int start = visits.IndexOf(screen), idx = start;
-                                for (int i = start; i < visits.Count; i++) if (visits[i].VisitDt <= outDt) idx = i;
-                                var ov = visits[idx];
-                                ov.IPTDecision = true; ov.IPT = true;
-                                ov.IPTStartDt = p.TptStart;
-                                ov.TptType = p.TptType;
+                                var ov = tptVisits.Last();
                                 // "Completed" is 1 in the 3HP outcome list and 2 ("Complete") in the TPT list.
                                 ov.IPTOutcome = p.TptType == GlobalVars.TPT_3HP ? 1 : 2;
-                                ov.IPTOutcomeDt = outDt;
+                                ov.IPTOutcomeDt = tptEnd;
                             }
                         }
                     }
                     else if (p.TptEligible != "")
-                        screen.IPTDecision = false;
+                        (p.TptEligible == "eligible" ? visits[eligStart] : screen).IPTDecision = false;
                     if (p.TbTxStart != null)
                     {
                         screen.TBStatus = GlobalVars.TB_TB;
