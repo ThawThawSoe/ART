@@ -1,4 +1,4 @@
-﻿using OfficeOpenXml;
+using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using OpenMRSLite.DAL;
 using OpenMRSLite.Models.Local;
@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace OpenMRSLite.Helpers.Import
@@ -45,20 +46,43 @@ namespace OpenMRSLite.Helpers.Import
             public int PatientCount;
             public int VisitCount;
             public int OutcomeCount;
+            public int HistoryCount;
             public int ErrorRows;
             public int WarningRows;
             public bool HasErrors { get { return FatalError != null || Messages.Any(m => m.IsError); } }
         }
 
         // ---------------- confirmed code lists ----------------
-        // Default dosage per drug (Code Lists sheet). A dose written after the drug
-        // name in the legacy regimen (EFV400) overrides the default.
-        static readonly Dictionary<string, string> DefaultDose = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        // Default dosage per drug, from the "default dosage" sheet of the data clarification
+        // workbook (04_ARTCohort_LegacyImport_dataclarification_Dec72026_MPK.xlsx). The legacy
+        // file has no dosage column, so each drug gets the adult (age >= 15) or child (< 15)
+        // default for the patient's age on the regimen date. Exception: a child on
+        // TDF+3TC+EFV or TDF+3TC+DTG takes the adult doses. A dose written after the drug
+        // name (EFV400) overrides the default; it must be one of the drug's doses in
+        // RegimenProperties.xml (the same list as the Regimen page).
+        static readonly Dictionary<string, string> AdultDose = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "TDF", "300" }, { "3TC", "300" }, { "DTG", "50" }, { "EFV", "600" },
-            { "ABC", "300" }, { "AZT", "300" }, { "ATV/r", "300/100" },
-            { "LPV/r", "400/50" }   // not on the Code Lists sheet: the app's own default (ArtSingleDoseDic)
+            { "ABC", "300" }, { "AZT", "300" }, { "TDF", "300" }, { "3TC", "300" }, { "FTC", "200" },
+            { "ATV/r", "300/100" }, { "DTG", "50" }, { "EFV", "600" }, { "LPV/r", "200/50" }, { "NVP", "200" },
+            { "d4T", "300" }, { "ddi", "300" }, { "DRV", "800" }, { "DRV/r", "800/100" }, { "ETR", "200" },
+            { "ETV", "200" }, { "RAL", "400" }, { "RTV", "100" }, { "TAF", "25" }
         };
+
+        static readonly Dictionary<string, string> ChildDose = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "ABC", "60" }, { "AZT", "60" }, { "TDF", "300" }, { "3TC", "30" }, { "FTC", "200" },
+            { "ATV/r", "300/100" }, { "DTG", "10" }, { "EFV", "200" }, { "LPV/r", "40/10" }, { "NVP", "50" },
+            { "d4T", "300" }, { "ddi", "300" }, { "DRV", "75" }, { "DRV/r", "600/100" }, { "ETR", "200" },
+            { "ETV", "25" }, { "RAL", "25" }, { "RTV", "25" }, { "TAF", "25" }
+        };
+
+        // Children on these regimens take the adult doses (sheet "Exception").
+        static readonly string[][] ChildAdultDoseRegimens =
+        {
+            new[] { "TDF", "3TC", "EFV" },
+            new[] { "TDF", "3TC", "DTG" }
+        };
+        const int ChildAgeLimit = 15;
 
         static readonly Dictionary<string, int> RiskCodes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
         {
@@ -116,7 +140,7 @@ namespace OpenMRSLite.Helpers.Import
             public List<ArtHistoryModel> Histories = new List<ArtHistoryModel>();
             public DateTime? Enrollment, ArtStart, CptDate, TbScreenDate, TptStart, TbTxStart,
                 SubDate, SwitchDate, OutcomeDate;
-            public bool TransferIn, IsOld, PregnancyNote;
+            public bool TransferIn, IsOld, PregnancyNote, TptTypeGiven;
             public Regimen Initial, SubRegimen, SwitchRegimen;
             public bool InitialIsPreArt;
             public int SubReason, SwitchReason, Outcome, WhoStage, TbScreenStatus, TptType = GlobalVars.TPT_3HP;
@@ -213,6 +237,7 @@ namespace OpenMRSLite.Helpers.Import
                 result.PatientCount = patients.Count(p => p.Valid);
                 result.VisitCount = newVisits.Count;
                 result.OutcomeCount = newOutcomes.Count;
+                result.HistoryCount = patients.Where(p => p.Valid).Sum(p => p.Histories.Count);
                 result.ErrorRows = patientErrorRows.Count + visitErrorRows.Count;
                 result.WarningRows = result.Messages.Where(m => !m.IsError)
                     .Select(m => m.Sheet + m.Row).Distinct()
@@ -301,6 +326,7 @@ namespace OpenMRSLite.Helpers.Import
                 TemplateList(vs, VisitTemplateHeaders, "TB status", rows, new[] { "Positive", "Negative" });
                 TemplateList(vs, VisitTemplateHeaders, "ART_Adherence", rows, AdherenceCodes.Keys.ToArray());
                 TemplateList(vs, VisitTemplateHeaders, "Outcome", rows, outcomes);
+                TemplateList(vs, VisitTemplateHeaders, "Viral load", rows, yesNo);
                 // A whole number can also be typed (the warning lets it through).
                 TemplateList(vs, VisitTemplateHeaders, "Viral load result", rows, new[] { "TND", "Invalid", "Not Detected" });
 
@@ -426,6 +452,7 @@ namespace OpenMRSLite.Helpers.Import
                 if (pt.Name == "") Err("Name is required.");
 
                 // DOB: the D.O.B column if filled, otherwise current date - Age, otherwise an error.
+                bool dobKnown = false;
                 if (T("D.O.B") != "")
                 {
                     var dob = DateCell(c, r, "D.O.B", "D.O.B", Err);
@@ -434,7 +461,7 @@ namespace OpenMRSLite.Helpers.Import
                         if (dob.Value > DateTime.Today || dob.Value < DateTime.Today.AddYears(-120))
                             Err("D.O.B (" + D(dob) + ") is not a valid date of birth.");
                         else
-                            pt.DOB = dob.Value;
+                        { pt.DOB = dob.Value; dobKnown = true; }
                     }
                 }
                 else if (T("Age (Year)") != "")
@@ -443,7 +470,7 @@ namespace OpenMRSLite.Helpers.Import
                     if (!int.TryParse(T("Age (Year)"), out age) || age <= 0 || age > 120)
                         Err("Age must be a whole number (\"" + T("Age (Year)") + "\").");
                     else
-                        pt.DOB = DateTime.Today.AddYears(-age);
+                    { pt.DOB = DateTime.Today.AddYears(-age); dobKnown = true; }
                 }
                 else
                     Err("D.O.B and Age are both blank: one of them is required.");
@@ -488,10 +515,10 @@ namespace OpenMRSLite.Helpers.Import
                 {
                     pt.EntryPoint = p.IsOld ? GlobalVars.ART_TIN : GlobalVars.PRE_ART_TIN;
                     // Transfer-in date and enrollment date are the same day: a blank transfer-in
-                    // date takes the enrollment date; a different date is an error.
+                    // date or a different date is an error.
                     pt.TransferInDt = DateCell(c, r, "Transfer in date", "Transfer in date", Err);
                     if (pt.TransferInDt == null && T("Transfer in date") == "")
-                        pt.TransferInDt = p.Enrollment;
+                        Err("Transfer in date is required when Transfer in = Yes (it must be the enrollment date).");
                     else if (pt.TransferInDt != null && p.Enrollment != null && pt.TransferInDt.Value != p.Enrollment.Value)
                         Err("Transfer in date (" + D(pt.TransferInDt) + ") is not the enrollment date (" + D(p.Enrollment) + "): they must be the same.");
                     // Transferred-in clinic name: "NA" when blank.
@@ -520,7 +547,7 @@ namespace OpenMRSLite.Helpers.Import
                 var initial = T("Initial ART Regimen");
                 p.InitialIsPreArt = IsPreArt(initial);
                 if (!p.InitialIsPreArt && !IsUnknown(initial))
-                    p.Initial = ParseRegimen(initial, "Initial ART Regimen", Err);
+                    p.Initial = ParseRegimen(initial, "Initial ART Regimen", dobKnown ? pt.DOB : (DateTime?)null, p.ArtStart ?? p.Enrollment, Err);
                 if (p.Initial != null)
                     pt.ArtStartRegimen = p.Initial.Combined;
                 if (p.Initial != null && p.ArtStart == null)
@@ -545,13 +572,12 @@ namespace OpenMRSLite.Helpers.Import
                 }
 
                 // CD4
+                // Whole number or blank (blank = no result); "UK", "-" or any other text is an error.
                 var cd4 = T("CD 4");
-                if (!IsBlank(cd4) && !cd4.Equals("UK", StringComparison.OrdinalIgnoreCase))
-                {
-                    int v;
-                    if (int.TryParse(cd4, out v) && v >= 0) pt.BaselineCd4Result = v;
-                    else Err("CD4 must be a whole number or UK (\"" + cd4 + "\").");
-                }
+                int cd4Value;
+                if (cd4 == "") { }
+                else if (Regex.IsMatch(cd4, @"^\d+$") && int.TryParse(cd4, out cd4Value)) pt.BaselineCd4Result = cd4Value;
+                else Err("CD4 must be a whole number or blank (\"" + cd4 + "\").");
 
                 p.CptDate = DateCell(c, r, "CPT starting date", "CPT starting date", Err);
                 p.TbScreenDate = DateCell(c, r, "TB screening date", "TB screening date", Err);
@@ -571,21 +597,27 @@ namespace OpenMRSLite.Helpers.Import
                 if (c.Has("TPT Type") && T("TPT Type") != "")
                 {
                     var type = GlobalVars.TptTypeDict.FirstOrDefault(kv => string.Equals(kv.Value, T("TPT Type"), StringComparison.OrdinalIgnoreCase));
-                    if (type.Value != null) p.TptType = type.Key;
+                    if (type.Value != null) { p.TptType = type.Key; p.TptTypeGiven = true; }
                     else Err("TPT Type \"" + T("TPT Type") + "\" is not in the app list (" + string.Join(", ", GlobalVars.TptTypeDict.Values) + ").");
                 }
                 if (p.TptStart != null && p.TptEligible == "not eligible")
                     Warn("TPT is not eligible but a TPT starting date is given.");
+                // TPT eligible with a starting date needs the TPT Type.
+                if (p.TptStart != null && p.TptEligible == "eligible" && (!c.Has("TPT Type") || T("TPT Type") == ""))
+                    Err("TPT Type is required when TPT is eligible and a TPT starting date is given.");
 
-                // TB treatment: imported only when screening is Positive and a date is present
+                // TB treatment: only when screening is Positive and a date is present.
+                // Negative + date, or Positive without a date: error.
                 p.TbTxStart = DateCell(c, r, "TB Treatment starting date", "TB Treatment starting date", Err);
-                if (p.TbTxStart != null && p.TbScreenStatus != GlobalVars.TB_TB)
+                if (p.TbTxStart != null && p.TbScreenStatus == GlobalVars.TB_NoTB)
+                    Err("TB screening result is Negative but a TB treatment starting date is given.");
+                else if (p.TbTxStart != null && p.TbScreenStatus != GlobalVars.TB_TB)
                 {
                     Warn("TB treatment date given but TB screening is not Positive: TB treatment not imported.");
                     p.TbTxStart = null;
                 }
                 else if (p.TbTxStart == null && p.TbScreenStatus == GlobalVars.TB_TB)
-                    Warn("TB screening is Positive but there is no TB treatment starting date: TB treatment not imported.");
+                    Err("TB screening result is Positive but there is no TB treatment starting date.");
                 p.TbClinic = c.Has("TB Clinic name") ? T("TB Clinic name") : "";
 
                 // Substitution within 1st line
@@ -600,7 +632,7 @@ namespace OpenMRSLite.Helpers.Import
                 {
                     if (p.SubDate == null) Err("Substitution date is required when a substitution regimen or reason is given.");
                     if (subRegimen == "") Err("Substituted regimen is required when a substitution date or reason is given.");
-                    else p.SubRegimen = ParseRegimen(subRegimen, "Substituted regimen", Err);
+                    else p.SubRegimen = ParseRegimen(subRegimen, "Substituted regimen", dobKnown ? pt.DOB : (DateTime?)null, p.SubDate, Err);
                     if (subReason != "" && !SubReasonCodes.TryGetValue(subReason, out p.SubReason))
                         Err("Reason for substitution \"" + subReason + "\" is not in the code list.");
                 }
@@ -613,7 +645,7 @@ namespace OpenMRSLite.Helpers.Import
                 {
                     if (p.SwitchDate == null) Err("Switch date is required when a 2nd line regimen or reason is given.");
                     if (swRegimen == "") Err("2nd line regimen is required when a switch date or reason is given.");
-                    else p.SwitchRegimen = ParseRegimen(swRegimen, "2nd line regimen", Err);
+                    else p.SwitchRegimen = ParseRegimen(swRegimen, "2nd line regimen", dobKnown ? pt.DOB : (DateTime?)null, p.SwitchDate, Err);
                     if (swReason != "" && !SwitchReasonCodes.TryGetValue(swReason, out p.SwitchReason))
                         Err("Reason for switch \"" + swReason + "\" is not in the code list.");
                 }
@@ -641,6 +673,15 @@ namespace OpenMRSLite.Helpers.Import
                 if (preg != "" && !preg.Equals("No", StringComparison.OrdinalIgnoreCase))
                 {
                     if (pt.Gender == 1) Err("Pregnancy is recorded for a male patient.");
+                    else if (pt.Gender == 2 && dobKnown)
+                    {
+                        // Age on the enrollment date (today if there is none): under 15 or over 50 is checked.
+                        var at = (p.Enrollment ?? DateTime.Today).Date;
+                        int age = at.Year - pt.DOB.Year;
+                        if (pt.DOB.Date > at.AddYears(-age)) age--;
+                        if (age < 15 || age > 50)
+                            Err("Pregnancy is recorded but the patient is " + age + " years old: please check the age.");
+                    }
                     p.PregnancyNote = true;
                 }
 
@@ -695,8 +736,19 @@ namespace OpenMRSLite.Helpers.Import
                 if (ad != "" && !AdherenceCodes.TryGetValue(ad, out v.Adherence))
                     Err("ART_Adherence must be >95%, 80-95% or <80% (\"" + T("ART_Adherence") + "\").");
 
-                // Viral load result
-                ParseViralLoad(T("Viral load result"), v, Err);
+                // Viral load (Yes / No, any case) and its result:
+                //   Yes      -> a result is required (whole number, TND, Not Detected or Invalid)
+                //   No/blank -> the result must be blank
+                var vlTaken = T("Viral load").ToLowerInvariant();
+                var vlResult = T("Viral load result");
+                if (vlTaken != "" && vlTaken != "yes" && vlTaken != "no")
+                    Err("Viral load must be Yes or No (\"" + T("Viral load") + "\").");
+                else if (vlTaken == "yes" && IsBlank(vlResult))
+                    Err("Viral load is Yes but the Viral load result is blank.");
+                else if (vlTaken != "yes" && !IsBlank(vlResult))
+                    Err("Viral load result is given but Viral load is " + (vlTaken == "" ? "blank" : "No") + ": it must be Yes, or leave the result blank.");
+                else
+                    ParseViralLoad(vlResult, v, Err);
 
                 // Outcome on the visit
                 var oc = T("Outcome");
@@ -878,7 +930,13 @@ namespace OpenMRSLite.Helpers.Import
                     if (p.Weight.HasValue)
                         foreach (var vm in visits) vm.Weight = p.Weight.Value;
                     if (p.PregnancyNote) first.Pregnancy = true;
-                    if (pt.BaselineCd4Result.HasValue) pt.BaselineCd4Dt = first.VisitDt;
+                    // CD4 has no date in the file: it is recorded on the first (enrollment) visit.
+                    if (pt.BaselineCd4Result.HasValue)
+                    {
+                        pt.BaselineCd4Dt = first.VisitDt;
+                        first.CD4 = pt.BaselineCd4Result;
+                        first.CD4ResultDt = first.VisitDt;
+                    }
 
                     // CPT on visits on/after the CPT starting date.
                     if (p.CptDate != null)
@@ -900,6 +958,9 @@ namespace OpenMRSLite.Helpers.Import
                     if (p.TptEligible == "eligible")
                     {
                         screen.IPTEligible = true; screen.IPT2Years = false; screen.IPTLiverDisease = false;
+                        // TPT eligible: "No sign or symptoms of TB" = Yes, "Refer to TB Center" = No.
+                        screen.TbScreening_NoSign = true;
+                        screen.ReferTB = false;
                     }
                     else if (p.TptEligible == "not eligible")
                     {
@@ -910,7 +971,30 @@ namespace OpenMRSLite.Helpers.Import
                         screen.IPTDecision = true; screen.IPT = true;
                         screen.IPTStartDt = p.TptStart;
                         screen.TptType = p.TptType;
-                        screen.IPTOutcome = 2;  // Complete (default)
+
+                        // The file has no TPT outcome: with a TPT Type, TPT is recorded as
+                        // completed on its expected end date (start + 6 months for IPT, 6H,
+                        // 6H+CPT+B6, 6Lfx; + 3 months for 3HP, 3HR; + 4 months for 4R), on the
+                        // visit whose period covers that date (the last visit on or before it).
+                        // An end date still in the future is not recorded (TPT is ongoing).
+                        if (p.TptTypeGiven)
+                        {
+                            var outDt = TptCompletionDate(p.TptStart.Value, p.TptType);
+                            if (outDt > DateTime.Today)
+                                Warn("TPT completion date " + D(outDt) + " is in the future: no TPT outcome recorded.");
+                            else
+                            {
+                                int start = visits.IndexOf(screen), idx = start;
+                                for (int i = start; i < visits.Count; i++) if (visits[i].VisitDt <= outDt) idx = i;
+                                var ov = visits[idx];
+                                ov.IPTDecision = true; ov.IPT = true;
+                                ov.IPTStartDt = p.TptStart;
+                                ov.TptType = p.TptType;
+                                // "Completed" is 1 in the 3HP outcome list and 2 ("Complete") in the TPT list.
+                                ov.IPTOutcome = p.TptType == GlobalVars.TPT_3HP ? 1 : 2;
+                                ov.IPTOutcomeDt = outDt;
+                            }
+                        }
                     }
                     else if (p.TptEligible != "")
                         screen.IPTDecision = false;
@@ -999,6 +1083,23 @@ namespace OpenMRSLite.Helpers.Import
             }
         }
 
+        /// <summary>
+        /// Expected TPT end date: start + 3 months for 3HP and 3HR, + 4 months for 4R,
+        /// + 6 months for IPT, 6H, 6H+CPT+B6 and 6Lfx.
+        /// </summary>
+        static DateTime TptCompletionDate(DateTime start, int tptType)
+        {
+            string name;
+            GlobalVars.TptTypeDict.TryGetValue(tptType, out name);
+            switch ((name ?? "").ToUpperInvariant())
+            {
+                case "3HP":
+                case "3HR": return start.AddMonths(3);
+                case "4R": return start.AddMonths(4);
+                default: return start.AddMonths(6);   // IPT, 6H, 6H+CPT+B6, 6Lfx
+            }
+        }
+
         static void SetRegimen(VisitModel vm, Regimen reg)
         {
             vm.clearArt();
@@ -1024,6 +1125,7 @@ namespace OpenMRSLite.Helpers.Import
 
             var db = LocalDb.Instance.db;
             int count = 0;
+            var started = DateTime.Now;
             db.RunInTransaction(() =>
             {
                 foreach (var p in patients.Where(x => x.Valid))
@@ -1049,7 +1151,106 @@ namespace OpenMRSLite.Helpers.Import
                     count++;
                 }
             });
+            WriteImportLog(started);
             return count;
+        }
+
+        /// <summary>Log file of the last Import() (null if it could not be written).</summary>
+        public string LogFile { get; private set; }
+
+        const string LogFolder = "ImportLogs";
+        const string LogFileName = "LegacyCohortImport_Log.xlsx";
+
+        /// <summary>
+        /// Adds this import to the Excel log ImportLogs\LegacyCohortImport_Log.xlsx in the app
+        /// folder (or %LocalAppData%\ARTCare\ImportLogs if that folder is read-only):
+        ///   "Imports" sheet  - one row per import: date, user, source file, database and the
+        ///                      numbers of patients, visits, outcomes and ART history rows;
+        ///   "Patients" sheet - one row per imported patient (import date, registration number,
+        ///                      visits, outcomes, ART histories, Patients sheet row).
+        /// If the log is open in Excel (locked), a new log file with the date and time in its
+        /// name is written instead. A log failure never undoes the import.
+        /// </summary>
+        void WriteImportLog(DateTime started)
+        {
+            var imported = patients.Where(x => x.Valid).ToList();
+            var user = GlobalVars.CurrentUser;
+            var userName = user != null ? (user.DisplayName ?? user.LoginName) : "user " + GlobalVars.UserID;
+            string database;
+            try { database = Path.GetFullPath(GlobalConst.LocalDbPath ?? ""); } catch { database = GlobalConst.LocalDbPath; }
+
+            foreach (var dir in new[]
+            {
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LogFolder),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ARTCare", LogFolder)
+            })
+            {
+                foreach (var name in new[] { LogFileName,
+                    Path.GetFileNameWithoutExtension(LogFileName) + "_" + started.ToString("yyyyMMdd_HHmmss") + ".xlsx" })
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(dir);
+                        var path = Path.Combine(dir, name);
+                        using (var pack = File.Exists(path) ? new ExcelPackage(new FileInfo(path)) : new ExcelPackage())
+                        {
+                            var imports = LogSheet(pack, "Imports", new[] { "Imported date", "Imported by", "Source file", "Database",
+                                "Patients", "Visits", "Outcomes", "ART histories" });
+                            int r = (imports.Dimension == null ? 1 : imports.Dimension.End.Row) + 1;
+                            imports.Cells[r, 1].Value = started;
+                            imports.Cells[r, 1].Style.Numberformat.Format = "dd-mm-yyyy hh:mm:ss";
+                            imports.Cells[r, 2].Value = userName;
+                            imports.Cells[r, 3].Value = fileName;
+                            imports.Cells[r, 4].Value = database;
+                            imports.Cells[r, 5].Value = imported.Count;
+                            imports.Cells[r, 6].Value = imported.Sum(p => p.Patient.Visits.Count);
+                            imports.Cells[r, 7].Value = imported.Sum(p => p.Patient.Outcomes.Count);
+                            imports.Cells[r, 8].Value = imported.Sum(p => p.Histories.Count);
+
+                            var pts = LogSheet(pack, "Patients", new[] { "Imported date", "Registration No",
+                                "Visits", "Outcomes", "ART histories", "Patients sheet row" });
+                            r = (pts.Dimension == null ? 1 : pts.Dimension.End.Row) + 1;
+                            foreach (var p in imported)
+                            {
+                                pts.Cells[r, 1].Value = started;
+                                pts.Cells[r, 1].Style.Numberformat.Format = "dd-mm-yyyy hh:mm:ss";
+                                pts.Cells[r, 2].Value = p.RegNo;
+                                pts.Cells[r, 3].Value = p.Patient.Visits.Count;
+                                pts.Cells[r, 4].Value = p.Patient.Outcomes.Count;
+                                pts.Cells[r, 5].Value = p.Histories.Count;
+                                pts.Cells[r, 6].Value = p.Row;
+                                r++;
+                            }
+                            pack.SaveAs(new FileInfo(path));
+                        }
+                        LogFile = path;
+                        return;
+                    }
+                    catch (Exception) { /* locked or read-only: try the next name / folder */ }
+                }
+            }
+        }
+
+        /// <summary>The log sheet with its bold header row (created the first time).</summary>
+        static ExcelWorksheet LogSheet(ExcelPackage pack, string name, string[] headers)
+        {
+            var ws = pack.Workbook.Worksheets[name];
+            if (ws != null) return ws;
+            ws = pack.Workbook.Worksheets.Add(name);
+            for (int c = 0; c < headers.Length; c++)
+            {
+                ws.Cells[1, c + 1].Value = headers[c];
+                ws.Column(c + 1).Width = name == "Imports" && (c == 2 || c == 3) ? 50 : 18;
+            }
+            using (var h = ws.Cells[1, 1, 1, headers.Length])
+            {
+                h.Style.Font.Bold = true;
+                h.Style.Font.Color.SetColor(Color.White);
+                h.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                h.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 0x6C, 0x66));
+            }
+            ws.View.FreezePanes(2, 1);
+            return ws;
         }
 
         // =====================================================================
@@ -1210,48 +1411,85 @@ namespace OpenMRSLite.Helpers.Import
             return d.HasValue ? d.Value.ToString("dd-MM-yyyy") : "";
         }
 
-        /// <summary>"TDF+3TC+EFV400" -> TDF 300, 3TC 300, EFV 400.</summary>
-        static Regimen ParseRegimen(string text, string field, Action<string> err)
+        /// <summary>
+        /// "TDF+3TC+EFV400" -> TDF, 3TC, EFV with doses. Drug names are those of
+        /// RegimenProperties.xml (any letter case). A dose after the name (EFV400, EFV 400mg)
+        /// must be one of that drug's doses there; otherwise the default dose for the
+        /// patient's age on the regimen date is used (see AdultDose / ChildDose).
+        /// </summary>
+        static Regimen ParseRegimen(string text, string field, DateTime? dob, DateTime? onDate, Action<string> err)
         {
             var reg = new Regimen();
+            var given = new List<string>();   // dose typed in the file, or null
             bool ok = true;
+            var drugs = ARTRegimenHelper.RegimenDrugs;
             foreach (var raw in text.Split('+'))
             {
                 var token = raw.Trim();
                 if (token == "") continue;
-                string drug = null, dose = null;
-                if (DefaultDose.ContainsKey(token))
+                // Longest drug name the token starts with (DRV/r before DRV), then an optional dose.
+                var info = drugs.Where(d => token.StartsWith(d.Id, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(d => d.Id.Length)
+                    .FirstOrDefault(d => Regex.IsMatch(token.Substring(d.Id.Length).Trim(), @"^(\(?\s*\d+(/\d+)?\s*(mg)?\s*\)?)?$", RegexOptions.IgnoreCase));
+                if (info == null)
                 {
-                    drug = DefaultDose.Keys.First(k => k.Equals(token, StringComparison.OrdinalIgnoreCase));
-                    dose = DefaultDose[drug];
-                }
-                else
-                {
-                    // Drug name followed by a dose, e.g. EFV400.
-                    var key = DefaultDose.Keys.Where(k => token.StartsWith(k, StringComparison.OrdinalIgnoreCase))
-                        .OrderByDescending(k => k.Length).FirstOrDefault();
-                    if (key != null && Regex.IsMatch(token.Substring(key.Length).Trim(), @"^\d+(/\d+)?(\s*mg)?$", RegexOptions.IgnoreCase))
-                    {
-                        drug = key;
-                        dose = Regex.Match(token.Substring(key.Length), @"\d+(/\d+)?").Value;
-                    }
-                }
-                if (drug == null)
-                {
-                    var known = ARTRegimenHelper.RegimenDrugs.Any(d => d.Id.Equals(token, StringComparison.OrdinalIgnoreCase));
-                    err(field + ": " + (known ? "no default dosage for \"" + token + "\"." : "\"" + token + "\" is not a known drug."));
+                    err(field + ": \"" + token + "\" is not a known drug.");
                     ok = false;
                     continue;
                 }
-                reg.Drugs.Add(drug);
-                reg.Doses.Add(dose);
+                string dose = null;
+                var rest = Regex.Match(token.Substring(info.Id.Length), @"\d+(/\d+)?");
+                if (rest.Success)
+                {
+                    dose = rest.Value;
+                    if (info.Doses.Count > 0 && !info.Doses.Contains(dose))
+                    {
+                        err(field + ": " + info.Id + " " + dose + " mg is not one of its doses (" + string.Join(", ", info.Doses) + ").");
+                        ok = false;
+                        continue;
+                    }
+                }
+                reg.Drugs.Add(info.Id);
+                given.Add(dose);
             }
             if (ok && reg.Drugs.Count == 0)
             {
                 err(field + " is empty.");
                 ok = false;
             }
-            return ok ? reg : null;
+            if (!ok) return null;
+
+            // Default doses: adult (age >= 15) or child (< 15) on the regimen date.
+            // Children on TDF+3TC+EFV or TDF+3TC+DTG take the adult doses.
+            bool child = false;
+            if (dob != null)
+            {
+                var at = (onDate ?? DateTime.Today).Date;
+                int age = at.Year - dob.Value.Year;
+                if (dob.Value.Date > at.AddYears(-age)) age--;
+                child = age < ChildAgeLimit;
+            }
+            if (child && ChildAdultDoseRegimens.Any(set => set.Length == reg.Drugs.Count
+                    && set.All(d => reg.Drugs.Contains(d, StringComparer.OrdinalIgnoreCase))))
+                child = false;
+            var defaults = child ? ChildDose : AdultDose;
+            for (int i = 0; i < reg.Drugs.Count; i++)
+            {
+                string dose = given[i];
+                if (dose == null && !defaults.TryGetValue(reg.Drugs[i], out dose))
+                {
+                    // Not on the default dosage sheet: a drug with only one dose takes it.
+                    var info = drugs.First(d => d.Id == reg.Drugs[i]);
+                    if (info.Doses.Count == 1) dose = info.Doses[0];
+                    else
+                    {
+                        err(field + ": no default dosage for " + reg.Drugs[i] + "; write the dose after the name (e.g. " + reg.Drugs[i] + (info.Doses.Count > 0 ? info.Doses[0] : "") + ").");
+                        return null;
+                    }
+                }
+                reg.Doses.Add(dose);
+            }
+            return reg;
         }
 
         /// <summary>
