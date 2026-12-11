@@ -121,6 +121,8 @@ namespace OpenMRSLite.Helpers.Import
         // Pre ART visits: ArtLine = 5, the value the Regimen page saves when "Pre ART" is
         // ticked (AdultRegimenDialog cbPreArt Tag="5"), with no regimen (no drugs/dosage).
         const int LINE_PRE_ART = 5;
+        // Saved as the weight of every visit when the Weight cell is blank.
+        const decimal WEIGHT_UNKNOWN = 999;
 
         // ---------------- parsed rows ----------------
         class Regimen
@@ -563,9 +565,11 @@ namespace OpenMRSLite.Helpers.Import
                 }
 
                 // Weight: a number in kg (whole or decimal, e.g. 45 or 45.5) or blank.
+                // Blank is saved as 999 (weight not known).
                 // "-", "UK", units ("45kg"), commas or any other text is an error.
                 var weight = T("Weight (in kg)");
-                if (weight != "")
+                if (weight == "") p.Weight = WEIGHT_UNKNOWN;
+                else
                 {
                     decimal w;
                     if (!Regex.IsMatch(weight, @"^\d+(\.\d+)?$")
