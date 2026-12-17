@@ -31,6 +31,7 @@ namespace OpenMRSLite.Dialogs
         public PatientModel CurrentPatient { get; private set; }
         private DateTime? visitDateInput;
         private DateTime? nextAppointmentDateInput;
+        private bool showingCd4Warning;
         private List<VisitModel> whoStageHistory;
 
         private static bool HasArtDrugs(VisitModel visit)
@@ -124,6 +125,27 @@ namespace OpenMRSLite.Dialogs
             cbPregnancy.IsEnabled = enabled;
             dpEDD.IsEnabled = enabled;
             comboLabPregnancy.IsEnabled = enabled;
+            UpdatePregnancyAgeWarning();
+        }
+
+        private void Pregnancy_CheckedChanged(object sender, RoutedEventArgs e)
+        {
+            UpdatePregnancyAgeWarning();
+        }
+
+        private void UpdatePregnancyAgeWarning()
+        {
+            if (txtPregnancyAgeWarning == null) return;
+            bool showWarning = false;
+            if (cbPregnancy.IsChecked == true && CurrentPatient != null)
+            {
+                var birthDate = CurrentPatient.DOB.Date;
+                var today = DateTime.Today;
+                int age = today.Year - birthDate.Year;
+                if (birthDate > today.AddYears(-age)) age--;
+                showWarning = age < 15 || age > 50;
+            }
+            txtPregnancyAgeWarning.Visibility = showWarning ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void Cpt_Checked(object sender, RoutedEventArgs e)
@@ -618,6 +640,25 @@ namespace OpenMRSLite.Dialogs
         }
 
         #region Text Input Validation
+        private void txtCd4Result_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            PreviewTextInput_NumberOnly(sender, e);
+            var textBox = (TextBox)sender;
+            if (showingCd4Warning || e.Handled || !textBox.IsLoaded || !textBox.IsKeyboardFocusWithin)
+                return;
+            if (decimal.TryParse(textBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var cd4) && cd4 > 1600)
+            {
+                showingCd4Warning = true;
+                try
+                {
+                    MessageBox.Show(this,
+                        "CD4 count is unusually high. Please verify the result before saving.",
+                        "CD4 Verification", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                finally { showingCd4Warning = false; }
+            }
+        }
+
         private void PreviewTextInput_NumberOnly(object sender, TextChangedEventArgs e)
         {
             var textBox = sender as TextBox;

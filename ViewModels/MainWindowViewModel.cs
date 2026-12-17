@@ -1,5 +1,6 @@
 ﻿using OpenMRSLite.Helpers;
 using System;
+using OpenMRSLite.Helpers.Reports;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -95,7 +96,8 @@ namespace OpenMRSLite.ViewModels
             TotalPtCount = db.Table<PatientModel>().Count();
             TodayPt = db.Table<VisitModel>().Where(x => x.VisitDt == dt).Count();
             TodayApp = db.Table<VisitModel>().Where(x => x.NextVisitDt == dt).Count();
-            MissingPt = db.Table<PatientModel>().Where(x => x.CurrentStatus == GlobalVars.STATUS_MISSING).Count();
+            MissingPt = MissedAppointmentReport.Build(db.Table<PatientModel>().ToList(),
+                db.Table<VisitModel>().ToList(), db.Table<OutcomeModel>().ToList(), now).Count;
         }
 
         private void loadGraph()

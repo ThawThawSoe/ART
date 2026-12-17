@@ -19,6 +19,24 @@
                                   
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="No." Binding="{Binding No}" Width="70"/>
+                <DataGridTextColumn  Binding="{Binding ServiceDeliveryPoint}" Width="160">
+                    <DataGridTextColumn.Header>
+                        <TextBlock TextAlignment="Left">
+                                                                <Run Text="Service Delivery"/>
+                                                                <LineBreak/>
+                                                                <Run Text="Point"/>
+                        </TextBlock>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn  Binding="{Binding ServiceDeliveryTownship}" Width="150">
+                    <DataGridTextColumn.Header>
+                        <TextBlock TextAlignment="Left">
+                                                                <Run Text="Service Delivery"/>
+                                                                <LineBreak/>
+                                                                <Run Text="Township"/>
+                        </TextBlock>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
                 <DataGridTextColumn Header="Registration No." Binding="{Binding ARTNumber}" Width="150"/>
                                         <DataGridTemplateColumn Header="Patient Name" Width="140" SortMemberPath="PatientName">
                                             <DataGridTemplateColumn.CellTemplate>

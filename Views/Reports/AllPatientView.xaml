@@ -9,6 +9,14 @@
                 <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
                 <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
             </Style>
+            <Style x:Key="TreatmentOutcomeCellText" TargetType="TextBlock" BasedOn="{StaticResource AllPatientCellText}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsLfuOutcomeMismatch}" Value="True">
+                        <Setter Property="Foreground" Value="#FF3B30"/>
+                        <Setter Property="ToolTip" Value="{Binding OutcomeWarning}"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel>
@@ -27,7 +35,14 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="No." Binding="{Binding No}" Width="60"/>
                 <DataGridTextColumn Header="Registration No." Binding="{Binding ARTNumber}" Width="150"/>
-                <DataGridTextColumn Header="Name" Width="130" Binding="{Binding Name}" SortMemberPath="Name"/>
+                <DataGridTemplateColumn Header="Name" Width="130" SortMemberPath="Name">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Name}" Style="{StaticResource ReportPatientLink}"
+                                    ToolTip="Open patient record" Click="Patient_Click"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <!--<DataGridTextColumn Header="Date of visit" Binding="{Binding LastVisit, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="115"/>
                 <DataGridTextColumn Header="Next visit date" Binding="{Binding NextAppointment, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="115"/>-->
                 <DataGridTextColumn  Binding="{Binding WeightHeight}" Width="130" >
@@ -59,7 +74,7 @@
                 <DataGridTextColumn Header="Lab results" Binding="{Binding LabResults}" Width="320" ElementStyle="{StaticResource AllPatientCellText}"/> -->
                 <DataGridTextColumn Header="CD4" Binding="{Binding Cd4}" Width="85"/>
                 <DataGridTextColumn Header="Viral Load" Binding="{Binding ViralLoad}" Width="160"/>
-                <DataGridTextColumn Header="Treatment Outcome" Binding="{Binding TreatmentOutcome}" Width="160" ElementStyle="{StaticResource AllPatientCellText}"/>
+                <DataGridTextColumn Header="Treatment Outcome" Binding="{Binding TreatmentOutcome}" Width="190" />
                 <!--<DataGridTextColumn Header="Referred to CoC" Binding="{Binding ReferredToCoc}" Width="140"/>-->
             </DataGrid.Columns>
         </DataGrid>

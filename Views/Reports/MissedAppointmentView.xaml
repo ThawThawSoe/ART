@@ -32,6 +32,24 @@
                                 
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="No." Binding="{Binding No}" Width="70"/>
+                <DataGridTextColumn  Binding="{Binding ServiceDeliveryPoint}" Width="160">
+                    <DataGridTextColumn.Header>
+                        <TextBlock TextAlignment="Left">
+                                                                <Run Text="Service Delivery"/>
+                                                                <LineBreak/>
+                                                                <Run Text="Point"/>
+                        </TextBlock>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn  Binding="{Binding ServiceDeliveryTownship}" Width="150">
+                    <DataGridTextColumn.Header>
+                        <TextBlock TextAlignment="Left">
+                                                                <Run Text="Service Delivery"/>
+                                                                <LineBreak/>
+                                                                <Run Text="Township"/>
+                        </TextBlock>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
                 <DataGridTextColumn Header="Registration No." Binding="{Binding ARTNumber}" Width="150"/>
                                     <!--<DataGridTextColumn Header="ART number" Binding="{Binding ARTNumber}" Width="115"/>-->
                                     <DataGridTemplateColumn Header="Patient Name" Width="150" SortMemberPath="PatientName">
@@ -61,9 +79,9 @@
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="Days to LFU" Binding="{Binding DaysToLfu}" Width="130"/>
                 <DataGridTextColumn Header="LFU date" Binding="{Binding LfuDate, StringFormat=dd-MMM-yyyy, ConverterCulture=en-GB}" Width="130"/>
-                <DataGridTextColumn Header="Regimen" Binding="{Binding LastRegimenName}" Width="150"/>
+                <DataGridTextColumn Header="Regimen" Binding="{Binding LastRegimenName}" Width="250"/>
                 <DataGridTextColumn Header="Address" Binding="{Binding PatientAddress}" Width="180"/>
-                                    <DataGridTextColumn Header="Phone Number" Binding="{Binding PatientPhoneNumber}" Width="150"/>
+                                    <DataGridTextColumn Header="Phone No." Binding="{Binding PatientPhoneNumber}" Width="150"/>
                                     
                                     
                                     

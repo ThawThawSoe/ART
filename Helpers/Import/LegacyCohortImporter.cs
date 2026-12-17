@@ -435,6 +435,12 @@ namespace OpenMRSLite.Helpers.Import
                 Action<string> Err = text => AddPatient(p, true, text);
                 Action<string> Warn = text => AddPatient(p, false, text);
 
+                //Service Delivery Point
+                pt.ServiceDeliveryPoint = T("Service Delivery point");
+
+                //Service Delivery Township
+                pt.ServiceDeliveryTowhship = T("Township");
+
                 // Registration number
                 if (p.RegNo == "" || p.RegNo.IndexOf("waiting", StringComparison.OrdinalIgnoreCase) >= 0)
                     Err("Registration number is missing (\"" + p.RegNo + "\").");
@@ -809,7 +815,7 @@ namespace OpenMRSLite.Helpers.Import
             if (t == "invalid") return;  // Invalid -> blank
             if (t == "tnd" || t == "not detected")
             {
-                v.VLResult = 3;     // Not Detected
+                v.VLResult = 2;     // Not Detected
                 return;
             }
             int vl;
@@ -821,7 +827,8 @@ namespace OpenMRSLite.Helpers.Import
             }
             v.VL = vl;
             // Visit Mapping: > 1000 -> 2 (Unsuppressed), 40-1000 -> 1 (Detected), < 40 -> 3 (Not Detected)
-            v.VLResult = vl > 1000 ? 2 : vl >= GlobalVars.UNDETECTED ? 1 : 3;
+            //v.VLResult = vl > 1000 ? 2 : vl >= GlobalVars.UNDETECTED ? 1 : 3;
+            v.VLResult = vl >= GlobalVars.UNDETECTED ? 1 : 2;
         }
 
         // =====================================================================

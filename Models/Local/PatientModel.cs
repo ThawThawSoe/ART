@@ -32,7 +32,8 @@ namespace OpenMRSLite.Models.Local
         [Indexed(Name = "IX_Patients_LastUpdated", Order = 1)]
         public DateTime? LastUpdated { get; set; }
         public string SiteName { get; set; }
-        
+        public string ServiceDeliveryPoint { get; set; }
+        public string ServiceDeliveryTowhship { get; set; }
 
         #region person Information
         public string Name { get; set; }

@@ -300,9 +300,9 @@
                 <TabControl Style="{StaticResource NavigationTabs}"
                             SelectedIndex="0">
 
-                    <TabItem Header="NAP Monthly Report">
+                    <TabItem Header="ART Monthly Report">
                         <StackPanel>
-                            <TextBlock Text="NAP Monthly Report"
+                            <TextBlock Text="ART Monthly Report"
                                        Style="{StaticResource ReportTitle}" />
 
                             <Grid>

@@ -15,6 +15,9 @@ namespace OpenMRSLite.Helpers.Reports
         public int PatientId { get; set; }
         public string ARTNumber { get; set; }
         public string PatientName { get; set; }
+        public string ServiceDeliveryPoint { get; set; }
+        public string ServiceDeliveryTownship { get; set; }
+
         public string PatientAddress { get; set; }
         public string PatientPhoneNumber { get; set; }
         public string LastRegimenName { get; set; }
@@ -45,9 +48,9 @@ namespace OpenMRSLite.Helpers.Reports
         public static void Export(string fileName, IEnumerable<MissedAppointmentRow> patients,
             DateTime exportedAt, bool excel)
         {
-            var headers = new[] { "No.", "Patient Name", "Last visit", "Next appointment",
-                "Days missing / overdue", "Days to LFU", "Address", "Phone Number", "LFU date", "Regimen Name" };
-            var rows = patients.Select((row, index) => new object[] { index + 1, row.PatientName, row.LastVisit,
+            var headers = new[] { "No.", "Service Delivery Point", "Service Delivery Township", "Registration No.", "Patient Name", "Last visit", "Next appointment",
+                "Days missing / overdue", "Days to LFU", "Address", "Phone No.", "LFU date", "Regimen Name" };
+            var rows = patients.Select((row, index) => new object[] { index + 1, row.ServiceDeliveryPoint, row.ServiceDeliveryTownship, row.ARTNumber, row.PatientName, row.LastVisit,
                 row.NextAppointment, row.DaysOverdue, row.DaysToLfu, row.PatientAddress,
                 row.PatientPhoneNumber, row.LfuDate, row.LastRegimenName }).ToList();
             if (excel)
@@ -59,9 +62,10 @@ namespace OpenMRSLite.Helpers.Reports
                     sheet.Cells[1, 1].LoadFromArrays(new[] { headers.Cast<object>().ToArray() }.Concat(rows));
                     sheet.Cells[1, 1, 1, headers.Length].Style.Font.Bold = true;
                     sheet.Cells[1, 1, Math.Max(1, rows.Count + 1), headers.Length].AutoFitColumns(12, 45);
-                    foreach (var column in new[] { 3, 4, 9 })
+                    foreach (var column in new[] { 6, 7, 12 })
                         sheet.Column(column).Style.Numberformat.Format = "dd-mmm-yyyy";
-                    sheet.Column(8).Style.Numberformat.Format = "@";
+                    sheet.Column(4).Style.Numberformat.Format = "@";
+                    sheet.Column(11).Style.Numberformat.Format = "@";
                     sheet.View.FreezePanes(2, 1);
                     sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFilter = true;
                     package.SaveAs(new FileInfo(fileName));
@@ -79,9 +83,9 @@ namespace OpenMRSLite.Helpers.Reports
         public static void ExportLossToFollowUpExcel(string fileName,
             IEnumerable<MissedAppointmentRow> patients, DateTime exportedAt)
         {
-            var headers = new[] { "No.", "Patient Name", "Last visit", "Next appointment", "Days overdue",
+            var headers = new[] { "No.", "Service Delivery Point", "Service Delivery Township", "Registration No.", "Patient Name", "Last visit", "Next appointment", "Days overdue",
                 "LFU date", "Days past LFU","Regiment", "Patient Address", "Patient Phone Number" };
-            var rows = patients.Select((row, index) => new object[] { index + 1, row.PatientName, row.LastVisit,
+            var rows = patients.Select((row, index) => new object[] { index + 1, row.ServiceDeliveryPoint, row.ServiceDeliveryTownship, row.ARTNumber, row.PatientName, row.LastVisit,
                 row.NextAppointment, row.DaysOverdue, row.LfuDate, row.DaysPastLfu,row.LastRegimenName,
                 row.PatientAddress, row.PatientPhoneNumber }).ToList();
             using (var package = new ExcelPackage())
@@ -90,9 +94,10 @@ namespace OpenMRSLite.Helpers.Reports
                     exportedAt.ToString("ddMMyy", CultureInfo.InvariantCulture));
                 sheet.Cells[1, 1].LoadFromArrays(new[] { headers.Cast<object>().ToArray() }.Concat(rows));
                 sheet.Cells[1, 1, 1, headers.Length].Style.Font.Bold = true;
-                foreach (var column in new[] { 3, 4, 6 })
+                foreach (var column in new[] { 6, 7, 9 })
                     sheet.Column(column).Style.Numberformat.Format = "dd-mmm-yyyy";
-                sheet.Column(9).Style.Numberformat.Format = "@";
+                sheet.Column(4).Style.Numberformat.Format = "@";
+                sheet.Column(13).Style.Numberformat.Format = "@";
                 sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFitColumns(12, 45);
                 sheet.Cells[1, 1, rows.Count + 1, headers.Length].AutoFilter = true;
                 sheet.View.FreezePanes(2, 1);
@@ -161,6 +166,8 @@ namespace OpenMRSLite.Helpers.Reports
                     PatientId = patient.PatientId.Value,
                     ARTNumber = patient.ArtId,
                     PatientName = patient.Name,
+                    ServiceDeliveryPoint = patient.ServiceDeliveryPoint,
+                    ServiceDeliveryTownship = patient.ServiceDeliveryTowhship,
                     PatientAddress = patient.Address,
                     PatientPhoneNumber = patient.PatientPhoneNo,
                     LastRegimenName = drugs.Length == 0 ? string.Empty :

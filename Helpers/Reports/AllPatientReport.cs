@@ -32,6 +32,8 @@ namespace OpenMRSLite.Helpers.Reports
         public string ViralLoad { get; set; }
         public string ReferredToCoc { get; set; }
         public string TreatmentOutcome { get; set; }
+        public bool IsLfuOutcomeMismatch { get; set; }
+        public string OutcomeWarning { get; set; }
     }
 
     public static class AllPatientReport
@@ -45,6 +47,7 @@ namespace OpenMRSLite.Helpers.Reports
         public static List<AllPatientReportRow> BuildWithOutcomes(IEnumerable<PatientModel> patients,
             IEnumerable<VisitModel> visits, IEnumerable<OutcomeModel> outcomes, string siteName = null)
         {
+            var today = DateTime.Today;
             var latestOutcomes = outcomes.GroupBy(o => o.PatientId).ToDictionary(g => g.Key,
                 g => g.OrderByDescending(o => o.OutcomeReportDt ?? o.OutcomeDt ?? o.date_created)
                     .ThenByDescending(o => o.OutcomeId).First());
@@ -61,10 +64,30 @@ namespace OpenMRSLite.Helpers.Reports
                         outcome.OutcomeType == GlobalVars.EOF_LFU ? "Loss to follow-up" :
                         outcome.OutcomeType == GlobalVars.EOF_TransferOut ? "Transferred out" :
                         outcome.OutcomeType == 0 ? string.Empty : "Outcome " + outcome.OutcomeType;
+                
                 if (latest.TryGetValue(row.PatientId, out var visit))
                 {
                     row.LastVisit = ValidDate(visit.VisitDt);
                     row.NextAppointment = ValidDate(visit.NextVisitDt);
+                    if ((outcome == null || outcome.OutcomeType == 0) && row.NextAppointment.HasValue)
+                    {
+                        int daysOverdue = (today - row.NextAppointment.Value.Date).Days;
+                        row.TreatmentOutcome = daysOverdue <= 0 ? "Regular follow-up" :
+                            daysOverdue <= MissedAppointmentReport.MissingDays ? "Missed to follow-up" : "Loss to follow-up";
+                    }
+                    // Only a recorded LFU outcome is checked for a mismatch.
+                    //if (outcome != null && outcome.OutcomeType == GlobalVars.EOF_LFU && row.NextAppointment.HasValue)
+                    //{
+                    //    int daysOverdue = (today - row.NextAppointment.Value.Date).Days;
+                    //    if (daysOverdue <= MissedAppointmentReport.MissingDays)
+                    //    {
+                    //        row.IsLfuOutcomeMismatch = true;
+                    //        row.TreatmentOutcome = "Loss to follow-up ⚠";
+                    //        row.OutcomeWarning = "Recorded outcome: Loss to follow-up. The latest next appointment is " +
+                    //            MissedAppointmentReport.FormatDate(row.NextAppointment.Value) +
+                    //            "; the patient is not more than 84 days overdue. Please verify the outcome and appointment dates.";
+                    //    }
+                    //}
                     row.WeightHeight =  visit.Weight.ToString("0.##", CultureInfo.InvariantCulture) +
                         "/" + visit.Height.ToString(CultureInfo.InvariantCulture) ;
                     row.WhoStage = visit.WHOStage > 0 ? "Stage " + visit.WHOStage : string.Empty;

@@ -179,7 +179,7 @@ namespace OpenMRSLite.Dialogs
             dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             dialog.FileName = string.Format("ReachCare_backup_{0}",DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             dialog.DefaultExt = ".db3";
-            dialog.Filter = "OpenMRS Lite Data Files|*.db3";
+            dialog.Filter = "ReachCare Data Files|*.db3";
 
             if (dialog.ShowDialog() == true)
             {

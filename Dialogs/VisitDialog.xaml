@@ -371,7 +371,12 @@
                                             </Grid.RowDefinitions>
                                             <Border Grid.Row="0" Grid.Column="0">
                                                 <StackPanel Margin="0,0,0,12">
-                                                    <CheckBox x:Name="cbPregnancy" Content="Pregnancy" IsChecked="{Binding Pregnancy}" />
+                                                    <TextBlock x:Name="txtPregnancyAgeWarning" Text="Please check the age" Visibility="Collapsed"
+                                                               Foreground="#D64545" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                                    <CheckBox x:Name="cbPregnancy" Content="Pregnancy" IsChecked="{Binding Pregnancy}"
+                                                              Checked="Pregnancy_CheckedChanged" Unchecked="Pregnancy_CheckedChanged"/>
+                                                   
+                                                   
                                                 </StackPanel>
                                             </Border>
                                             <Border Grid.Row="0" Grid.Column="2">
@@ -620,7 +625,7 @@
                                                                 <Run Text="Result Value" />
                                                             </TextBlock>
                                                         </Label>
-                                                        <TextBox x:Name="txtCd4Result" TextChanged="PreviewTextInput_NumberOnly" Text="{Binding CD4}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+                                                        <TextBox x:Name="txtCd4Result" TextChanged="txtCd4Result_TextChanged" Text="{Binding CD4}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
                                                     </StackPanel>
                                                 </Border>
                                                 <Border Grid.Row="0" Grid.Column="2">
